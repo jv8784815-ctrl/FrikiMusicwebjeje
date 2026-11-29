@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/md3.css">
 <link rel="stylesheet" href="css/m3-expressive.css">
+<link rel="stylesheet" href="css/hero.css">
 
 <script type="application/ld+json">
 {
@@ -97,6 +98,7 @@
       <a href="#caracteristicas">Características</a>
       <a href="#interfaz">Interfaz</a>
       <a href="#pc">App de PC</a>
+      <a href="reproductor/">Reproductor web</a>
       <a href="#comunidad">Proyecto</a>
       <a href="#descargas">Descargas</a>
       <a href="#" class="js-open-support">Soporte</a>
@@ -119,6 +121,7 @@
     <a href="#caracteristicas">Características</a>
     <a href="#interfaz">Interfaz</a>
     <a href="#pc">App de PC</a>
+    <a href="reproductor/">Reproductor web</a>
     <a href="#comunidad">Proyecto</a>
     <a href="#descargas">Descargas</a>
     <a href="#" class="js-open-support">Soporte</a>
@@ -129,38 +132,63 @@
 <main id="contenido">
 
   <section class="hero" id="top">
+    <span class="hero-glow hero-glow--a" aria-hidden="true"></span>
+    <span class="hero-glow hero-glow--b" aria-hidden="true"></span>
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">android</span> Aplicación para Android</p>
+        <ul class="hero-platforms" aria-label="Plataformas disponibles">
+          <li><span class="material-symbols-rounded" aria-hidden="true">android</span> Android</li>
+          <li><span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span> Windows</li>
+          <li><span class="material-symbols-rounded" aria-hidden="true">language</span> Web</li>
+        </ul>
         <h1 class="hero-brand">FrikiMusic</h1>
-        <p class="hero-tagline">Reproductor de música gratis, con interfaz hecha con Material 3, para Android.</p>
+        <p class="hero-tagline">Reproductor de música gratis, con interfaz hecha con Material 3, para Android, Windows y navegador.</p>
         <p class="hero-lead">
           Letras traducidas y sincronizadas línea a línea, streaming y descargas,
           y una interfaz que cambia de color según lo que estás escuchando.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#descargas">
-            <span class="material-symbols-rounded" aria-hidden="true">download</span>
+          <a class="btn btn-primary btn-lg" href="#descargas" data-apk-dl>
+            <span class="material-symbols-rounded" aria-hidden="true">android</span>
             Descargar APK
           </a>
-          <a class="btn btn-outlined btn-lg" href="#interfaz">
-            <span class="material-symbols-rounded" aria-hidden="true">play_circle</span>
-            Ver la interfaz
+          <a class="btn btn-tonal btn-lg" href="/api/windows" data-win-dl>
+            <span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span>
+            Descargar para Windows
           </a>
         </div>
-        <p class="hero-meta"><span id="heroVersion">v1.0.0</span> · Android 8.0 o superior · Sin coste</p>
-        <a class="hero-pc" href="#pc"><span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span><span><b>Ya para Windows</b> · Descargar la versión de PC · Linux y macOS próximamente</span></a>
+
+        <a class="hero-web" href="reproductor/">
+          <span class="hero-web-icon" aria-hidden="true"><span class="material-symbols-rounded">play_arrow</span></span>
+          <span class="hero-web-copy">
+            <span class="hero-web-kicker"><i class="hero-web-dot" aria-hidden="true"></i> Nuevo · Sin instalar nada</span>
+            <strong>Prueba el reproductor web</strong>
+            <span>Letras, vídeo y tu música en el navegador. Gratis y sin registro.</span>
+          </span>
+          <span class="hero-web-go" aria-hidden="true"><span class="material-symbols-rounded">arrow_forward</span></span>
+        </a>
+
+        <p class="hero-meta"><span id="heroVersion">v1.0.0</span> · Android 8.0 o superior · Windows 64 bits · Sin coste</p>
+        <a class="hero-pc" href="/api/windows" data-win-dl><span class="material-symbols-rounded" aria-hidden="true">download</span><span><b>Ya para Windows</b> · Descargar el instalador (.exe) <span id="heroPcMeta"></span> · Linux y macOS próximamente</span></a>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <picture>
+      <div class="hero-visual">
+        <picture aria-hidden="true">
           <img class="hero-visual-desktop" src="assets/img/hero-mockup.webp" alt="" loading="eager" width="1648" height="1170">
         </picture>
-        <div class="hero-visual-mobile">
+        <div class="hero-visual-mobile" aria-hidden="true">
           <img class="hero-phone" src="assets/img/screen-home.webp" alt="" loading="eager" width="522" height="1087">
           <img class="hero-phone hero-phone--center" src="assets/img/hero-mockup-mobile.webp" alt="" loading="eager" width="713" height="1479">
           <img class="hero-phone" src="assets/img/screen-player.webp" alt="" loading="eager" width="522" height="1087">
         </div>
+        <a class="hero-browser" href="reproductor/" aria-label="Abrir el reproductor web de FrikiMusic">
+          <span class="hero-browser-bar" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span class="hero-browser-url"><span class="material-symbols-rounded">lock</span> frikimusic.org/reproductor</span>
+          </span>
+          <img src="assets/img/pc-lyrics.webp" alt="" width="1600" height="863" loading="eager">
+          <span class="hero-browser-cta"><span class="material-symbols-rounded" aria-hidden="true">play_circle</span> Abrir ahora</span>
+        </a>
       </div>
     </div>
   </section>
@@ -194,7 +222,8 @@
         <strong class="pcs-title">FrikiMusic <em>para PC</em></strong>
         <span class="pcs-os"><span><span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span> Windows</span><span><span class="material-symbols-rounded" aria-hidden="true">terminal</span> Linux</span><span><span class="material-symbols-rounded" aria-hidden="true">laptop_mac</span> macOS</span></span>
         <div class="pcs-actions">
-          <a class="btn btn-primary" href="#descargas"><span class="material-symbols-rounded" aria-hidden="true">download</span> Descargar para Windows</a>
+          <a class="btn btn-primary" href="/api/windows" data-win-dl><span class="material-symbols-rounded" aria-hidden="true">download</span> Descargar para Windows</a>
+          <a class="btn btn-tonal" href="reproductor/"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Probar en la web</a>
         </div>
         <p class="pcs-soon"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Windows disponible · Linux y macOS próximamente</p>
       </div>
@@ -488,7 +517,7 @@
                 <span><span class="material-symbols-rounded" aria-hidden="true">sd_card</span> <span id="pcSize">—</span></span>
                 <span><span class="material-symbols-rounded" aria-hidden="true">event</span> <span id="pcDate">—</span></span>
               </div>
-              <a class="btn btn-primary" id="pcButton" href="https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases/latest" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="pcButton" href="/api/windows">
                 <span class="material-symbols-rounded" aria-hidden="true">download</span>
                 Descargar para Windows
               </a>
@@ -551,7 +580,8 @@
       <div><h4>App</h4><ul>
         <li><a href="#descargas">Descargas</a></li>
         <li><a href="https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases" target="_blank" rel="noopener">Registro de cambios</a></li>
-        <li><a href="#pc">App de PC</a></li></ul></div>
+        <li><a href="#pc">App de PC</a></li>
+        <li><a href="reproductor/">Reproductor web</a></li></ul></div>
       <div><h4>Ayuda</h4><ul>
         <li><a href="#" class="js-open-support">Soporte</a></li></ul></div>
       <div><h4>Proyecto</h4><ul>

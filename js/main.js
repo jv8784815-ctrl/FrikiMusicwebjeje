@@ -209,11 +209,18 @@
     return /^v/i.test(v) ? v : 'v' + v;
   }
 
+  function setDirect(el, url) {
+    if (!el || !url) return;
+    el.href = url;
+    el.removeAttribute('target');
+    el.removeAttribute('rel');
+  }
+
   function applyDirectDownload(url) {
-    if (!buttonEl || !url) return;
-    buttonEl.href = url;
-    buttonEl.removeAttribute('target');
-    buttonEl.removeAttribute('rel');
+    if (!url) return;
+    setDirect(buttonEl, url);
+    var apkLinks = document.querySelectorAll('[data-apk-dl]');
+    for (var i = 0; i < apkLinks.length; i++) setDirect(apkLinks[i], url);
   }
 
   function renderInfo(data) {
@@ -231,10 +238,17 @@
     if (pcSizeEl) pcSizeEl.textContent = formatSize(w.size);
     if (pcDateEl) pcDateEl.textContent = formatDate(w.publishedAt);
     if (pcTotalEl) pcTotalEl.textContent = formatCount(w.totalDownloads || 0);
-    if (pcButtonEl && w.downloadUrl) {
-      pcButtonEl.href = w.downloadUrl;
-      pcButtonEl.removeAttribute('target');
-      pcButtonEl.removeAttribute('rel');
+    if (w.downloadUrl) {
+      setDirect(pcButtonEl, w.downloadUrl);
+      var winLinks = document.querySelectorAll('[data-win-dl]');
+      for (var i = 0; i < winLinks.length; i++) setDirect(winLinks[i], w.downloadUrl);
+    }
+    var heroPcMeta = document.getElementById('heroPcMeta');
+    if (heroPcMeta) {
+      var bits = [];
+      if (w.version) bits.push(formatVersionTag(w.version));
+      if (w.size) bits.push(formatSize(w.size));
+      heroPcMeta.textContent = bits.join(' · ');
     }
   }
 
@@ -273,6 +287,8 @@
               win.total += asset.download_count || 0;
               if (!win.release) {
                 win.release = release;
+                win.asset = asset;
+              } else if (win.release === release && /\.msi$/i.test(win.asset.name) && /\.exe$/i.test(asset.name)) {
                 win.asset = asset;
               }
             }
@@ -316,7 +332,15 @@
       if (!res.ok) throw new Error('API ' + res.status);
       return res.json();
     })
-    .then(renderInfo)
+    .then(function (data) {
+      if (data && data.partial) {
+
+        if (versionEl) versionEl.textContent = 'Ver en GitHub';
+        renderWindows(data.windows || {});
+        return;
+      }
+      renderInfo(data);
+    })
     .catch(fetchFallback);
 })();
 

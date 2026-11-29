@@ -1,3 +1,4 @@
+const { findWindows } = require('./_windows');
 const REPO = 'jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134';
 
 function isApk(asset) {
@@ -53,6 +54,9 @@ module.exports = async function handler(req, res) {
           if (!win.release) {
             win.release = release;
             win.asset = asset;
+          } else if (win.release === release && /\.msi$/i.test(win.asset.name) && /\.exe$/i.test(asset.name)) {
+
+            win.asset = asset;
           }
         }
         if (isApk(asset)) {
@@ -83,6 +87,16 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
     res.status(200).json(payload);
   } catch (err) {
-    res.status(502).json({ error: 'No se pudo leer el repositorio de releases' });
+
+    try {
+      var w = await findWindows();
+      res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
+      res.status(200).json({
+        partial: true,
+        windows: { version: w.version, size: w.size, publishedAt: w.publishedAt, downloadUrl: w.url, totalDownloads: 0 }
+      });
+    } catch (e) {
+      res.status(502).json({ error: 'No se pudo leer el repositorio de releases' });
+    }
   }
 };
