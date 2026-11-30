@@ -27,7 +27,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#111318">
@@ -96,13 +96,12 @@
     <nav class="main-nav" aria-label="Navegación principal">
       <a href="#top">Inicio</a>
       <a href="#caracteristicas">Características</a>
-      <a href="#interfaz">Interfaz</a>
+      <span class="nav-sep" aria-hidden="true"></span>
       <a href="#pc">App de PC</a>
       <a href="reproductor/">Reproductor web</a>
       <a href="#comunidad">Proyecto</a>
       <a href="#descargas">Descargas</a>
       <a href="#" class="js-open-support">Soporte</a>
-      <a href="https://github.com/jv8784815-ctrl" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
     <div class="header-cta">
@@ -131,64 +130,55 @@
 
 <main id="contenido">
 
-  <section class="hero" id="top">
-    <span class="hero-glow hero-glow--a" aria-hidden="true"></span>
-    <span class="hero-glow hero-glow--b" aria-hidden="true"></span>
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <ul class="hero-platforms" aria-label="Plataformas disponibles">
-          <li><span class="material-symbols-rounded" aria-hidden="true">android</span> Android</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span> Windows</li>
-          <li><span class="material-symbols-rounded" aria-hidden="true">language</span> Web</li>
-        </ul>
-        <h1 class="hero-brand">FrikiMusic</h1>
-        <p class="hero-tagline">Reproductor de música gratis, con interfaz hecha con Material 3, para Android, Windows y navegador.</p>
-        <p class="hero-lead">
-          Letras traducidas y sincronizadas línea a línea, streaming y descargas,
-          y una interfaz que cambia de color según lo que estás escuchando.
+  <section class="hx" id="top" aria-labelledby="hxTitle">
+    <div class="hx-bg" aria-hidden="true">
+      <span class="hx-glow hx-glow--a"></span>
+      <span class="hx-glow hx-glow--b"></span>
+      <span class="hx-dots"></span>
+    </div>
+    <div class="hx-inner">
+      <div class="hx-copy">
+        <p class="hx-kicker">
+          <span class="hx-new">¡Nuevo!</span>
+          <span class="hx-avail">Disponibles: <b>Android</b><i aria-hidden="true">•</i><b>Windows</b><i aria-hidden="true">•</i><b>Web</b></span>
         </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="#descargas" data-apk-dl>
+        <h1 class="hx-brand" id="hxTitle">FrikiMusic</h1>
+        <p class="hx-tagline">El reproductor de música gratuito, sin límites ni registros.</p>
+        <p class="hx-lead">Disfruta de letras sincronizadas, streaming de alta calidad y un diseño que se adapta al ritmo de lo que escuchas en cualquier dispositivo.</p>
+
+        <a class="hx-web" href="reproductor/">
+          <span class="hx-web-copy">
+            <strong>Prueba el reproductor web</strong>
+            <span>Sin instalar nada, directo desde tu navegador.</span>
+          </span>
+          <span class="hx-web-btn">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13a.9.9 0 0 0 1.38.76l10-6.5a.9.9 0 0 0 0-1.52l-10-6.5A.9.9 0 0 0 8 5.5z" fill="currentColor"/></svg>
+            Abrir reproductor web en línea
+          </span>
+        </a>
+
+        <div class="hx-dl">
+          <a class="hx-pill" href="#descargas" data-apk-dl>
             <span class="material-symbols-rounded" aria-hidden="true">android</span>
-            Descargar APK
+            Descargar para Android (APK)
           </a>
-          <a class="btn btn-tonal btn-lg" href="/api/windows" data-win-dl>
-            <span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span>
+          <a class="hx-pill" href="/api/windows" data-win-dl>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3 5.6 10.4 4.6v6.8H3zM11.4 4.45 21 3v8.4h-9.6zM3 12.4h7.4v6.8L3 18.2zM11.4 12.4H21V21l-9.6-1.4z"/></svg>
             Descargar para Windows
           </a>
         </div>
 
-        <a class="hero-web" href="reproductor/">
-          <span class="hero-web-icon" aria-hidden="true"><span class="material-symbols-rounded">play_arrow</span></span>
-          <span class="hero-web-copy">
-            <span class="hero-web-kicker"><i class="hero-web-dot" aria-hidden="true"></i> Nuevo · Sin instalar nada</span>
-            <strong>Prueba el reproductor web</strong>
-            <span>Letras, vídeo y tu música en el navegador. Gratis y sin registro.</span>
-          </span>
-          <span class="hero-web-go" aria-hidden="true"><span class="material-symbols-rounded">arrow_forward</span></span>
-        </a>
-
-        <p class="hero-meta"><span id="heroVersion">v1.0.0</span> · Android 8.0 o superior · Windows 64 bits · Sin coste</p>
-        <a class="hero-pc" href="/api/windows" data-win-dl><span class="material-symbols-rounded" aria-hidden="true">download</span><span><b>Ya para Windows</b> · Descargar el instalador (.exe) <span id="heroPcMeta"></span> · Linux y macOS próximamente</span></a>
+        <p class="hx-meta"><span id="heroVersion">v1.0.0</span> · Android 8.0 o superior · Windows 64 bits · Sin coste <span class="hx-meta-pc" id="heroPcMeta"></span></p>
       </div>
 
-      <div class="hero-visual">
-        <picture aria-hidden="true">
-          <img class="hero-visual-desktop" src="assets/img/hero-mockup.webp" alt="" loading="eager" width="1648" height="1170">
-        </picture>
-        <div class="hero-visual-mobile" aria-hidden="true">
-          <img class="hero-phone" src="assets/img/screen-home.webp" alt="" loading="eager" width="522" height="1087">
-          <img class="hero-phone hero-phone--center" src="assets/img/hero-mockup-mobile.webp" alt="" loading="eager" width="713" height="1479">
-          <img class="hero-phone" src="assets/img/screen-player.webp" alt="" loading="eager" width="522" height="1087">
+      <div class="hx-stage hx-stage--art">
+        <div class="hx-orbs" aria-hidden="true">
+          <img class="hx-orb hx-orb--1" src="assets/img/orb-currents.webp" alt="" width="420" height="420" decoding="async">
+          <img class="hx-orb hx-orb--2" src="assets/img/orb-verano.webp" alt="" width="420" height="420" decoding="async">
+          <img class="hx-orb hx-orb--3" src="assets/img/orb-salar.webp" alt="" width="420" height="420" decoding="async">
+          <img class="hx-orb hx-orb--4" src="assets/img/orb-angel.webp" alt="" width="420" height="420" decoding="async">
         </div>
-        <a class="hero-browser" href="reproductor/" aria-label="Abrir el reproductor web de FrikiMusic">
-          <span class="hero-browser-bar" aria-hidden="true">
-            <i></i><i></i><i></i>
-            <span class="hero-browser-url"><span class="material-symbols-rounded">lock</span> frikimusic.org/reproductor</span>
-          </span>
-          <img src="assets/img/pc-lyrics.webp" alt="" width="1600" height="863" loading="eager">
-          <span class="hero-browser-cta"><span class="material-symbols-rounded" aria-hidden="true">play_circle</span> Abrir ahora</span>
-        </a>
+        <img class="hx-art" src="assets/img/hero-devices-v5.webp" alt="FrikiMusic en el navegador, en Windows y en Android" width="1276" height="829" loading="eager" fetchpriority="high">
       </div>
     </div>
   </section>
