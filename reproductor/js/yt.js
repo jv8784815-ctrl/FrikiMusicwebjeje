@@ -510,7 +510,6 @@ export async function searchArtistCard(query) {
   } catch { return null; }
 }
 
-// ---- Descargas: todos los formatos con URL que dan varios clientes de YouTube (no se elige uno para reproducir) ----
 const codecOf = m => (/codecs="([^"]+)"/.exec(m || "")?.[1] || "").split(",")[0].trim();
 async function collectFormats(yt, videoId, clients, signed) {
   let meta = null, firstErr = null;

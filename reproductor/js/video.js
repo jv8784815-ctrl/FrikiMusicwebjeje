@@ -56,7 +56,6 @@ export async function refresh() {
     try { detachVid(); } catch {} detachVid = () => {};
     if (hls) detachVid = await attachHls(vid, url, { height: VS.quality, onLevel: () => { if (VS.ready && VS.id === song.id) { VS.height = detachVid.current?.() || VS.height; emit(); } } });
     else if (fmt && !noChunk.has(song.id) && chunkedSupported(fmt)) {
-      // Por tramos acotados: googlevideo frena las peticiones abiertas a ritmo de reproducción y a 1080p no deja colchón.
       try {
         detachVid = await attachChunked(vid, { url, fmt, start: () => au.currentTime + .6, onError: e => {
           if (run !== gen) return;

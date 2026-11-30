@@ -1,9 +1,3 @@
-/* ==========================================================================
-   Inicio (hero) — fondo azul noche con brillo violeta, texto a la izquierda
-   y tres dispositivos a la derecha: monitor (reproductor web), laptop
-   (app de Windows) y teléfono (app de Android).
-   El hero siempre es oscuro, sea cual sea el tema de la página.
-   ========================================================================== */
 
 .hx {
   --hx-ink: #f3f5ff;
@@ -16,7 +10,6 @@
   isolation: isolate;
   overflow: hidden;
   color: var(--hx-ink);
-  /* sube bajo la cabecera para que el fondo continúe detrás de ella */
   margin-top: calc(var(--header-h, 72px) * -1);
   padding: calc(var(--header-h, 72px) + 32px) 0 48px;
   background:
@@ -25,7 +18,6 @@
     linear-gradient(180deg, #07080f 0%, #090a14 55%, #06070d 100%);
 }
 
-/* ---- fondo decorativo ---- */
 .hx-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hx-glow { position: absolute; border-radius: 50%; filter: blur(80px); }
 .hx-glow--a { width: 34vw; height: 34vw; right: -6vw; top: 18%; background: rgba(150, 80, 230, .10); }
@@ -42,7 +34,6 @@
     radial-gradient(circle 2px at 55% 90%, rgba(120,190,255,.5), transparent 3px);
 }
 
-/* ---- rejilla ---- */
 .hx-inner {
   display: grid;
   grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
@@ -53,7 +44,6 @@
   padding: 0 clamp(16px, 2vw, 40px) 0 clamp(20px, 5vw, 96px);
 }
 
-/* ---- texto ---- */
 .hx-kicker {
   display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
   margin: 0 0 16px;
@@ -83,13 +73,15 @@
   background-position: 100% 0;
   -webkit-background-clip: text; background-clip: text;
   color: transparent;
-  padding-bottom: .14em; /* evita recortar la "j"/"y" del degradado */
+  padding-bottom: .14em;
   filter: drop-shadow(0 0 18px rgba(160, 120, 255, .2));
-  animation: hxBrandShine 2.6s cubic-bezier(.2, 0, 0, 1) .25s 1 both;
+  animation: hxBrandShine 9s ease-in-out -.54s infinite;
 }
 @keyframes hxBrandShine {
-  from { background-position: 100% 0; }
-  to   { background-position: 0% 0; }
+  0%   { background-position: 0% 0; }
+  6%   { background-position: 100% 0; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+  34%  { background-position: 0% 0; }
+  100% { background-position: 0% 0; }
 }
 .hx-tagline {
   max-width: 20em;
@@ -106,7 +98,6 @@
   font: 400 .92rem/1.6 var(--font-body);
 }
 
-/* ---- tarjeta del reproductor web ---- */
 .hx-web {
   position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 18px;
@@ -119,7 +110,7 @@
   box-shadow: 0 0 26px -8px rgba(120, 130, 255, .32);
   transition: transform .25s cubic-bezier(.2, 0, 0, 1), box-shadow .25s;
 }
-.hx-web::before { /* borde en degradado */
+.hx-web::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
   background: var(--hx-grad);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -153,7 +144,6 @@
 }
 .hx-web:hover .hx-web-btn { filter: brightness(1.08) saturate(1.1); }
 
-/* ---- botones de descarga ---- */
 .hx-dl { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
 .hx-pill {
   display: inline-flex; align-items: center; gap: 10px;
@@ -175,14 +165,10 @@
 .hx-meta-pc:not(:empty)::before { content: "· Instalador Windows ("; }
 .hx-meta-pc:not(:empty)::after { content: ")"; }
 
-/* ==========================================================================
-   Escenario de dispositivos. Todo se mide en cqw (1cqw = 1% del ancho del
-   escenario), así la composición escala entera sin deformarse.
-   ========================================================================== */
 .hx-stage {
   position: relative;
   max-width: min(860px, max(480px, calc((100vh - 190px) / .85)));
-  justify-self: end; /* pegado al lado derecho de la pantalla */
+  justify-self: end;
   container-type: inline-size;
   width: 100%;
   aspect-ratio: 1.3 / 1;
@@ -190,11 +176,6 @@
 
 
 
-/* ==========================================================================
-   Portadas en arco, encima de la pantalla del medio (monitor).
-   Centro del monitor = 64cqw. Cada portada está inclinada siguiendo la curva.
-   Para volver a círculos: --orb-radius: 50%.
-   ========================================================================== */
 .hx-orbs { --orb-radius: 24%; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hx-orb {
   position: absolute; display: block;
@@ -218,7 +199,6 @@
   50%      { translate: 0 -.9cqw; }
 }
 
-/* --- monitor + navegador (reproductor web) --- */
 .hx-monitor {
   position: absolute; z-index: 1;
   left: 30cqw; top: 7cqw; width: 70cqw;
@@ -231,7 +211,7 @@
     0 0 6cqw -1cqw rgba(140, 90, 255, .35);
   transition: transform .35s cubic-bezier(.2, 0, 0, 1), box-shadow .35s;
 }
-.hx-monitor::before { /* muesca */
+.hx-monitor::before {
   content: ""; position: absolute; left: 50%; top: 0; z-index: 2;
   width: 9cqw; height: 1.1cqw; transform: translateX(-50%);
   background: #05060a; border-radius: 0 0 .7cqw .7cqw;
@@ -256,8 +236,6 @@
 .hx-tab { padding: .55cqw 1.4cqw; border-radius: .7cqw .7cqw 0 0; background: #323540; }
 .hx-url { flex: 1; min-width: 0; margin-left: .9cqw; padding: .5cqw 1.2cqw; border-radius: 999px; background: #14151a; color: #9aa0b4; overflow: hidden; text-overflow: ellipsis; }
 
-/* pie del monitor: cuello metálico que se ensancha + base ovalada con grosor.
-   Asoma en el hueco entre la laptop y el teléfono. */
 .hx-stand {
   position: absolute; left: 50%; top: 100%; z-index: -1;
   display: flex; flex-direction: column; align-items: center;
@@ -270,7 +248,6 @@
   background:
     linear-gradient(90deg, rgba(0,0,0,.35) 0%, transparent 18%, rgba(255,255,255,.55) 38%, transparent 55%, rgba(0,0,0,.30) 100%),
     linear-gradient(180deg, #8c90a1 0%, #b4b8c6 45%, #9a9eb0 100%);
-  /* más estrecho arriba, se abre hacia la base */
   clip-path: polygon(16% 0, 84% 0, 90% 55%, 100% 100%, 0 100%, 10% 55%);
 }
 .hx-stand-foot {
@@ -280,11 +257,11 @@
   background: radial-gradient(ellipse 60% 70% at 50% 30%, #f0f1f7 0%, #c3c6d4 55%, #8f93a5 100%);
   box-shadow:
     inset 0 .18cqw .3cqw rgba(255, 255, 255, .8),
-    0 .6cqw 0 #565a6b,               /* canto/grosor de la base */
+    0 .6cqw 0 #565a6b,
     0 .9cqw .4cqw rgba(0, 0, 0, .35),
-    0 2cqw 3cqw -.5cqw rgba(0, 0, 0, .6); /* sombra sobre la mesa */
+    0 2cqw 3cqw -.5cqw rgba(0, 0, 0, .6);
 }
-.hx-stand-foot::before { /* zócalo donde entra el cuello */
+.hx-stand-foot::before {
   content: ""; position: absolute; left: 50%; top: 14%;
   width: 9.5cqw; height: 1.7cqw; transform: translateX(-50%);
   border-radius: 50%;
@@ -292,7 +269,6 @@
   box-shadow: 0 .15cqw .3cqw rgba(0, 0, 0, .25);
 }
 
-/* --- laptop (app de Windows) --- */
 .hx-laptop {
   position: absolute; z-index: 2;
   left: 0; top: 38cqw; width: 58cqw;
@@ -306,7 +282,7 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
   position: relative;
 }
-.hx-laptop-lid::before { /* cámara */
+.hx-laptop-lid::before {
   content: ""; position: absolute; left: 50%; top: .18cqw; width: .38cqw; height: .38cqw;
   border-radius: 50%; background: #2a2c36; transform: translateX(-50%);
 }
@@ -317,13 +293,12 @@
   background: linear-gradient(180deg, #d4d0ea 0%, #a09bc4 55%, #77729c 100%);
   box-shadow: inset 0 .15cqw 0 rgba(255, 255, 255, .55);
 }
-.hx-laptop-base::after { /* hendidura para abrir la tapa */
+.hx-laptop-base::after {
   content: ""; position: absolute; left: 50%; top: 0; width: 13cqw; height: .7cqw;
   transform: translateX(-50%);
   background: #6b668f; border-radius: 0 0 1cqw 1cqw;
 }
 
-/* --- teléfono (app de Android) --- */
 .hx-phone {
   position: absolute; z-index: 3;
   left: 79cqw; top: 36cqw; width: 19cqw;
@@ -337,16 +312,10 @@
   50%      { translate: 0 -.8cqw; }
 }
 
-/* ==========================================================================
-   Cabecera: separador del menú y botón "Descargar" azul, como en el diseño
-   ========================================================================== */
 .main-nav .nav-sep { width: 1px; height: 22px; margin: 0 10px; background: var(--md-outline-variant, rgba(255, 255, 255, .18)); flex: none; }
 .header-cta .btn-primary { background: #2f7bf5; color: #fff; }
 .header-cta .btn-primary:hover { background: #4a8dff; box-shadow: 0 8px 22px -8px rgba(47, 123, 245, .8); }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
 @media (max-width: 1180px) {
   .hx-inner { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
   .hx-web { flex-direction: column; align-items: stretch; padding: 20px; }
@@ -377,23 +346,14 @@
   .hx-web, .hx-pill, .hx-monitor { transition: none; }
 }
 
-/* ==========================================================================
-   Variante con imagen de dispositivos (hero-devices.webp)
-   ========================================================================== */
 .hx-stage--art { aspect-ratio: auto; }
 .hx-art {
   position: relative; z-index: 1; display: block;
   width: 100%; height: auto;
-  margin-top: 20cqw; /* espacio para el arco de portadas */
+  margin-top: 20cqw;
   
 }
 
-/* ==========================================================================
-   Fondo continuo (solo tema oscuro): el azul noche con brillos violeta del
-   inicio se extiende por toda la página. Es una capa fija detrás del
-   contenido; las secciones pasan a ser transparentes para dejarla ver.
-   En tema claro no cambia nada.
-   ========================================================================== */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
 :root {
@@ -403,7 +363,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
     radial-gradient(ellipse 55% 50% at 92% 80%, rgba(96, 58, 170, .13), transparent 70%),
     radial-gradient(ellipse 50% 45% at 10% 100%, rgba(40, 70, 160, .12), transparent 70%),
     linear-gradient(180deg, #07080f 0%, #090a14 50%, #06070d 100%);
-  /* superficies con un toque azul noche para que combinen con el fondo */
   --md-surface: #090a14;
   --md-surface-low: #0d0f1a;
   --md-surface-container: #12141f;
@@ -427,7 +386,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   :root:not([data-theme="light"]) .site-footer { background: color-mix(in srgb, var(--md-surface-low) 55%, transparent); }
 }
 :root[data-theme="dark"] body::before { background: var(--page-glow); }
-/* el fondo del inicio se desvanece hacia abajo para no dejar un corte visible */
 :root[data-theme="dark"] .hx { background: none; }
 :root[data-theme="dark"] .hx-bg {
   background:
@@ -439,3 +397,24 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 :root[data-theme="dark"] .showcase,
 :root[data-theme="dark"] .pcs { background: transparent; }
 :root[data-theme="dark"] .site-footer { background: color-mix(in srgb, var(--md-surface-low) 55%, transparent); }
+
+html.is-phone [data-pc-only] { display: none !important; }
+
+@media (max-width: 720px) {
+  .header-cta .btn-primary.btn-small {
+    width: 40px; height: 40px; padding: 0 !important; gap: 0;
+    justify-content: center; border-radius: 50%;
+  }
+  .header-cta .btn-primary.btn-small .btn-label { display: none; }
+
+  .mobile-nav {
+    position: absolute; top: 100%; left: 0; right: 0;
+    width: 100%; box-sizing: border-box;
+    background: var(--md-surface-low);
+    box-shadow: 0 18px 30px -12px rgba(0, 0, 0, .55);
+  }
+  .mobile-nav.is-open {
+    max-height: calc(100dvh - var(--header-h, 64px));
+    overflow-y: auto;
+  }
+}

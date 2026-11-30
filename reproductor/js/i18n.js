@@ -1,5 +1,3 @@
-// Traducción en tiempo de ejecución: el código fuente está en español y aquí se
-// traduce el DOM (textos, title, aria-label, placeholder, alt) al idioma del navegador.
 const KEY = "fm.lang";
 export const LANGS = [["es", "Español"], ["en", "English"], ["pt", "Português"], ["fr", "Français"]];
 const DICTS = { en: () => import("./i18n/en.js"), pt: () => import("./i18n/pt.js"), fr: () => import("./i18n/fr.js") };

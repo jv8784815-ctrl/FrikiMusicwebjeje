@@ -1,7 +1,6 @@
 
 import { isNative } from "./native.js";
 export const EXT_ZIP = "/FrikiMusic-Bridge.zip";
-// Versión del zip que se publica. Súbela cuando cambies la extensión: quien tenga una anterior verá «Actualización disponible».
 export const EXT_LATEST = "0.3.6";
 export const X = { ok: null, v: "", open: undefined };
 export const needsExt = !isNative;
@@ -19,7 +18,6 @@ const IC = {
   retry: svg(`<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>`),
 };
 
-// Los textos de los pasos se mantienen tal cual para conservar sus traducciones.
 const STEPS = [
   `Descarga el zip con el botón de arriba.`,
   `Descomprime el zip: te quedará la carpeta <b>FrikiMusic Bridge</b>. Déjala en un sitio fijo y no la borres (el navegador la lee desde ahí cada vez que se abre).`,
@@ -33,7 +31,6 @@ export const zipButton = (cls = "fill", label = "Descargar extensión (.zip)") =
 
 export const extSteps = () => `<ol class="extsteps">${STEPS.map(s => `<li>${s}</li>`).join("")}</ol>`;
 
-// ¿la versión a es anterior a la b? (formato 1.2.3)
 const older = (a, b) => {
   const x = String(a).split(".").map(n => parseInt(n) || 0), y = String(b).split(".").map(n => parseInt(n) || 0);
   for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);

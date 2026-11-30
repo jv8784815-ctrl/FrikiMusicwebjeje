@@ -1,4 +1,3 @@
-// Generado: español → pt
 export default {
   exact: {
  "Descargar": "Baixar",

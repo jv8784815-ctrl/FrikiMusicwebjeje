@@ -32,6 +32,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#111318">
 <script>try{var t=localStorage.getItem("fm-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>(function(){try{var n=navigator,u=n.userAgent||"",m=(n.userAgentData&&n.userAgentData.mobile)||/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(u)||(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600);if(m)document.documentElement.classList.add("is-phone")}catch(e){}})()</script>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/md3.css">
 <link rel="stylesheet" href="css/m3-expressive.css">
@@ -98,7 +99,7 @@
       <a href="#caracteristicas">Características</a>
       <span class="nav-sep" aria-hidden="true"></span>
       <a href="#pc">App de PC</a>
-      <a href="reproductor/">Reproductor web</a>
+      <a href="reproductor/" data-pc-only>Reproductor web</a>
       <a href="#comunidad">Proyecto</a>
       <a href="#descargas">Descargas</a>
       <a href="#" class="js-open-support">Soporte</a>
@@ -120,7 +121,7 @@
     <a href="#caracteristicas">Características</a>
     <a href="#interfaz">Interfaz</a>
     <a href="#pc">App de PC</a>
-    <a href="reproductor/">Reproductor web</a>
+    <a href="reproductor/" data-pc-only>Reproductor web</a>
     <a href="#comunidad">Proyecto</a>
     <a href="#descargas">Descargas</a>
     <a href="#" class="js-open-support">Soporte</a>
@@ -146,7 +147,7 @@
         <p class="hx-tagline">El reproductor de música gratuito, sin límites ni registros.</p>
         <p class="hx-lead">Disfruta de letras sincronizadas, streaming de alta calidad y un diseño que se adapta al ritmo de lo que escuchas en cualquier dispositivo.</p>
 
-        <a class="hx-web" href="reproductor/">
+        <a class="hx-web" href="reproductor/" data-pc-only>
           <span class="hx-web-copy">
             <strong>Prueba el reproductor web</strong>
             <span>Sin instalar nada, directo desde tu navegador.</span>
@@ -213,7 +214,7 @@
         <span class="pcs-os"><span><span class="material-symbols-rounded" aria-hidden="true">desktop_windows</span> Windows</span><span><span class="material-symbols-rounded" aria-hidden="true">terminal</span> Linux</span><span><span class="material-symbols-rounded" aria-hidden="true">laptop_mac</span> macOS</span></span>
         <div class="pcs-actions">
           <a class="btn btn-primary" href="/api/windows" data-win-dl><span class="material-symbols-rounded" aria-hidden="true">download</span> Descargar para Windows</a>
-          <a class="btn btn-tonal" href="reproductor/"><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Probar en la web</a>
+          <a class="btn btn-tonal" href="reproductor/" data-pc-only><span class="material-symbols-rounded" aria-hidden="true">play_arrow</span> Probar en la web</a>
         </div>
         <p class="pcs-soon"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span> Windows disponible · Linux y macOS próximamente</p>
       </div>
@@ -571,7 +572,7 @@
         <li><a href="#descargas">Descargas</a></li>
         <li><a href="https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases" target="_blank" rel="noopener">Registro de cambios</a></li>
         <li><a href="#pc">App de PC</a></li>
-        <li><a href="reproductor/">Reproductor web</a></li></ul></div>
+        <li data-pc-only><a href="reproductor/">Reproductor web</a></li></ul></div>
       <div><h4>Ayuda</h4><ul>
         <li><a href="#" class="js-open-support">Soporte</a></li></ul></div>
       <div><h4>Proyecto</h4><ul>

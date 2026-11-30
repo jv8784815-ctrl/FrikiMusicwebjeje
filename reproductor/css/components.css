@@ -363,7 +363,6 @@ body{background:var(--bg);transition:background .6s}
 .mini .rk{font-style:normal;font-weight:800;text-align:center;color:var(--tx2);font-size:calc(15px*var(--fs))}
 .mini.rank:nth-child(-n+3) .rk{color:var(--p)}
 
-/* Extensión (tarjeta superior de Ajustes) */
 .scard.extcard{--ex:#7BDC95;padding:0}
 [data-theme=light] .extcard{--ex:#1E7B3C}
 .extcard.upd{--ex:#F1C24F}[data-theme=light] .extcard.upd{--ex:#8A6100}
@@ -412,7 +411,6 @@ body{background:var(--bg);transition:background .6s}
 .rail .item span{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:900px){.toplist{grid-template-columns:1fr}}
 
-/* Artista: hero difuminado con retrato */
 .artist-hero{display:flex;align-items:flex-end;gap:clamp(20px,3.4vw,52px);height:auto;min-height:clamp(400px,46vw,560px);margin-top:-6px;padding:clamp(26px,4.5vw,64px)}
 .artist-photo img{filter:blur(56px) saturate(1.25) brightness(.62);transform:scale(1.35)}
 .artist-shade{background:linear-gradient(0deg,#07090dd9 0%,#07090d59 48%,#07090d1f 100%)}

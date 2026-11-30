@@ -1,9 +1,3 @@
-// Une un MP4 fragmentado de vídeo y otro de audio (los DASH de YouTube vienen separados) en UN MP4 NORMAL
-// (no fragmentado: ftyp + moov con tablas de muestras + mdat), sin recodificar ni librerías.
-// Por qué no basta con mezclar fragmentos: el Reproductor de Windows (y muchos otros) no abren bien los MP4
-// fragmentados sin sidx/mfra, y VLC se traba al no tener el índice de muestras. Un MP4 clásico con moov
-// delante (faststart) lo abre cualquier reproductor. Pistas: vídeo = 1, audio = 2.
-// Solo sirve para MP4 (H.264/AV1 + AAC); WebM necesitaría otro contenedor.
 
 const td = new TextDecoder("latin1");
 const type4 = (b, o) => td.decode(b.subarray(o, o + 4));
@@ -34,7 +28,6 @@ const u32s = arr => { const o = new Uint8Array(arr.length * 4), v = new DataView
 const u64s = arr => { const o = new Uint8Array(arr.length * 8), v = new DataView(o.buffer); for (let i = 0; i < arr.length; i++) v.setBigUint64(i * 8, BigInt(arr[i])); return o; };
 const str4 = s => Uint8Array.from(s, c => c.charCodeAt(0));
 
-// ---------- lectura de un MP4 fragmentado (una pista) ----------
 function readSource(buf, label) {
   const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let moov = null; const frags = []; let pending = null;
@@ -52,12 +45,11 @@ function readSource(buf, label) {
   const scale = v.getUint32(mdhd.body + (b[mdhd.body] === 1 ? 20 : 12));
   if (!scale) throw new Error("timescale 0");
 
-  // valores por defecto de mvex/trex
   const trex = { dur: 0, size: 0, flags: 0 };
   const mvex = child(b, moov, "mvex"), tx = mvex && child(b, mvex, "trex");
   if (tx) { trex.dur = v.getUint32(tx.body + 12); trex.size = v.getUint32(tx.body + 16); trex.flags = v.getUint32(tx.body + 20); }
 
-  const samples = [];                                    // { dur, size, flags, cts, off }
+  const samples = [];
   for (const f of frags) {
     for (const traf of boxes(b, f.moof.body, f.moof.end)) {
       if (traf.type !== "traf") continue;
@@ -92,7 +84,6 @@ function readSource(buf, label) {
   if (!samples.length) throw new Error(`El ${label} no tiene muestras`);
   if (samples.some(s => s.off + s.size > b.length)) throw new Error(`El ${label} está incompleto (faltan datos)`);
 
-  // elst original (p. ej. el "priming" del audio AAC)
   let origMT = 0;
   const edts = child(b, trak, "edts"), elst = edts && child(b, edts, "elst");
   if (elst && v.getUint32(elst.body + 4) > 0) {
@@ -100,7 +91,6 @@ function readSource(buf, label) {
     if (mt > 0) origMT = mt;
   }
 
-  // trozos (chunks) de ~1 s de muestras contiguas, para intercalar audio y vídeo con grano fino
   const chunks = []; let dts = 0, cur = null;
   for (const s of samples) {
     if (!cur || s.off !== cur.start + cur.len || cur.ticks >= scale) { cur = { start: s.off, len: 0, n: 0, ticks: 0, t: dts / scale }; chunks.push(cur); }
@@ -109,8 +99,7 @@ function readSource(buf, label) {
   return { b, trak, moov, scale, samples, chunks, mediaDur: dts, origMT };
 }
 
-// ---------- tablas de muestras ----------
-const rle = (vals, key = x => x) => {                    // [[valor, repeticiones], ...]
+const rle = (vals, key = x => x) => {
   const out = []; for (const x of vals) { const k = key(x), l = out[out.length - 1]; if (l && l[0] === k) l[1]++; else out.push([k, 1]); } return out;
 };
 
@@ -134,7 +123,6 @@ function sampleTables(T, chunkOffsets, co64) {
   return kids;
 }
 
-// ---------- moov ----------
 function patchDuration(box_, ver, off32, off64, value) {
   const v = dv(box_);
   if (ver === 1) v.setBigUint64(off64, BigInt(value)); else v.setUint32(off32, Math.min(value, 0xffffffff));
@@ -146,7 +134,7 @@ function makeTrak(T, id, movScale, chunkOffsets, co64) {
   const stsd = need(child(b, stbl, "stsd"), "stsd");
 
   const mt = T.origMT > 0 ? T.origMT : Math.max(0, T.samples[0].cts);
-  const shownMedia = T.origMT > 0 ? Math.max(0, T.mediaDur - mt) : T.mediaDur;   // desfase por B-frames: la línea de tiempo dura lo mismo
+  const shownMedia = T.origMT > 0 ? Math.max(0, T.mediaDur - mt) : T.mediaDur;
   const trackDur = Math.round(shownMedia * movScale / scale);
 
   const tkhd = cp(need(child(b, trak, "tkhd"), "tkhd")), tv = tkhd[8];
@@ -170,14 +158,13 @@ function makeMoov(V, A, offs, co64) {
   const movScale = dv(mvhd).getUint32(8 + (mver === 1 ? 20 : 12)) || 1000;
   const tv = makeTrak(V, 1, movScale, offs.v, co64), ta = makeTrak(A, 2, movScale, offs.a, co64);
   patchDuration(mvhd, mver, 8 + 16, 8 + 24, Math.max(tv.dur, ta.dur));
-  dv(mvhd).setUint32(mvhd.length - 4, 3);               // next_track_ID
+  dv(mvhd).setUint32(mvhd.length - 4, 3);
   return box("moov", mvhd, tv.bytes, ta.bytes);
 }
 
 export function muxMp4(videoBuf, audioBuf) {
   const V = readSource(videoBuf, "vídeo"), A = readSource(audioBuf, "audio");
 
-  // orden de los trozos en el mdat: intercalados por tiempo (a igualdad, vídeo primero)
   const order = [...V.chunks.map(c => ({ c, S: V, id: 1 })), ...A.chunks.map(c => ({ c, S: A, id: 2 }))]
     .sort((x, y) => x.c.t - y.c.t || x.id - y.id);
   let rel = 0; for (const o of order) { o.c.rel = rel; rel += o.c.len; }
@@ -189,11 +176,11 @@ export function muxMp4(videoBuf, audioBuf) {
   const ftyp = box("ftyp", str4("isom"), u32s([512]), ...brands.map(str4));
 
   const offsetsAt = base => ({ v: V.chunks.map(c => base + c.rel), a: A.chunks.map(c => base + c.rel) });
-  const moovLen = makeMoov(V, A, offsetsAt(0), co64).length;       // tamaño fijo: no depende de los valores
+  const moovLen = makeMoov(V, A, offsetsAt(0), co64).length;
   const base = ftyp.length + moovLen + (big ? 16 : 8);
   const moov = makeMoov(V, A, offsetsAt(base), co64);
 
   const mdatHdr = big ? (() => { const h = new Uint8Array(16), v = dv(h); v.setUint32(0, 1); h.set(str4("mdat"), 4); v.setBigUint64(8, BigInt(mdatBody + 16)); return h; })()
     : (() => { const h = new Uint8Array(8); dv(h).setUint32(0, mdatBody + 8); h.set(str4("mdat"), 4); return h; })();
-  return [ftyp, moov, mdatHdr, ...order.map(({ c, S }) => S.b.subarray(c.start, c.start + c.len))];   // new Blob(out, { type: "video/mp4" })
+  return [ftyp, moov, mdatHdr, ...order.map(({ c, S }) => S.b.subarray(c.start, c.start + c.len))];
 }

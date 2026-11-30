@@ -1,4 +1,3 @@
-/* eslint-disable */
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -24,7 +23,6 @@ var __privateWrapper = (obj, member, setter, getter) => ({
   }
 });
 
-// dist/src/utils/Utils.js
 var Utils_exports = {};
 __export(Utils_exports, {
   ChannelError: () => ChannelError,
@@ -54,7 +52,6 @@ __export(Utils_exports, {
   u8ToBase64: () => u8ToBase64
 });
 
-// dist/src/parser/helpers.js
 var helpers_exports = {};
 __export(helpers_exports, {
   Maybe: () => Maybe,
@@ -64,7 +61,6 @@ __export(helpers_exports, {
   observe: () => observe
 });
 
-// dist/src/utils/Log.js
 var Log_exports = {};
 __export(Log_exports, {
   Level: () => Level,
@@ -90,7 +86,7 @@ var log_map = {
   [Level.DEBUG]: (...args) => console.debug(...args)
 };
 var log_level = [Level.WARNING];
-var one_time_warnings_issued = /* @__PURE__ */ new Set();
+var one_time_warnings_issued = new Set();
 function doLog(level, tag, args) {
   if (!log_map[level] || !log_level.includes(level))
     return;
@@ -100,62 +96,39 @@ function doLog(level, tag, args) {
   log_map[level](`${tags.join("")}:`, ...args || []);
 }
 __name(doLog, "doLog");
-var warnOnce = /* @__PURE__ */ __name((id, ...args) => {
+var warnOnce = __name((id, ...args) => {
   if (one_time_warnings_issued.has(id))
     return;
   doLog(Level.WARNING, id, args);
   one_time_warnings_issued.add(id);
 }, "warnOnce");
-var warn = /* @__PURE__ */ __name((tag, ...args) => doLog(Level.WARNING, tag, args), "warn");
-var error = /* @__PURE__ */ __name((tag, ...args) => doLog(Level.ERROR, tag, args), "error");
-var info = /* @__PURE__ */ __name((tag, ...args) => doLog(Level.INFO, tag, args), "info");
-var debug = /* @__PURE__ */ __name((tag, ...args) => doLog(Level.DEBUG, tag, args), "debug");
+var warn = __name((tag, ...args) => doLog(Level.WARNING, tag, args), "warn");
+var error = __name((tag, ...args) => doLog(Level.ERROR, tag, args), "error");
+var info = __name((tag, ...args) => doLog(Level.INFO, tag, args), "info");
+var debug = __name((tag, ...args) => doLog(Level.DEBUG, tag, args), "debug");
 function setLevel(...args) {
   log_level = args;
 }
 __name(setLevel, "setLevel");
 
-// dist/src/parser/helpers.js
-var isObserved = /* @__PURE__ */ Symbol("ObservedArray.isObserved");
+var isObserved = Symbol("ObservedArray.isObserved");
 var _YTNode = class _YTNode {
   constructor() {
     __publicField(this, "type");
     this.type = this.constructor.type;
   }
-  /**
-   * Check if the node is of the given type.
-   * @param types - The type to check
-   * @returns whether the node is of the given type
-   */
   is(...types) {
     return types.some((type) => this.type === type.type);
   }
-  /**
-   * Cast to one of the given types.
-   * @param types - The types to cast to
-   * @returns The node cast to one of the given types
-   * @throws {ParsingError} If the node is not of the given type
-   */
   as(...types) {
     if (!this.is(...types)) {
       throw new ParsingError(`Cannot cast ${this.type} to one of ${types.map((t) => t.type).join(", ")}`);
     }
     return this;
   }
-  /**
-   * Check for a key without asserting the type.
-   * @param key - The key to check
-   * @returns Whether the node has the key
-   */
   hasKey(key) {
     return Reflect.has(this, key);
   }
-  /**
-   * Assert that the node has the given key and return it.
-   * @param key - The key to check
-   * @returns The value of the key wrapped in a Maybe
-   * @throws {ParsingError} If the node does not have the key
-   */
   key(key) {
     if (!this.hasKey(key)) {
       throw new ParsingError(`Missing key ${key}`);
@@ -227,29 +200,18 @@ var _Maybe = class _Maybe {
   isObject() {
     return __privateMethod(this, _Maybe_instances, checkPrimitive_fn).call(this, "object");
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   function() {
     return __privateMethod(this, _Maybe_instances, assertPrimitive_fn).call(this, "function");
   }
   isFunction() {
     return __privateMethod(this, _Maybe_instances, checkPrimitive_fn).call(this, "function");
   }
-  /**
-   * Get the value as an array.
-   * @returns the value as any[].
-   * @throws If the value is not an array.
-   */
   array() {
     if (!Array.isArray(__privateGet(this, _value))) {
       throw new TypeError(`Expected array, got ${typeof __privateGet(this, _value)}`);
     }
     return __privateGet(this, _value);
   }
-  /**
-   * More typesafe variant of {@link Maybe#array}.
-   * @returns a proxied array which returns all the values as {@link Maybe}.
-   * @throws {TypeError} If the value is not an array
-   */
   arrayOfMaybe() {
     const arrayProps = [];
     return new Proxy(this.array(), {
@@ -261,117 +223,63 @@ var _Maybe = class _Maybe {
       }
     });
   }
-  /**
-   * Check whether the value is an array.
-   * @returns whether the value is an array.
-   */
   isArray() {
     return Array.isArray(__privateGet(this, _value));
   }
-  /**
-   * Get the value as a YTNode.
-   * @returns the value as a YTNode.
-   * @throws If the value is not a YTNode.
-   */
   node() {
     if (!(__privateGet(this, _value) instanceof YTNode)) {
       throw new TypeError(`Expected YTNode, got ${__privateGet(this, _value).constructor.name}`);
     }
     return __privateGet(this, _value);
   }
-  /**
-   * Check if the value is a YTNode.
-   * @returns Whether the value is a YTNode.
-   */
   isNode() {
     return __privateGet(this, _value) instanceof YTNode;
   }
-  /**
-   * Get the value as a YTNode of the given type.
-   * @param types - The type(s) to cast to.
-   * @returns The node cast to the given type.
-   * @throws If the node is not of the given type.
-   */
   nodeOfType(...types) {
     return this.node().as(...types);
   }
-  /**
-   * Check if the value is a YTNode of the given type.
-   * @param types - the type(s) to check.
-   * @returns Whether the value is a YTNode of the given type.
-   */
   isNodeOfType(...types) {
     return this.isNode() && this.node().is(...types);
   }
-  /**
-   * Get the value as an ObservedArray.
-   * @returns the value of the Maybe as a ObservedArray.
-   */
   observed() {
     if (!this.isObserved()) {
       throw new TypeError(`Expected ObservedArray, got ${typeof __privateGet(this, _value)}`);
     }
     return __privateGet(this, _value);
   }
-  /**
-   * Check if the value is an ObservedArray.
-   */
   isObserved() {
     var _a2;
     return (_a2 = __privateGet(this, _value)) == null ? void 0 : _a2[isObserved];
   }
-  /**
-   * Get the value of the Maybe as a SuperParsedResult.
-   * @returns the value as a SuperParsedResult.
-   * @throws If the value is not a SuperParsedResult.
-   */
   parsed() {
     if (!(__privateGet(this, _value) instanceof SuperParsedResult)) {
       throw new TypeError(`Expected SuperParsedResult, got ${typeof __privateGet(this, _value)}`);
     }
     return __privateGet(this, _value);
   }
-  /**
-   * Is the result a SuperParsedResult?
-   */
   isParsed() {
     return __privateGet(this, _value) instanceof SuperParsedResult;
   }
-  /**
-   * @deprecated
-   * This call is not meant to be used outside of debugging. Please use the specific type getter instead.
-   */
   any() {
     warn(MAYBE_TAG, "This call is not meant to be used outside of debugging. Please use the specific type getter instead.");
     return __privateGet(this, _value);
   }
-  /**
-   * Get the node as an instance of the given class.
-   * @param type - The type to check.
-   * @returns the value as the given type.
-   * @throws If the node is not of the given type.
-   */
   instanceof(type) {
     if (!this.isInstanceof(type)) {
       throw new TypeError(`Expected instance of ${type.name}, got ${__privateGet(this, _value).constructor.name}`);
     }
     return __privateGet(this, _value);
   }
-  /**
-   * Check if the node is an instance of the given class.
-   * @param type - The type to check.
-   * @returns Whether the node is an instance of the given type.
-   */
   isInstanceof(type) {
     return __privateGet(this, _value) instanceof type;
   }
 };
 _value = new WeakMap();
 _Maybe_instances = new WeakSet();
-checkPrimitive_fn = /* @__PURE__ */ __name(function(type) {
+checkPrimitive_fn = __name(function(type) {
   return typeof __privateGet(this, _value) === type;
 }, "#checkPrimitive");
-assertPrimitive_fn = /* @__PURE__ */ __name(function(type) {
+assertPrimitive_fn = __name(function(type) {
   if (!__privateMethod(this, _Maybe_instances, checkPrimitive_fn).call(this, type)) {
     throw new TypeError(`Expected ${type}, got ${this.typeof}`);
   }
@@ -482,7 +390,6 @@ var _Memo = class _Memo extends Map {
 __name(_Memo, "Memo");
 var Memo = _Memo;
 
-// dist/src/parser/misc.js
 var misc_exports = {};
 __export(misc_exports, {
   AccessibilityContext: () => AccessibilityContext,
@@ -503,7 +410,6 @@ __export(misc_exports, {
   VideoDetails: () => VideoDetails
 });
 
-// dist/src/parser/classes/misc/AccessibilityContext.js
 var _AccessibilityContext = class _AccessibilityContext {
   constructor(data) {
     __publicField(this, "label");
@@ -513,7 +419,6 @@ var _AccessibilityContext = class _AccessibilityContext {
 __name(_AccessibilityContext, "AccessibilityContext");
 var AccessibilityContext = _AccessibilityContext;
 
-// dist/src/parser/classes/misc/AccessibilityData.js
 var _AccessibilityData = class _AccessibilityData {
   constructor(data) {
     __publicField(this, "accessibility_identifier");
@@ -535,7 +440,6 @@ var _AccessibilityData = class _AccessibilityData {
 __name(_AccessibilityData, "AccessibilityData");
 var AccessibilityData = _AccessibilityData;
 
-// dist/src/parser/parser.js
 var parser_exports = {};
 __export(parser_exports, {
   addRuntimeParser: () => addRuntimeParser,
@@ -560,7 +464,6 @@ __export(parser_exports, {
   shouldIgnore: () => shouldIgnore
 });
 
-// dist/src/parser/nodes.js
 var nodes_exports = {};
 __export(nodes_exports, {
   AboutChannel: () => AboutChannel,
@@ -1126,7 +1029,6 @@ __export(nodes_exports, {
   YpcTrailer: () => YpcTrailer
 });
 
-// dist/src/utils/Cache.js
 var _cache;
 var _UniversalCache = class _UniversalCache {
   constructor(persistent, persistent_directory) {
@@ -1150,7 +1052,6 @@ _cache = new WeakMap();
 __name(_UniversalCache, "UniversalCache");
 var UniversalCache = _UniversalCache;
 
-// dist/src/utils/Constants.js
 var Constants_exports = {};
 __export(Constants_exports, {
   CLIENTS: () => CLIENTS,
@@ -1303,11 +1204,10 @@ var INNERTUBE_HEADERS_BASE = {
 };
 var SUPPORTED_CLIENTS = ["IOS", "WEB", "MWEB", "YTKIDS", "YTMUSIC", "ANDROID", "ANDROID_VR", "VISIONOS", "YTSTUDIO_ANDROID", "YTMUSIC_ANDROID", "TV", "TV_SIMPLY", "TV_EMBEDDED", "WEB_EMBEDDED", "WEB_CREATOR"];
 
-// dist/src/utils/EventEmitterLike.js
 var _EventEmitterLike = class _EventEmitterLike {
   constructor() {
-    __publicField(this, "listeners", /* @__PURE__ */ new Map());
-    __publicField(this, "onceWrappers", /* @__PURE__ */ new Map());
+    __publicField(this, "listeners", new Map());
+    __publicField(this, "onceWrappers", new Map());
   }
   emit(type, ...args) {
     const listeners = this.listeners.get(type);
@@ -1319,19 +1219,19 @@ var _EventEmitterLike = class _EventEmitterLike {
   on(type, listener) {
     let listeners = this.listeners.get(type);
     if (!listeners) {
-      listeners = /* @__PURE__ */ new Set();
+      listeners = new Set();
       this.listeners.set(type, listeners);
     }
     listeners.add(listener);
   }
   once(type, listener) {
-    const wrapper = /* @__PURE__ */ __name((...args) => {
+    const wrapper = __name((...args) => {
       this.off(type, listener);
       listener(...args);
     }, "wrapper");
     let wrappersByType = this.onceWrappers.get(listener);
     if (!wrappersByType) {
-      wrappersByType = /* @__PURE__ */ new Map();
+      wrappersByType = new Map();
       this.onceWrappers.set(listener, wrappersByType);
     }
     wrappersByType.set(type, wrapper);
@@ -1373,7 +1273,6 @@ var _EventEmitterLike = class _EventEmitterLike {
 __name(_EventEmitterLike, "EventEmitterLike");
 var EventEmitterLike = _EventEmitterLike;
 
-// dist/src/utils/FormatUtils.js
 var FormatUtils_exports = {};
 __export(FormatUtils_exports, {
   chooseFormat: () => chooseFormat,
@@ -1381,7 +1280,6 @@ __export(FormatUtils_exports, {
   toDash: () => toDash
 });
 
-// dist/src/utils/DashUtils.js
 var XML_CHARACTER_MAP = {
   "&": "&amp;",
   '"': "&quot;",
@@ -1444,7 +1342,6 @@ function Fragment(props) {
 }
 __name(Fragment, "Fragment");
 
-// dist/src/parser/classes/PlayerStoryboardSpec.js
 var _PlayerStoryboardSpec = class _PlayerStoryboardSpec extends YTNode {
   constructor(data) {
     super();
@@ -1473,7 +1370,6 @@ __name(_PlayerStoryboardSpec, "PlayerStoryboardSpec");
 __publicField(_PlayerStoryboardSpec, "type", "PlayerStoryboardSpec");
 var PlayerStoryboardSpec = _PlayerStoryboardSpec;
 
-// dist/package.json
 var package_default = {
   name: "youtubei.js",
   version: "18.1.0",
@@ -1616,11 +1512,10 @@ var package_default = {
   ]
 };
 
-// dist/src/utils/StreamingInfo.js
 var TAG_ = "StreamingInfo";
 function getFormatGroupings(formats, is_post_live_dvr) {
   var _a2, _b2, _c;
-  const group_info = /* @__PURE__ */ new Map();
+  const group_info = new Map();
   const has_multiple_audio_tracks = formats.some((fmt) => !!fmt.audio_track);
   for (const format of formats) {
     if ((!format.index_range || !format.init_range) && !format.is_type_otf && !is_post_live_dvr) {
@@ -1951,7 +1846,7 @@ async function getVideoSet(formats, url_transformer, player, actions, cpn, share
 __name(getVideoSet, "getVideoSet");
 function getStoryboardInfo(storyboards) {
   var _a2;
-  const mime_info = /* @__PURE__ */ new Map();
+  const mime_info = new Map();
   const boards = storyboards.is(PlayerStoryboardSpec) ? storyboards.boards : [storyboards.board];
   for (const storyboard of boards) {
     const extension = new URL(storyboard.template_url).pathname.split(".").pop();
@@ -2072,7 +1967,7 @@ async function getStreamingInfo(streaming_data, is_post_live_dvr = false, url_tr
     if (!actions) {
       throw new InnertubeError("Unable to get duration or segment count for this Post Live DVR video without an Actions instance");
     }
-    getDuration = /* @__PURE__ */ __name(() => {
+    getDuration = __name(() => {
       if (!shared_post_live_dvr_info) {
         return Promise.resolve(0);
       }
@@ -2080,7 +1975,7 @@ async function getStreamingInfo(streaming_data, is_post_live_dvr = false, url_tr
     }, "getDuration");
   } else {
     const duration = formats[0].approx_duration_ms / 1e3;
-    getDuration = /* @__PURE__ */ __name(() => Promise.resolve(duration), "getDuration");
+    getDuration = __name(() => Promise.resolve(duration), "getDuration");
   }
   const { groups, has_multiple_audio_tracks } = getFormatGroupings(formats, is_post_live_dvr);
   const { video_groups, audio_groups } = groups.reduce((acc, formats2) => {
@@ -2155,7 +2050,6 @@ async function getStreamingInfo(streaming_data, is_post_live_dvr = false, url_tr
 }
 __name(getStreamingInfo, "getStreamingInfo");
 
-// dist/src/utils/DashManifest.js
 async function OTFPostLiveDvrSegmentInfo({ info: info2 }) {
   if (!info2.is_oft && !info2.is_post_live_dvr)
     return null;
@@ -2261,7 +2155,6 @@ function toDash(streaming_data, is_post_live_dvr = false, url_transformer = (url
 }
 __name(toDash, "toDash");
 
-// dist/src/utils/FormatUtils.js
 async function download(options, actions, playability_status, streaming_data, player, cpn) {
   if ((playability_status == null ? void 0 : playability_status.status) === "UNPLAYABLE")
     throw new InnertubeError("Video is unplayable", { error_type: "UNPLAYABLE" });
@@ -2299,7 +2192,7 @@ async function download(options, actions, playability_status, streaming_data, pl
   return new Platform.shim.ReadableStream({
     start() {
     },
-    pull: /* @__PURE__ */ __name(async (controller) => {
+    pull: __name(async (controller) => {
       if (must_end) {
         controller.close();
         return;
@@ -2314,8 +2207,6 @@ async function download(options, actions, playability_status, streaming_data, pl
             method: "GET",
             headers: {
               ...STREAM_HEADERS
-              // XXX: use YouTube's range parameter instead of a Range header.
-              // Range: `bytes=${chunk_start}-${chunk_end}`
             },
             signal: cancel.signal
           });
@@ -2346,7 +2237,6 @@ async function download(options, actions, playability_status, streaming_data, pl
     }
   }, {
     highWaterMark: 1,
-    // TODO: better value?
     size(chunk) {
       return chunk.byteLength;
     }
@@ -2412,7 +2302,6 @@ function chooseFormat(options, streaming_data) {
 }
 __name(chooseFormat, "chooseFormat");
 
-// dist/src/utils/HTTPClient.js
 var _session, _cookie, _fetch, _HTTPClient_instances, processJsonPayload_fn, setupCommonHeaders_fn, adjustContext_fn;
 var _HTTPClient = class _HTTPClient {
   constructor(session, cookie, fetch) {
@@ -2506,7 +2395,7 @@ _session = new WeakMap();
 _cookie = new WeakMap();
 _fetch = new WeakMap();
 _HTTPClient_instances = new WeakSet();
-processJsonPayload_fn = /* @__PURE__ */ __name(function(json_body, session) {
+processJsonPayload_fn = __name(function(json_body, session) {
   const parsed_payload = JSON.parse(json_body);
   const adjusted_context = JSON.parse(JSON.stringify(session.context));
   __privateMethod(this, _HTTPClient_instances, adjustContext_fn).call(this, adjusted_context, parsed_payload.client);
@@ -2527,7 +2416,7 @@ processJsonPayload_fn = /* @__PURE__ */ __name(function(json_body, session) {
     adjustedClientName: new_payload.context.client.clientName
   };
 }, "#processJsonPayload");
-setupCommonHeaders_fn = /* @__PURE__ */ __name(function(request_headers, session, request_url) {
+setupCommonHeaders_fn = __name(function(request_headers, session, request_url) {
   request_headers.set("Accept", "*/*");
   request_headers.set("Accept-Language", "*");
   request_headers.set("X-Goog-Visitor-Id", session.context.client.visitorData || "");
@@ -2541,7 +2430,7 @@ setupCommonHeaders_fn = /* @__PURE__ */ __name(function(request_headers, session
     request_headers.set("Origin", request_url.origin);
   }
 }, "#setupCommonHeaders");
-adjustContext_fn = /* @__PURE__ */ __name(function(ctx, client) {
+adjustContext_fn = __name(function(ctx, client) {
   if (!client)
     return;
   const clientName = client.toUpperCase();
@@ -2687,7 +2576,6 @@ adjustContext_fn = /* @__PURE__ */ __name(function(ctx, client) {
 __name(_HTTPClient, "HTTPClient");
 var HTTPClient = _HTTPClient;
 
-// dist/src/utils/BinarySerializer.js
 var BinarySerializer_exports = {};
 __export(BinarySerializer_exports, {
   MAGIC_HEADER: () => MAGIC_HEADER,
@@ -2696,7 +2584,6 @@ __export(BinarySerializer_exports, {
   serialize: () => serialize
 });
 
-// node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var i32 = Int32Array;
@@ -2730,10 +2617,8 @@ var fleb = new u8([
   5,
   5,
   0,
-  /* unused */
   0,
   0,
-  /* impossible */
   0
 ]);
 var fdeb = new u8([
@@ -2767,12 +2652,11 @@ var fdeb = new u8([
   12,
   13,
   13,
-  /* unused */
   0,
   0
 ]);
 var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-var freb = /* @__PURE__ */ __name(function(eb, start) {
+var freb = __name(function(eb, start) {
   var b = new u16(31);
   for (var i2 = 0; i2 < 31; ++i2) {
     b[i2] = start += 1 << eb[i2 - 1];
@@ -2801,7 +2685,7 @@ for (i = 0; i < 32768; ++i) {
 }
 var x;
 var i;
-var hMap = /* @__PURE__ */ __name((function(cd, mb, r) {
+var hMap = __name((function(cd, mb, r) {
   var s = cd.length;
   var i2 = 0;
   var l = new u16(mb);
@@ -2854,11 +2738,11 @@ var fdt = new u8(32);
 for (i = 0; i < 32; ++i)
   fdt[i] = 5;
 var i;
-var flm = /* @__PURE__ */ hMap(flt, 9, 0);
-var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
-var fdm = /* @__PURE__ */ hMap(fdt, 5, 0);
-var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
-var max = /* @__PURE__ */ __name(function(a) {
+var flm = hMap(flt, 9, 0);
+var flrm = hMap(flt, 9, 1);
+var fdm = hMap(fdt, 5, 0);
+var fdrm = hMap(fdt, 5, 1);
+var max = __name(function(a) {
   var m = a[0];
   for (var i2 = 1; i2 < a.length; ++i2) {
     if (a[i2] > m)
@@ -2866,18 +2750,18 @@ var max = /* @__PURE__ */ __name(function(a) {
   }
   return m;
 }, "max");
-var bits = /* @__PURE__ */ __name(function(d, p, m) {
+var bits = __name(function(d, p, m) {
   var o = p / 8 | 0;
   return (d[o] | d[o + 1] << 8) >> (p & 7) & m;
 }, "bits");
-var bits16 = /* @__PURE__ */ __name(function(d, p) {
+var bits16 = __name(function(d, p) {
   var o = p / 8 | 0;
   return (d[o] | d[o + 1] << 8 | d[o + 2] << 16) >> (p & 7);
 }, "bits16");
-var shft = /* @__PURE__ */ __name(function(p) {
+var shft = __name(function(p) {
   return (p + 7) / 8 | 0;
 }, "shft");
-var slc = /* @__PURE__ */ __name(function(v, s, e) {
+var slc = __name(function(v, s, e) {
   if (s == null || s < 0)
     s = 0;
   if (e == null || e > v.length)
@@ -2892,7 +2776,6 @@ var ec = [
   "stream finished",
   "no stream handler",
   ,
-  // determined by compression function
   "no callback",
   "invalid UTF-8 data",
   "extra field too long",
@@ -2900,9 +2783,8 @@ var ec = [
   "filename too long",
   "stream finishing",
   "invalid zip data"
-  // determined by unknown compression method
 ];
-var err = /* @__PURE__ */ __name(function(ind, msg, nt) {
+var err = __name(function(ind, msg, nt) {
   var e = new Error(msg || ec[ind]);
   e.code = ind;
   if (Error.captureStackTrace)
@@ -2911,7 +2793,7 @@ var err = /* @__PURE__ */ __name(function(ind, msg, nt) {
     throw e;
   return e;
 }, "err");
-var inflt = /* @__PURE__ */ __name(function(dat, st, buf, dict) {
+var inflt = __name(function(dat, st, buf, dict) {
   var sl = dat.length, dl = dict ? dict.length : 0;
   if (!sl || st.f && !st.l)
     return buf || new u8(0);
@@ -2920,7 +2802,7 @@ var inflt = /* @__PURE__ */ __name(function(dat, st, buf, dict) {
   var noSt = st.i;
   if (noBuf)
     buf = new u8(sl * 3);
-  var cbuf = /* @__PURE__ */ __name(function(l2) {
+  var cbuf = __name(function(l2) {
     var bl = buf.length;
     if (l2 > bl) {
       var nbuf = new u8(Math.max(bl * 2, l2));
@@ -3052,20 +2934,20 @@ var inflt = /* @__PURE__ */ __name(function(dat, st, buf, dict) {
   } while (!final);
   return bt != buf.length && noBuf ? slc(buf, 0, bt) : buf.subarray(0, bt);
 }, "inflt");
-var wbits = /* @__PURE__ */ __name(function(d, p, v) {
+var wbits = __name(function(d, p, v) {
   v <<= p & 7;
   var o = p / 8 | 0;
   d[o] |= v;
   d[o + 1] |= v >> 8;
 }, "wbits");
-var wbits16 = /* @__PURE__ */ __name(function(d, p, v) {
+var wbits16 = __name(function(d, p, v) {
   v <<= p & 7;
   var o = p / 8 | 0;
   d[o] |= v;
   d[o + 1] |= v >> 8;
   d[o + 2] |= v >> 16;
 }, "wbits16");
-var hTree = /* @__PURE__ */ __name(function(d, mb) {
+var hTree = __name(function(d, mb) {
   var t = [];
   for (var i2 = 0; i2 < d.length; ++i2) {
     if (d[i2])
@@ -3131,16 +3013,16 @@ var hTree = /* @__PURE__ */ __name(function(d, mb) {
   }
   return { t: new u8(tr), l: mbt };
 }, "hTree");
-var ln = /* @__PURE__ */ __name(function(n, l, d) {
+var ln = __name(function(n, l, d) {
   return n.s == -1 ? Math.max(ln(n.l, l, d + 1), ln(n.r, l, d + 1)) : l[n.s] = d;
 }, "ln");
-var lc = /* @__PURE__ */ __name(function(c) {
+var lc = __name(function(c) {
   var s = c.length;
   while (s && !c[--s])
     ;
   var cl = new u16(++s);
   var cli = 0, cln = c[0], cls = 1;
-  var w = /* @__PURE__ */ __name(function(v) {
+  var w = __name(function(v) {
     cl[cli++] = v;
   }, "w");
   for (var i2 = 1; i2 <= s; ++i2) {
@@ -3169,13 +3051,13 @@ var lc = /* @__PURE__ */ __name(function(c) {
   }
   return { c: cl.subarray(0, cli), n: s };
 }, "lc");
-var clen = /* @__PURE__ */ __name(function(cf, cl) {
+var clen = __name(function(cf, cl) {
   var l = 0;
   for (var i2 = 0; i2 < cl.length; ++i2)
     l += cf[i2] * cl[i2];
   return l;
 }, "clen");
-var wfblk = /* @__PURE__ */ __name(function(out, pos, dat) {
+var wfblk = __name(function(out, pos, dat) {
   var s = dat.length;
   var o = shft(pos + 2);
   out[o] = s & 255;
@@ -3186,7 +3068,7 @@ var wfblk = /* @__PURE__ */ __name(function(out, pos, dat) {
     out[o + i2 + 4] = dat[i2];
   return (o + 4 + s) * 8;
 }, "wfblk");
-var wblk = /* @__PURE__ */ __name(function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
+var wblk = __name(function(dat, out, final, syms, lf, df, eb, li, bs, bl, p) {
   wbits(out, p++, final);
   ++lf[256];
   var _a2 = hTree(lf, 15), dlt = _a2.t, mlb = _a2.l;
@@ -3250,9 +3132,9 @@ var wblk = /* @__PURE__ */ __name(function(dat, out, final, syms, lf, df, eb, li
   wbits16(out, p, lm[256]);
   return p + ll[256];
 }, "wblk");
-var deo = /* @__PURE__ */ new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
-var et = /* @__PURE__ */ new u8(0);
-var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post, st) {
+var deo = new i32([65540, 131080, 131088, 131104, 262176, 1048704, 1048832, 2114560, 2117632]);
+var et = new u8(0);
+var dflt = __name(function(dat, lvl, plvl, pre, post, st) {
   var s = st.z || dat.length;
   var o = new u8(pre + s + 5 * (1 + Math.ceil(s / 7e3)) + post);
   var w = o.subarray(pre, o.length - post);
@@ -3266,7 +3148,7 @@ var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post, st) {
     var msk_1 = (1 << plvl) - 1;
     var prev = st.p || new u16(32768), head = st.h || new u16(msk_1 + 1);
     var bs1_1 = Math.ceil(plvl / 3), bs2_1 = 2 * bs1_1;
-    var hsh = /* @__PURE__ */ __name(function(i3) {
+    var hsh = __name(function(i3) {
       return (dat[i3] ^ dat[i3 + 1] << bs1_1 ^ dat[i3 + 2] << bs2_1) & msk_1;
     }, "hsh");
     var syms = new i32(25e3);
@@ -3353,7 +3235,7 @@ var dflt = /* @__PURE__ */ __name(function(dat, lvl, plvl, pre, post, st) {
   }
   return slc(o, 0, pre + shft(pos) + post);
 }, "dflt");
-var crct = /* @__PURE__ */ (function() {
+var crct = (function() {
   var t = new Int32Array(256);
   for (var i2 = 0; i2 < 256; ++i2) {
     var c = i2, k = 9;
@@ -3363,21 +3245,21 @@ var crct = /* @__PURE__ */ (function() {
   }
   return t;
 })();
-var crc = /* @__PURE__ */ __name(function() {
+var crc = __name(function() {
   var c = -1;
   return {
-    p: /* @__PURE__ */ __name(function(d) {
+    p: __name(function(d) {
       var cr = c;
       for (var i2 = 0; i2 < d.length; ++i2)
         cr = crct[cr & 255 ^ d[i2]] ^ cr >>> 8;
       c = cr;
     }, "p"),
-    d: /* @__PURE__ */ __name(function() {
+    d: __name(function() {
       return ~c;
     }, "d")
   };
 }, "crc");
-var dopt = /* @__PURE__ */ __name(function(dat, opt, pre, post, st) {
+var dopt = __name(function(dat, opt, pre, post, st) {
   if (!st) {
     st = { l: 1 };
     if (opt.dictionary) {
@@ -3391,11 +3273,11 @@ var dopt = /* @__PURE__ */ __name(function(dat, opt, pre, post, st) {
   }
   return dflt(dat, opt.level == null ? 6 : opt.level, opt.mem == null ? st.l ? Math.ceil(Math.max(8, Math.min(13, Math.log(dat.length))) * 1.5) : 20 : 12 + opt.mem, pre, post, st);
 }, "dopt");
-var wbytes = /* @__PURE__ */ __name(function(d, b, v) {
+var wbytes = __name(function(d, b, v) {
   for (; v; ++b)
     d[b] = v, v >>>= 8;
 }, "wbytes");
-var gzh = /* @__PURE__ */ __name(function(c, o) {
+var gzh = __name(function(c, o) {
   var fn = o.filename;
   c[0] = 31, c[1] = 139, c[2] = 8, c[8] = o.level < 2 ? 4 : o.level == 9 ? 2 : 0, c[9] = 3;
   if (o.mtime != 0)
@@ -3406,7 +3288,7 @@ var gzh = /* @__PURE__ */ __name(function(c, o) {
       c[i2 + 10] = fn.charCodeAt(i2);
   }
 }, "gzh");
-var gzs = /* @__PURE__ */ __name(function(d) {
+var gzs = __name(function(d) {
   if (d[0] != 31 || d[1] != 139 || d[2] != 8)
     err(6, "invalid gzip data");
   var flg = d[3];
@@ -3417,11 +3299,11 @@ var gzs = /* @__PURE__ */ __name(function(d) {
     ;
   return st + (flg & 2);
 }, "gzs");
-var gzl = /* @__PURE__ */ __name(function(d) {
+var gzl = __name(function(d) {
   var l = d.length;
   return (d[l - 4] | d[l - 3] << 8 | d[l - 2] << 16 | d[l - 1] << 24) >>> 0;
 }, "gzl");
-var gzhl = /* @__PURE__ */ __name(function(o) {
+var gzhl = __name(function(o) {
   return 10 + (o.filename ? o.filename.length + 1 : 0);
 }, "gzhl");
 function gzipSync(data, opts) {
@@ -3440,7 +3322,7 @@ function gunzipSync(data, opts) {
   return inflt(data.subarray(st, -8), { i: 2 }, opts && opts.out || new u8(gzl(data)), opts && opts.dictionary);
 }
 __name(gunzipSync, "gunzipSync");
-var td = typeof TextDecoder != "undefined" && /* @__PURE__ */ new TextDecoder();
+var td = typeof TextDecoder != "undefined" && new TextDecoder();
 var tds = 0;
 try {
   td.decode(et, { stream: true });
@@ -3448,7 +3330,6 @@ try {
 } catch (e) {
 }
 
-// dist/src/utils/BinarySerializer.js
 var MAGIC_HEADER = 5849684;
 var VERSION = 2;
 function serialize(data) {
@@ -3488,7 +3369,6 @@ function deserialize(buffer) {
 }
 __name(deserialize, "deserialize");
 
-// dist/src/utils/ProtoUtils.js
 var ProtoUtils_exports = {};
 __export(ProtoUtils_exports, {
   decodeVisitorData: () => decodeVisitorData,
@@ -3497,7 +3377,6 @@ __export(ProtoUtils_exports, {
   encodeVisitorData: () => encodeVisitorData
 });
 
-// node_modules/@bufbuild/protobuf/dist/esm/wire/varint.js
 function varint64read() {
   const buf = this.buf;
   let pos = this.pos;
@@ -3615,7 +3494,7 @@ function negate(lowBits, highBits) {
   return newBits(lowBits, highBits);
 }
 __name(negate, "negate");
-var decimalFrom1e7WithLeadingZeros = /* @__PURE__ */ __name((digit1e7) => {
+var decimalFrom1e7WithLeadingZeros = __name((digit1e7) => {
   const partial = String(digit1e7);
   return "0000000".slice(partial.length) + partial;
 }, "decimalFrom1e7WithLeadingZeros");
@@ -3655,8 +3534,7 @@ function varint32read() {
 }
 __name(varint32read, "varint32read");
 
-// node_modules/@bufbuild/protobuf/dist/esm/proto-int64.js
-var protoInt64 = /* @__PURE__ */ makeInt64Support();
+var protoInt64 = makeInt64Support();
 function makeInt64Support() {
   const dv = new DataView(new ArrayBuffer(8));
   const ok = typeof BigInt === "function" && typeof dv.getBigInt64 === "function" && typeof dv.getBigUint64 === "function" && typeof dv.setBigInt64 === "function" && typeof dv.setBigUint64 === "function" && (!!globalThis.Deno || !!globalThis.Bun || typeof process != "object" || typeof process.env != "object" || process.env.BUF_BIGINT_DISABLE !== "1");
@@ -3761,7 +3639,6 @@ function assertUInt64String(value) {
 }
 __name(assertUInt64String, "assertUInt64String");
 
-// node_modules/@bufbuild/protobuf/dist/esm/wire/text-encoding.js
 var te;
 function configureTextEncoding(textEncoding) {
   var _a2;
@@ -3824,7 +3701,6 @@ function emulateEncodeInto(encodeUtf8) {
 }
 __name(emulateEncodeInto, "emulateEncodeInto");
 
-// node_modules/@bufbuild/protobuf/dist/esm/wire/binary-encoding.js
 var WireType;
 (function(WireType2) {
   WireType2[WireType2["Varint"] = 0] = "Varint";
@@ -3859,10 +3735,6 @@ var _BinaryWriter = class _BinaryWriter {
       this.buffer = newBuf;
     }
   }
-  /**
-   * The DataView over `buffer`, rebuilt only if the buffer has grown since it
-   * was last used.
-   */
   view() {
     const bytes = this.buffer;
     const view = this.viewCache;
@@ -3872,31 +3744,18 @@ var _BinaryWriter = class _BinaryWriter {
     this.viewCache = newView;
     return newView;
   }
-  /**
-   * Return all bytes written and reset this writer.
-   */
   finish() {
     const result = this.buffer.slice(0, this.pos);
     this.pos = 0;
     this.stackPos = [];
     return result;
   }
-  /**
-   * Start a new fork for length-delimited data like a message
-   * or a packed repeated field.
-   *
-   * Must be joined later with `join()`.
-   */
   fork() {
     this.stackPos.push(this.pos);
     this.ensureCapacity(DEFAULT_LEN_PREFIX_SIZE);
     this.buffer[this.pos++] = 0;
     return this;
   }
-  /**
-   * Join the last fork. Write its length and bytes, then
-   * return to the previous state.
-   */
   join() {
     const forkPos = this.stackPos.pop();
     if (forkPos === void 0)
@@ -3912,28 +3771,15 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += len;
     return this;
   }
-  /**
-   * Writes a tag (field number and wire type).
-   *
-   * Equivalent to `uint32( (fieldNo << 3 | type) >>> 0 )`.
-   *
-   * Generated code should compute the tag ahead of time and call `uint32()`.
-   */
   tag(fieldNo, type) {
     return this.uint32((fieldNo << 3 | type) >>> 0);
   }
-  /**
-   * Write a chunk of raw bytes.
-   */
   raw(chunk) {
     this.ensureCapacity(chunk.length);
     this.buffer.set(chunk, this.pos);
     this.pos += chunk.length;
     return this;
   }
-  /**
-   * Write a `uint32` value, an unsigned 32 bit varint.
-   */
   uint32(value) {
     assertUInt32(value);
     this.ensureCapacity(5);
@@ -3948,9 +3794,6 @@ var _BinaryWriter = class _BinaryWriter {
     this.buffer[this.pos++] = value;
     return this;
   }
-  /**
-   * Write a `int32` value, a signed 32 bit varint.
-   */
   int32(value) {
     assertInt32(value);
     if (value >= 0) {
@@ -3964,24 +3807,15 @@ var _BinaryWriter = class _BinaryWriter {
     this.buffer[this.pos++] = 1;
     return this;
   }
-  /**
-   * Write a `bool` value, a varint.
-   */
   bool(value) {
     this.ensureCapacity(1);
     this.buffer[this.pos++] = value ? 1 : 0;
     return this;
   }
-  /**
-   * Write a `bytes` value, length-delimited arbitrary data.
-   */
   bytes(value) {
     this.uint32(value.byteLength);
     return this.raw(value);
   }
-  /**
-   * Write a `string` value, length-delimited data converted to UTF-8 text.
-   */
   string(value) {
     if (typeof value !== "string") {
       value = String(value);
@@ -4017,9 +3851,6 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += written;
     return this;
   }
-  /**
-   * Write a `float` value, 32-bit floating point number.
-   */
   float(value) {
     assertFloat32(value);
     this.ensureCapacity(4);
@@ -4027,18 +3858,12 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += 4;
     return this;
   }
-  /**
-   * Write a `double` value, a 64-bit floating point number.
-   */
   double(value) {
     this.ensureCapacity(8);
     this.view().setFloat64(this.pos, value, true);
     this.pos += 8;
     return this;
   }
-  /**
-   * Write a `fixed32` value, an unsigned, fixed-length 32-bit integer.
-   */
   fixed32(value) {
     assertUInt32(value);
     this.ensureCapacity(4);
@@ -4046,9 +3871,6 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += 4;
     return this;
   }
-  /**
-   * Write a `sfixed32` value, a signed, fixed-length 32-bit integer.
-   */
   sfixed32(value) {
     assertInt32(value);
     this.ensureCapacity(4);
@@ -4056,16 +3878,10 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += 4;
     return this;
   }
-  /**
-   * Write a `sint32` value, a signed, zigzag-encoded 32-bit varint.
-   */
   sint32(value) {
     assertInt32(value);
     return this.uint32((value << 1 ^ value >> 31) >>> 0);
   }
-  /**
-   * Write a `sfixed64` value, a signed, fixed-length 64-bit integer.
-   */
   sfixed64(value) {
     const tc = protoInt64.enc(value);
     this.ensureCapacity(8);
@@ -4075,9 +3891,6 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += 8;
     return this;
   }
-  /**
-   * Write a `fixed64` value, an unsigned, fixed-length 64 bit integer.
-   */
   fixed64(value) {
     const tc = protoInt64.uEnc(value);
     this.ensureCapacity(8);
@@ -4087,34 +3900,18 @@ var _BinaryWriter = class _BinaryWriter {
     this.pos += 8;
     return this;
   }
-  /**
-   * Write a `int64` value, a signed 64-bit varint.
-   */
   int64(value) {
     const tc = protoInt64.enc(value);
     return this.writeVarint64(tc.lo, tc.hi);
   }
-  /**
-   * Write a `sint64` value, a signed, zig-zag-encoded 64-bit varint.
-   */
   sint64(value) {
     const tc = protoInt64.enc(value), sign = tc.hi >> 31, lo = tc.lo << 1 ^ sign, hi = (tc.hi << 1 | tc.lo >>> 31) ^ sign;
     return this.writeVarint64(lo, hi);
   }
-  /**
-   * Write a `uint64` value, an unsigned 64-bit varint.
-   */
   uint64(value) {
     const tc = protoInt64.uEnc(value);
     return this.writeVarint64(tc.lo, tc.hi);
   }
-  /**
-   * Write a 64-bit varint directly into the buffer. Accepts the value as
-   * split low/high 32-bit words.
-   *
-   * Ported from varint64write() to avoid the intermediate number[] buffer.
-   * See https://github.com/protocolbuffers/protobuf/blob/8a71927d74a4ce34efe2d8769fda198f52d20d12/js/experimental/runtime/kernel/writer.js#L344
-   */
   writeVarint64(lo, hi) {
     this.ensureCapacity(10);
     const buf = this.buffer;
@@ -4180,10 +3977,6 @@ var _BinaryReader = class _BinaryReader {
     this.pos = 0;
     this.view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   }
-  /**
-   * Reads a tag - field number and wire type. Tags are uint32 varints; values
-   * that do not fit in uint32 are rejected.
-   */
   tag() {
     const start = this.pos;
     const tag = this.uint32();
@@ -4198,14 +3991,6 @@ var _BinaryReader = class _BinaryReader {
     }
     return [fieldNo, wireType];
   }
-  /**
-   * Skip one element and return the skipped data.
-   *
-   * When skipping StartGroup, provide the tags field number to check for
-   * matching field number in the EndGroup tag. Recursion into nested groups
-   * is guarded by the `recursionLimit` argument: When the limit is reached,
-   * this method throws.
-   */
   skip(wireType, fieldNo, recursionLimit = 100) {
     let start = this.pos;
     switch (wireType) {
@@ -4213,7 +3998,6 @@ var _BinaryReader = class _BinaryReader {
         while (this.buf[this.pos++] & 128) {
         }
         break;
-      // @ts-ignore TS7029: Fallthrough case in switch -- ignore instead of expect-error for compiler settings without noFallthroughCasesInSwitch: true
       case WireType.Bit64:
         this.pos += 4;
       case WireType.Bit32:
@@ -4244,43 +4028,25 @@ var _BinaryReader = class _BinaryReader {
     this.assertBounds();
     return this.buf.subarray(start, this.pos);
   }
-  /**
-   * Throws error if position in byte array is out of range.
-   */
   assertBounds() {
     if (this.pos > this.len)
       throw new RangeError("premature EOF");
   }
-  /**
-   * Read a `int32` field, a signed 32 bit varint.
-   */
   int32() {
     return this.uint32() | 0;
   }
-  /**
-   * Read a `sint32` field, a signed, zigzag-encoded 32-bit varint.
-   */
   sint32() {
     let zze = this.uint32();
     return zze >>> 1 ^ -(zze & 1);
   }
-  /**
-   * Read a `int64` field, a signed 64-bit varint.
-   */
   int64() {
     this.varint64();
     return protoInt64.dec(this.varint64Lo, this.varint64Hi);
   }
-  /**
-   * Read a `uint64` field, an unsigned 64-bit varint.
-   */
   uint64() {
     this.varint64();
     return protoInt64.uDec(this.varint64Lo, this.varint64Hi);
   }
-  /**
-   * Read a `sint64` field, a signed, zig-zag-encoded 64-bit varint.
-   */
   sint64() {
     this.varint64();
     let lo = this.varint64Lo;
@@ -4290,9 +4056,6 @@ var _BinaryReader = class _BinaryReader {
     hi = hi >>> 1 ^ s;
     return protoInt64.dec(lo, hi);
   }
-  /**
-   * Read a `bool` field, a variant.
-   */
   bool() {
     const b = this.buf[this.pos];
     if (b < 128) {
@@ -4302,55 +4065,30 @@ var _BinaryReader = class _BinaryReader {
     this.varint64();
     return this.varint64Lo !== 0 || this.varint64Hi !== 0;
   }
-  /**
-   * Read a `fixed32` field, an unsigned, fixed-length 32-bit integer.
-   */
   fixed32() {
     return this.view.getUint32((this.pos += 4) - 4, true);
   }
-  /**
-   * Read a `sfixed32` field, a signed, fixed-length 32-bit integer.
-   */
   sfixed32() {
     return this.view.getInt32((this.pos += 4) - 4, true);
   }
-  /**
-   * Read a `fixed64` field, an unsigned, fixed-length 64 bit integer.
-   */
   fixed64() {
     return protoInt64.uDec(this.sfixed32(), this.sfixed32());
   }
-  /**
-   * Read a `fixed64` field, a signed, fixed-length 64-bit integer.
-   */
   sfixed64() {
     return protoInt64.dec(this.sfixed32(), this.sfixed32());
   }
-  /**
-   * Read a `float` field, 32-bit floating point number.
-   */
   float() {
     return this.view.getFloat32((this.pos += 4) - 4, true);
   }
-  /**
-   * Read a `double` field, a 64-bit floating point number.
-   */
   double() {
     return this.view.getFloat64((this.pos += 8) - 8, true);
   }
-  /**
-   * Read a `bytes` field, length-delimited arbitrary data.
-   */
   bytes() {
     let len = this.uint32(), start = this.pos;
     this.pos += len;
     this.assertBounds();
     return this.buf.subarray(start, start + len);
   }
-  /**
-   * Read a `string` field, length-delimited data converted to UTF-8 text. If
-   * `strict` is true, throw on invalid UTF-8 instead of substituting U+FFFD.
-   */
   string(strict) {
     const bytes = this.bytes();
     const len = bytes.length;
@@ -4405,7 +4143,6 @@ function assertFloat32(arg) {
 }
 __name(assertFloat32, "assertFloat32");
 
-// dist/protos/generated/misc/params.js
 var SearchFilter_Prioritize = {
   RELEVANCE: 0,
   0: "RELEVANCE",
@@ -6242,7 +5979,6 @@ var CommunityPostCommentsParam_CommentDataContainer_CommentData = {
   }
 };
 
-// dist/src/utils/ProtoUtils.js
 function encodeVisitorData(id, timestamp) {
   const writer = VisitorData.encode({ id, timestamp });
   return encodeURIComponent(u8ToBase64(writer.finish()).replace(/\+/g, "-").replace(/\//g, "_"));
@@ -6285,7 +6021,6 @@ function encodeNextParams(video_ids, playlist_title) {
 }
 __name(encodeNextParams, "encodeNextParams");
 
-// dist/src/utils/javascript/helpers.js
 var helpers_exports2 = {};
 __export(helpers_exports2, {
   WALK_STOP: () => WALK_STOP,
@@ -6298,8 +6033,8 @@ __export(helpers_exports2, {
   memberToString: () => memberToString,
   walkAst: () => walkAst
 });
-var WALK_STOP = /* @__PURE__ */ Symbol("WALK_STOP");
-var jsBuiltIns = /* @__PURE__ */ new Set([
+var WALK_STOP = Symbol("WALK_STOP");
+var jsBuiltIns = new Set([
   "AbortController",
   "AbortSignal",
   "Array",
@@ -6595,7 +6330,6 @@ function parseFunctionArguments(analyzer, args) {
 }
 __name(parseFunctionArguments, "parseFunctionArguments");
 
-// dist/src/utils/javascript/matchers.js
 var matchers_exports = {};
 __export(matchers_exports, {
   nsigMatcher: () => nsigMatcher,
@@ -6661,7 +6395,6 @@ function timestampMatcher(node) {
 }
 __name(timestampMatcher, "timestampMatcher");
 
-// node_modules/meriyah/dist/meriyah.mjs
 var version$1 = "7.3.3";
 var packageJson = {
   version: version$1
@@ -6687,8 +6420,8 @@ var unicodeLookup = ((compressed, lookup) => {
   }
   return result;
 })([-1, 2, 26, 2, 27, 2, 5, -1, 0, 77595648, 3, 44, 2, 3, 0, 14, 2, 61, 2, 62, 3, 0, 3, 0, 3168796671, 0, 4294956992, 2, 1, 2, 0, 2, 41, 3, 0, 4, 0, 4294966523, 3, 0, 4, 2, 16, 2, 63, 2, 0, 0, 4294836735, 0, 3221225471, 0, 4294901942, 2, 64, 0, 134152192, 3, 0, 2, 0, 4294951935, 3, 0, 2, 0, 2683305983, 0, 2684354047, 2, 17, 2, 0, 0, 4294961151, 3, 0, 2, 2, 19, 2, 0, 0, 608174079, 2, 0, 2, 58, 2, 7, 2, 6, 0, 4286643967, 3, 0, 2, 2, 1, 3, 0, 3, 0, 4294901711, 2, 40, 0, 4089839103, 0, 2961209759, 0, 1342439375, 0, 4294543342, 0, 3547201023, 0, 1577204103, 0, 4194240, 0, 4294688750, 2, 2, 0, 80831, 0, 4261478351, 0, 4294549486, 2, 2, 0, 2967484831, 0, 196559, 0, 3594373100, 0, 3288319768, 0, 8469959, 0, 65472, 2, 3, 0, 4093640191, 0, 929054175, 0, 65487, 0, 4294828015, 0, 4092591615, 0, 1885355487, 0, 982991, 2, 3, 2, 0, 0, 2163244511, 0, 4227923919, 0, 4236247022, 2, 69, 0, 4284449919, 0, 851904, 2, 4, 2, 12, 0, 67076095, -1, 2, 70, 0, 1073741743, 0, 4093607775, -1, 0, 50331649, 0, 3265266687, 2, 33, 0, 4294844415, 0, 4278190047, 2, 20, 2, 137, -1, 3, 0, 2, 2, 23, 2, 0, 2, 9, 2, 0, 2, 15, 2, 22, 3, 0, 10, 2, 72, 2, 0, 2, 73, 2, 74, 2, 75, 2, 0, 2, 76, 2, 0, 2, 11, 0, 261632, 2, 25, 3, 0, 2, 2, 13, 2, 4, 3, 0, 18, 2, 77, 2, 5, 3, 0, 2, 2, 78, 0, 2151677951, 2, 29, 2, 10, 0, 909311, 3, 0, 2, 0, 814743551, 2, 48, 0, 67090432, 3, 0, 2, 2, 42, 2, 0, 2, 6, 2, 0, 2, 30, 2, 8, 0, 268374015, 2, 108, 2, 51, 2, 0, 2, 79, 0, 134153215, -1, 2, 7, 2, 0, 2, 8, 0, 2684354559, 0, 67044351, 0, 3221160064, 2, 9, 2, 18, 3, 0, 2, 2, 53, 0, 1046528, 3, 0, 3, 2, 10, 2, 0, 2, 127, 0, 4294960127, 2, 9, 2, 6, 2, 11, 0, 4294377472, 2, 12, 3, 0, 16, 2, 13, 2, 0, 2, 80, 2, 9, 2, 0, 2, 81, 2, 82, 2, 83, 0, 12288, 2, 54, 0, 1048577, 2, 84, 2, 14, -1, 2, 14, 0, 131042, 2, 85, 2, 86, 2, 87, 2, 0, 2, 34, -83, 3, 0, 7, 0, 1046559, 2, 0, 2, 15, 2, 0, 0, 2147516671, 2, 21, 3, 88, 2, 2, 0, -16, 2, 89, 0, 524222462, 2, 4, 2, 0, 0, 4269801471, 2, 4, 3, 0, 2, 2, 28, 2, 16, 3, 0, 2, 2, 49, 2, 0, -1, 2, 17, -16, 3, 0, 206, -2, 3, 0, 692, 2, 71, -1, 2, 17, 2, 9, 3, 0, 8, 2, 91, 2, 18, 2, 0, 0, 3220242431, 3, 0, 3, 2, 19, 2, 92, 2, 93, 3, 0, 2, 2, 94, 2, 0, 2, 20, 2, 95, 2, 0, 0, 4351, 2, 0, 2, 10, 3, 0, 2, 0, 67043391, 0, 3909091327, 2, 0, 2, 24, 2, 10, 2, 20, 3, 0, 2, 0, 67076097, 2, 8, 2, 0, 2, 21, 0, 67059711, 0, 4236247039, 3, 0, 2, 0, 939524103, 0, 8191999, 2, 99, 2, 100, 2, 22, 2, 23, 3, 0, 3, 0, 67057663, 3, 0, 349, 2, 101, 2, 102, 2, 7, -264, 3, 0, 11, 2, 24, 3, 0, 2, 2, 32, -1, 0, 3774349439, 2, 103, 2, 104, 3, 0, 2, 2, 19, 2, 105, 3, 0, 10, 2, 9, 2, 17, 2, 0, 2, 46, 2, 0, 2, 31, 2, 106, 2, 25, 0, 1638399, 0, 57344, 2, 107, 3, 0, 3, 2, 20, 2, 26, 2, 27, 2, 5, 2, 28, 2, 0, 2, 8, 2, 109, -1, 2, 110, 2, 111, 2, 112, -1, 3, 0, 3, 2, 12, -2, 2, 0, 2, 29, -3, 0, 536870912, -4, 2, 20, 2, 0, 2, 36, 0, 1, 2, 0, 2, 65, 2, 6, 2, 12, 2, 9, 2, 0, 2, 113, -1, 3, 0, 4, 2, 9, 2, 23, 2, 114, 2, 7, 2, 0, 2, 115, 2, 0, 2, 116, 2, 117, 2, 118, 2, 0, 2, 10, 3, 0, 9, 2, 21, 2, 30, 2, 31, 2, 119, 2, 120, -2, 2, 121, 2, 122, 2, 30, 2, 21, 2, 8, -2, 2, 123, 2, 30, 3, 32, 2, -1, 2, 0, 2, 39, -2, 0, 4277137519, 0, 2269118463, -1, 3, 20, 2, -1, 2, 33, 2, 38, 2, 0, 3, 30, 2, 2, 35, 2, 19, -3, 3, 0, 2, 2, 34, -1, 2, 0, 2, 35, 2, 0, 2, 35, 2, 0, 2, 47, 2, 0, 0, 4294950463, 2, 37, -7, 2, 0, 0, 203775, 2, 125, 0, 4227858432, 2, 20, 2, 43, 2, 36, 2, 17, 2, 37, 2, 17, 2, 124, 2, 21, 3, 0, 2, 2, 38, 0, 2151677888, 2, 0, 2, 12, 0, 4294901764, 2, 145, 2, 0, 2, 56, 2, 55, 0, 5242879, 3, 0, 2, 0, 402644511, -1, 2, 128, 2, 39, 0, 3, -1, 2, 129, 2, 130, 2, 0, 0, 67045375, 2, 40, 0, 4226678271, 0, 3766565279, 0, 2039759, 2, 132, 2, 41, 0, 1046437, 0, 6, 3, 0, 2, 0, 3288270847, 0, 3, 3, 0, 2, 0, 67043519, -5, 2, 0, 0, 4282384383, 0, 1056964609, -1, 3, 0, 2, 0, 67043345, -1, 2, 0, 2, 42, 2, 23, 2, 50, 2, 11, 2, 59, 2, 38, -5, 2, 0, 2, 12, -3, 3, 0, 2, 0, 2147484671, 2, 133, 0, 4190109695, 2, 52, -2, 2, 134, 0, 4244635647, 0, 27, 2, 0, 2, 8, 2, 43, 2, 0, 2, 66, 2, 17, 2, 0, 2, 42, -3, 2, 31, -2, 2, 0, 2, 45, 2, 57, 2, 44, 2, 45, 2, 135, 2, 46, 0, 8388351, -2, 2, 136, 0, 3028287487, 2, 47, 2, 138, 0, 33259519, 2, 23, 2, 7, 2, 48, -7, 2, 21, 0, 4294836223, 0, 3355443199, 0, 134152199, -2, 2, 67, -2, 3, 0, 28, 2, 32, -3, 3, 0, 3, 2, 49, 3, 0, 6, 2, 50, -81, 2, 17, 3, 0, 2, 2, 36, 3, 0, 33, 2, 25, 2, 30, 3, 0, 124, 2, 12, 3, 0, 18, 2, 38, -213, 2, 0, 2, 32, -54, 3, 0, 17, 2, 42, 2, 8, 2, 23, 2, 0, 2, 8, 2, 23, 2, 51, 2, 0, 2, 21, 2, 52, 2, 139, 2, 25, -13, 2, 0, 2, 53, -6, 3, 0, 2, -1, 2, 140, 2, 10, -1, 3, 0, 2, 0, 4294936575, 2, 0, 0, 4294934783, -2, 0, 8323099, 3, 0, 230, 2, 30, 2, 54, 2, 8, -3, 3, 0, 3, 2, 35, -271, 2, 141, 3, 0, 9, 2, 142, 2, 143, 2, 55, 3, 0, 11, 2, 7, -72, 3, 0, 3, 2, 144, 0, 1677656575, -130, 2, 26, -16, 2, 0, 2, 24, 2, 38, -16, 0, 4161266656, 0, 4071, 0, 15360, -4, 0, 28, -13, 3, 0, 2, 2, 56, 2, 0, 2, 146, 2, 147, 2, 60, 2, 0, 2, 148, 2, 149, 2, 150, 3, 0, 10, 2, 151, 2, 152, 2, 22, 3, 56, 2, 3, 153, 2, 3, 57, 2, 0, 4294954999, 2, 0, -16, 2, 0, 2, 90, 2, 0, 0, 2105343, 0, 4160749584, 0, 65534, -34, 2, 8, 2, 155, -6, 0, 4194303871, 0, 4294903771, 2, 0, 2, 58, 2, 98, -3, 2, 0, 0, 1073684479, 0, 17407, -9, 2, 17, 2, 49, 2, 0, 2, 32, -14, 2, 17, 2, 32, -6, 2, 17, 2, 12, -6, 2, 8, 0, 3225419775, -7, 2, 156, 3, 0, 6, 0, 8323103, -1, 3, 0, 2, 2, 59, -37, 2, 60, 2, 157, 2, 158, 2, 159, 2, 160, 2, 161, -105, 2, 26, -32, 3, 0, 1335, -1, 3, 0, 136, 2, 9, 3, 0, 180, 2, 24, 3, 0, 233, 2, 162, 3, 0, 18, 2, 9, -77, 3, 0, 16, 2, 9, -47, 3, 0, 154, 2, 6, 3, 0, 264, 2, 32, -22116, 3, 0, 7, 2, 25, -6130, 3, 5, 2, -1, 0, 69207040, 3, 44, 2, 3, 0, 14, 2, 61, 2, 62, -3, 0, 3168731136, 0, 4294956864, 2, 1, 2, 0, 2, 41, 3, 0, 4, 0, 4294966275, 3, 0, 4, 2, 16, 2, 63, 2, 0, 2, 34, -1, 2, 17, 2, 64, -1, 2, 0, 0, 2047, 0, 4294885376, 3, 0, 2, 0, 3145727, 0, 2617294944, 0, 4294770688, 2, 25, 2, 65, 3, 0, 2, 0, 131135, 2, 96, 0, 70256639, 0, 71303167, 0, 272, 2, 42, 2, 6, 0, 65279, 2, 0, 2, 48, -1, 2, 97, 2, 66, 0, 4278255616, 0, 4294836227, 0, 4294549473, 0, 600178175, 0, 2952806400, 0, 268632067, 0, 4294543328, 0, 57540095, 0, 1577058304, 0, 1835008, 0, 4294688736, 2, 68, 2, 67, 0, 33554435, 2, 131, 2, 68, 0, 2952790016, 0, 131075, 0, 3594373096, 0, 67094296, 2, 67, -1, 0, 4294828e3, 0, 603979263, 0, 922746880, 0, 3, 0, 4294828001, 0, 602930687, 0, 1879048192, 0, 393219, 0, 4294828016, 0, 671088639, 0, 2154840064, 0, 4227858435, 0, 4236247008, 2, 69, 2, 38, -1, 2, 4, 0, 917503, 2, 38, -1, 2, 70, 0, 537788335, 0, 4026531935, -1, 0, 1, -1, 2, 33, 2, 71, 0, 7936, -3, 2, 0, 0, 2147485695, 0, 1010761728, 0, 4292984930, 0, 16387, 2, 0, 2, 15, 2, 22, 3, 0, 10, 2, 72, 2, 0, 2, 73, 2, 74, 2, 75, 2, 0, 2, 76, 2, 0, 2, 12, -1, 2, 25, 3, 0, 2, 2, 13, 2, 4, 3, 0, 18, 2, 77, 2, 5, 3, 0, 2, 2, 78, 0, 2147745791, 3, 19, 2, 0, 122879, 2, 0, 2, 10, 0, 276824064, -2, 3, 0, 2, 2, 42, 2, 0, 0, 4294903295, 2, 0, 2, 30, 2, 8, -1, 2, 17, 2, 51, 2, 0, 2, 79, 2, 48, -1, 2, 21, 2, 0, 2, 29, -2, 0, 128, -2, 2, 28, 2, 10, 0, 8160, -1, 2, 126, 0, 4227907585, 2, 0, 2, 37, 2, 0, 2, 50, 0, 4227915776, 2, 9, 2, 6, 2, 11, -1, 0, 74440192, 3, 0, 6, -2, 3, 0, 8, 2, 13, 2, 0, 2, 80, 2, 9, 2, 0, 2, 81, 2, 82, 2, 83, -3, 2, 84, 2, 14, -3, 2, 85, 2, 86, 2, 87, 2, 0, 2, 34, -83, 3, 0, 7, 0, 817183, 2, 0, 2, 15, 2, 0, 0, 33023, 2, 21, 3, 88, 2, -17, 2, 89, 0, 524157950, 2, 4, 2, 0, 2, 90, 2, 4, 2, 0, 2, 22, 2, 28, 2, 16, 3, 0, 2, 2, 49, 2, 0, -1, 2, 17, -16, 3, 0, 206, -2, 3, 0, 692, 2, 71, -1, 2, 17, 2, 9, 3, 0, 8, 2, 91, 0, 3072, 2, 0, 0, 2147516415, 2, 9, 3, 0, 2, 2, 25, 2, 92, 2, 93, 3, 0, 2, 2, 94, 2, 0, 2, 20, 2, 95, 0, 4294965179, 0, 7, 2, 0, 2, 10, 2, 93, 2, 10, -1, 0, 1761345536, 2, 96, 0, 4294901823, 2, 38, 2, 20, 2, 97, 2, 35, 2, 98, 0, 2080440287, 2, 0, 2, 34, 2, 154, 0, 3296722943, 2, 0, 0, 1046675455, 0, 939524101, 0, 1837055, 2, 99, 2, 100, 2, 22, 2, 23, 3, 0, 3, 0, 7, 3, 0, 349, 2, 101, 2, 102, 2, 7, -264, 3, 0, 11, 2, 24, 3, 0, 2, 2, 32, -1, 0, 2700607615, 2, 103, 2, 104, 3, 0, 2, 2, 19, 2, 105, 3, 0, 10, 2, 9, 2, 17, 2, 0, 2, 46, 2, 0, 2, 31, 2, 106, -3, 2, 107, 3, 0, 3, 2, 20, -1, 3, 5, 2, 2, 108, 2, 0, 2, 8, 2, 109, -1, 2, 110, 2, 111, 2, 112, -1, 3, 0, 3, 2, 12, -2, 2, 0, 2, 29, -8, 2, 20, 2, 0, 2, 36, -1, 2, 0, 2, 65, 2, 6, 2, 30, 2, 9, 2, 0, 2, 113, -1, 3, 0, 4, 2, 9, 2, 17, 2, 114, 2, 7, 2, 0, 2, 115, 2, 0, 2, 116, 2, 117, 2, 118, 2, 0, 2, 10, 3, 0, 9, 2, 21, 2, 30, 2, 31, 2, 119, 2, 120, -2, 2, 121, 2, 122, 2, 30, 2, 21, 2, 8, -2, 2, 123, 2, 30, 3, 32, 2, -1, 2, 0, 2, 39, -2, 0, 4277075969, 2, 30, -1, 3, 20, 2, -1, 2, 33, 2, 124, 2, 0, 3, 30, 2, 2, 35, 2, 19, -3, 3, 0, 2, 2, 34, -1, 2, 0, 2, 35, 2, 0, 2, 35, 2, 0, 2, 50, 2, 96, 0, 4294934591, 2, 37, -7, 2, 0, 0, 197631, 2, 125, -1, 2, 20, 2, 43, 2, 37, 2, 17, 0, 3, 2, 17, 2, 124, 2, 21, 2, 126, 2, 127, -1, 0, 2490368, 2, 126, 2, 25, 2, 17, 2, 34, 2, 126, 2, 38, 0, 4294901904, 0, 4718591, 2, 126, 2, 35, 0, 335544350, -1, 2, 128, 0, 2147487743, 0, 1, -1, 2, 129, 2, 130, 2, 8, -1, 2, 131, 2, 68, 0, 3758161920, 0, 3, 2, 132, 0, 12582911, 0, 655360, -1, 2, 0, 2, 29, 0, 2147485568, 0, 3, 2, 0, 2, 25, 0, 176, -5, 2, 0, 2, 49, 0, 251658240, -1, 2, 0, 2, 25, 0, 16, -1, 2, 0, 0, 16779263, -2, 2, 12, -1, 2, 38, -5, 2, 0, 2, 18, -3, 3, 0, 2, 2, 54, 2, 133, 0, 2147549183, 0, 2, -2, 2, 134, 2, 36, 0, 10, 0, 4294965249, 0, 67633151, 0, 4026597376, 2, 0, 0, 536871935, 2, 17, 2, 0, 2, 42, -6, 2, 0, 0, 1, 2, 57, 2, 49, 0, 1, 2, 135, 2, 25, -3, 2, 136, 2, 36, 2, 137, 2, 138, 0, 16778239, 2, 17, 2, 7, -8, 2, 35, 0, 4294836212, 2, 10, -3, 2, 67, -2, 3, 0, 28, 2, 32, -3, 3, 0, 3, 2, 49, 3, 0, 6, 2, 50, -81, 2, 17, 3, 0, 2, 2, 36, 3, 0, 33, 2, 25, 0, 126, 3, 0, 124, 2, 12, 3, 0, 18, 2, 38, -213, 2, 9, -55, 3, 0, 17, 2, 42, 2, 8, 2, 17, 2, 0, 2, 8, 2, 17, 2, 58, 2, 0, 2, 25, 2, 50, 2, 139, 2, 25, -13, 2, 0, 2, 71, -6, 3, 0, 2, -1, 2, 140, 2, 10, -1, 3, 0, 2, 0, 67583, -1, 2, 105, -2, 0, 8126475, 3, 0, 230, 2, 30, 2, 54, 2, 8, -3, 3, 0, 3, 2, 35, -271, 2, 141, 3, 0, 9, 2, 142, 2, 143, 2, 55, 3, 0, 11, 2, 7, -72, 3, 0, 3, 2, 144, 2, 145, -187, 3, 0, 2, 2, 56, 2, 0, 2, 146, 2, 147, 2, 60, 2, 0, 2, 148, 2, 149, 2, 150, 3, 0, 10, 2, 151, 2, 152, 2, 22, 3, 56, 2, 3, 153, 2, 3, 57, 2, 2, 154, -57, 2, 8, 2, 155, -7, 2, 17, 2, 0, 2, 58, -4, 2, 0, 0, 1065361407, 0, 16384, -9, 2, 17, 2, 58, 2, 0, 2, 18, -14, 2, 17, 2, 18, -6, 2, 17, 0, 81919, -6, 2, 8, 0, 3223273399, -7, 2, 156, 3, 0, 6, 2, 124, -1, 3, 0, 2, 0, 2063, -37, 2, 60, 2, 157, 2, 158, 2, 159, 2, 160, 2, 161, -138, 3, 0, 1335, -1, 3, 0, 136, 2, 9, 3, 0, 180, 2, 24, 3, 0, 233, 2, 162, 3, 0, 18, 2, 9, -77, 3, 0, 16, 2, 9, -47, 3, 0, 154, 2, 6, 3, 0, 264, 2, 32, -28252], [4294967295, 4294967291, 4092460543, 4294828031, 4294967294, 134217726, 4294903807, 268435455, 2147483647, 1073741823, 1048575, 3892314111, 134217727, 1061158911, 536805376, 4294910143, 4294901759, 4294901760, 4095, 262143, 536870911, 8388607, 4160749567, 4294902783, 4294918143, 65535, 67043328, 2281701374, 4294967264, 2097151, 4194303, 255, 67108863, 4294967039, 511, 524287, 131071, 63, 127, 3238002687, 4294549487, 4290772991, 33554431, 4294901888, 4286578687, 67043329, 4294770687, 67043583, 1023, 32767, 15, 2047999, 67043343, 67051519, 2147483648, 4294902e3, 4292870143, 4294966783, 16383, 67047423, 4294967279, 262083, 20511, 41943039, 493567, 4294959104, 603979775, 65536, 602799615, 805044223, 4294965206, 8191, 1031749119, 4294917631, 2134769663, 4286578493, 4282253311, 4294942719, 33540095, 4294905855, 2868854591, 1608515583, 265232348, 534519807, 2147614720, 1060109444, 4093640016, 17376, 2139062143, 224, 4169138175, 4294909951, 4286578688, 4294967292, 4294965759, 4294836224, 4294966272, 4294967280, 32768, 8289918, 4294934399, 4294901775, 4294965375, 1602223615, 4294967259, 4294443008, 268369920, 4292804608, 4294967232, 486341884, 4294963199, 3087007615, 1073692671, 4128527, 4279238655, 4294902015, 4160684047, 4290246655, 469499899, 4294967231, 134086655, 4294966591, 2445279231, 3670015, 31, 252, 4294967288, 16777215, 4294705151, 3221208447, 4294902271, 4294549472, 4294921215, 4285526655, 4294966527, 4294705152, 4294966143, 64, 4294966719, 3774873592, 4194303999, 1877934080, 262151, 2555904, 536807423, 67043839, 3758096383, 3959414372, 3755993023, 2080374783, 4294835295, 4294967103, 4160749565, 4294934527, 4087, 2016, 2147446655, 184024726, 2862017156, 1593309078, 268434431, 268434414, 4294901761]);
-var isIDContinue = /* @__PURE__ */ __name((code) => (unicodeLookup[(code >>> 5) + 0] >>> code & 31 & 1) !== 0, "isIDContinue");
-var isIDStart = /* @__PURE__ */ __name((code) => (unicodeLookup[(code >>> 5) + 34816] >>> code & 31 & 1) !== 0, "isIDStart");
+var isIDContinue = __name((code) => (unicodeLookup[(code >>> 5) + 0] >>> code & 31 & 1) !== 0, "isIDContinue");
+var isIDStart = __name((code) => (unicodeLookup[(code >>> 5) + 34816] >>> code & 31 & 1) !== 0, "isIDStart");
 var CharTypes = [
   0,
   0,
@@ -7607,7 +7340,7 @@ var KeywordDescTable = [
   "Escaped",
   "JSXText"
 ];
-var descKeywordTable = /* @__PURE__ */ new Map([
+var descKeywordTable = new Map([
   ["this", 86111],
   ["function", 86104],
   ["if", 20569],
@@ -9490,8 +9223,8 @@ var _PrivateScope = class _PrivateScope {
   constructor(parser, parent) {
     __publicField(this, "parser");
     __publicField(this, "parent");
-    __publicField(this, "refs", /* @__PURE__ */ Object.create(null));
-    __publicField(this, "privateIdentifiers", /* @__PURE__ */ new Map());
+    __publicField(this, "refs", Object.create(null));
+    __publicField(this, "privateIdentifiers", new Map());
     this.parser = parser;
     this.parent = parent;
   }
@@ -9535,7 +9268,7 @@ var _Scope = class _Scope {
     __publicField(this, "type");
     __publicField(this, "parent");
     __publicField(this, "scopeError");
-    __publicField(this, "variableBindings", /* @__PURE__ */ new Map());
+    __publicField(this, "variableBindings", new Map());
     this.parser = parser;
     this.type = type;
     this.parent = parent;
@@ -9653,8 +9386,8 @@ var _Parser = class _Parser {
     __publicField(this, "tokenRaw", "");
     __publicField(this, "tokenRegExp");
     __publicField(this, "currentChar", 0);
-    __publicField(this, "exportedNames", /* @__PURE__ */ new Set());
-    __publicField(this, "exportedBindings", /* @__PURE__ */ new Set());
+    __publicField(this, "exportedNames", new Set());
+    __publicField(this, "exportedBindings", new Set());
     __publicField(this, "assignable", 0);
     __publicField(this, "destructible", 0);
     __publicField(this, "strictReservedRange", null);
@@ -10543,7 +10276,7 @@ function parseVariableDeclarationList(parser, context, scope, privateScope, kind
   let bindingCount = 1;
   const firstDeclaration = parseVariableDeclaration(parser, context, scope, privateScope, kind, origin, declarationKind);
   const list = [firstDeclaration];
-  const resourceNames = declarationKind && parser.options.lexical ? /* @__PURE__ */ new Set([firstDeclaration.id.name]) : void 0;
+  const resourceNames = declarationKind && parser.options.lexical ? new Set([firstDeclaration.id.name]) : void 0;
   while (consumeOpt(parser, context, 18)) {
     bindingCount++;
     const declaration = parseVariableDeclaration(parser, context, scope, privateScope, kind, origin, declarationKind);
@@ -10660,7 +10393,7 @@ function parseForStatement(parser, context, scope, privateScope, labels) {
               init: declarationInitializer
             }, ofStart)
           ];
-          const resourceNames = parser.options.lexical ? /* @__PURE__ */ new Set([ofValue]) : void 0;
+          const resourceNames = parser.options.lexical ? new Set([ofValue]) : void 0;
           while (consumeOpt(parser, context | 131072, 18)) {
             const declaration = parseVariableDeclaration(parser, context | 131072, scope, privateScope, 16, 32, resourceDeclarationKind);
             if (resourceNames) {
@@ -11926,7 +11659,7 @@ function parseImportAttributes(parser, context) {
     return [];
   consume(parser, context, 2162700);
   const attributes = [];
-  const keysContent = /* @__PURE__ */ new Set();
+  const keysContent = new Set();
   while (parser.getToken() !== 1074790415) {
     const start = parser.tokenStart;
     const key = parseIdentifierOrStringLiteral(parser, context);
@@ -14275,28 +14008,22 @@ function parseScript(source, options) {
 }
 __name(parseScript, "parseScript");
 
-// dist/src/utils/javascript/JsAnalyzer.js
 var _JsAnalyzer = class _JsAnalyzer {
-  /**
-   * Creates a new instance over the provided source.
-   * @param code JavaScript source to parse and inspect.
-   * @param options Optional traversal settings.
-   */
   constructor(code, options = {}) {
     __publicField(this, "source");
     __publicField(this, "programAst");
     __publicField(this, "hasExtractions");
     __publicField(this, "extractionStates");
-    __publicField(this, "dependentsTracker", /* @__PURE__ */ new Map());
+    __publicField(this, "dependentsTracker", new Map());
     __publicField(this, "pendingPrototypeAliasBinding", null);
     __publicField(this, "iifeParamName", null);
-    __publicField(this, "declaredVariables", /* @__PURE__ */ new Map());
+    __publicField(this, "declaredVariables", new Map());
     this.source = code;
     const extractionConfigs = options.extractions ? Array.isArray(options.extractions) ? options.extractions : [options.extractions] : [];
     this.extractionStates = extractionConfigs.map((config) => ({
       config: { collectDependencies: true, stopWhenReady: true, ...config },
-      dependencies: /* @__PURE__ */ new Set(),
-      dependents: /* @__PURE__ */ new Set(),
+      dependencies: new Set(),
+      dependents: new Set(),
       ready: false
     }));
     this.hasExtractions = this.extractionStates.length > 0;
@@ -14307,9 +14034,6 @@ var _JsAnalyzer = class _JsAnalyzer {
     });
     this.analyzeAst();
   }
-  /**
-   * Walks the AST to collect declarations and resolve initial targets.
-   */
   analyzeAst() {
     var _a2, _b2, _c;
     let iifeBody;
@@ -14345,7 +14069,7 @@ var _JsAnalyzer = class _JsAnalyzer {
             if (prototypeSourceExpr) {
               const prototypeOwnerMeta = this.declaredVariables.get(prototypeSourceExpr.replace(".prototype", ""));
               if (aliasTargetExpr && prototypeOwnerMeta) {
-                const aliasedPrototypeMembers = /* @__PURE__ */ new Set();
+                const aliasedPrototypeMembers = new Set();
                 const aliasExpr = `${aliasTargetExpr}.`;
                 this.pendingPrototypeAliasBinding = [aliasExpr, prototypeOwnerMeta];
                 prototypeOwnerMeta.prototypeAliases.set(aliasExpr, aliasedPrototypeMembers);
@@ -14372,15 +14096,15 @@ var _JsAnalyzer = class _JsAnalyzer {
                 const aliasedMemberMeta = {
                   name: memberName,
                   node: currentNode,
-                  dependents: this.dependentsTracker.get(memberName) || /* @__PURE__ */ new Set(),
+                  dependents: this.dependentsTracker.get(memberName) || new Set(),
                   predeclared: false,
-                  prototypeAliases: /* @__PURE__ */ new Map(),
+                  prototypeAliases: new Map(),
                   dependencies: this.findDependencies(right, memberName)
                 };
                 if (existingAliasedMembers) {
                   existingAliasedMembers.add(aliasedMemberMeta);
                 } else {
-                  aliasOwnerMeta.prototypeAliases.set(activeAliasExpr, /* @__PURE__ */ new Set([aliasedMemberMeta]));
+                  aliasOwnerMeta.prototypeAliases.set(activeAliasExpr, new Set([aliasedMemberMeta]));
                 }
               }
             } else {
@@ -14391,9 +14115,9 @@ var _JsAnalyzer = class _JsAnalyzer {
             const metadata = {
               name: memberName,
               node: currentNode,
-              dependents: this.dependentsTracker.get(memberName) || /* @__PURE__ */ new Set(),
+              dependents: this.dependentsTracker.get(memberName) || new Set(),
               predeclared: false,
-              prototypeAliases: /* @__PURE__ */ new Map(),
+              prototypeAliases: new Map(),
               dependencies: this.findDependencies(right, memberName)
             };
             const baseName = memberBaseName(assignment.left, this.source);
@@ -14417,9 +14141,9 @@ var _JsAnalyzer = class _JsAnalyzer {
             const metadata = {
               name: declaration.id.name,
               node: declaration,
-              dependents: this.dependentsTracker.get(declaration.id.name) || /* @__PURE__ */ new Set(),
-              prototypeAliases: /* @__PURE__ */ new Map(),
-              dependencies: /* @__PURE__ */ new Set(),
+              dependents: this.dependentsTracker.get(declaration.id.name) || new Set(),
+              prototypeAliases: new Map(),
+              dependencies: new Set(),
               predeclared: false
             };
             const init = declaration.init;
@@ -14440,9 +14164,6 @@ var _JsAnalyzer = class _JsAnalyzer {
       }
     }
   }
-  /**
-   * Quick check if node type requires dependency analysis
-   */
   needsDependencyAnalysis(node) {
     if (!node)
       return false;
@@ -14465,10 +14186,6 @@ var _JsAnalyzer = class _JsAnalyzer {
         return false;
     }
   }
-  /**
-   * Records a match, attaches metadata, and updates readiness state.
-   * @returns True when traversal can stop as a result of the match.
-   */
   onMatch(node, metadata) {
     if (!this.hasExtractions)
       return false;
@@ -14502,11 +14219,6 @@ var _JsAnalyzer = class _JsAnalyzer {
       return false;
     return this.shouldStopTraversal();
   }
-  /**
-   * Refreshes the readiness state of an extraction target based on its dependencies
-   * and/or configuration.
-   * @param state - State to refresh.
-   */
   refreshExtractionState(state) {
     if (!state.node) {
       state.ready = false;
@@ -14522,9 +14234,6 @@ var _JsAnalyzer = class _JsAnalyzer {
     }
     state.ready = this.areDependenciesResolved(state.dependencies);
   }
-  /**
-   * Determines whether traversal should stop based on extraction states and configuration.
-   */
   shouldStopTraversal() {
     if (!this.hasExtractions)
       return false;
@@ -14540,12 +14249,7 @@ var _JsAnalyzer = class _JsAnalyzer {
     }
     return hasStoppingTarget;
   }
-  /**
-   * Checks if every dependency resolves to a declaration or built-in symbol.
-   * @param dependencies - Dependencies to validate.
-   * @param seen - Tracks recursively visited identifiers.
-   */
-  areDependenciesResolved(dependencies, seen = /* @__PURE__ */ new Set()) {
+  areDependenciesResolved(dependencies, seen = new Set()) {
     if (!dependencies || dependencies.size === 0)
       return true;
     for (const dependency of dependencies) {
@@ -14567,24 +14271,19 @@ var _JsAnalyzer = class _JsAnalyzer {
     }
     return true;
   }
-  /**
-   * Collects free identifier dependencies reachable from the provided AST node.
-   * @param rootNode - AST node to search for dependencies.
-   * @param identifierName - Name of the identifier represented by `rootNode`, used for tracking dependents.
-   */
   findDependencies(rootNode, identifierName) {
     var _a2;
-    const dependencies = /* @__PURE__ */ new Set();
+    const dependencies = new Set();
     if (!rootNode)
       return dependencies;
     const scopeStack = [
       {
-        names: /* @__PURE__ */ new Set(),
+        names: new Set(),
         type: "block"
       }
     ];
-    const currentScope = /* @__PURE__ */ __name(() => scopeStack[scopeStack.length - 1], "currentScope");
-    const isInScope = /* @__PURE__ */ __name((name) => {
+    const currentScope = __name(() => scopeStack[scopeStack.length - 1], "currentScope");
+    const isInScope = __name((name) => {
       for (let i2 = scopeStack.length - 1; i2 >= 0; i2--) {
         if (scopeStack[i2].names.has(name))
           return true;
@@ -14592,7 +14291,7 @@ var _JsAnalyzer = class _JsAnalyzer {
       return false;
     }, "isInScope");
     const rootIdentifierName = "id" in rootNode && ((_a2 = rootNode == null ? void 0 : rootNode.id) == null ? void 0 : _a2.type) === "Identifier" ? rootNode.id.name : void 0;
-    const collectBindingIdentifiers = /* @__PURE__ */ __name((pattern, target) => {
+    const collectBindingIdentifiers = __name((pattern, target) => {
       if (!pattern)
         return;
       switch (pattern.type) {
@@ -14622,19 +14321,16 @@ var _JsAnalyzer = class _JsAnalyzer {
           break;
       }
     }, "collectBindingIdentifiers");
-    const collectParams = /* @__PURE__ */ __name((fnNode, target) => {
+    const collectParams = __name((fnNode, target) => {
       if (!(fnNode == null ? void 0 : fnNode.params))
         return;
       for (const p of fnNode.params)
         collectBindingIdentifiers(p, target);
     }, "collectParams");
     walkAst(rootNode, {
-      enter: /* @__PURE__ */ __name((n, parent) => {
+      enter: __name((n, parent) => {
         var _a3, _b2, _c, _d;
         switch (n.type) {
-          // Note for anybody debugging this in the future:
-          // *DO NOT* add MethodDefinition here.
-          // MethodDefinition.value is a FunctionExpression, so it is already handled...
           case "FunctionDeclaration":
           case "FunctionExpression":
           case "ArrowFunctionExpression": {
@@ -14643,7 +14339,7 @@ var _JsAnalyzer = class _JsAnalyzer {
             if (isDecl && fnName) {
               currentScope().names.add(fnName);
             }
-            const fnScope = { names: /* @__PURE__ */ new Set(), type: "function" };
+            const fnScope = { names: new Set(), type: "function" };
             if (n.type === "FunctionExpression" && fnName) {
               fnScope.names.add(fnName);
             }
@@ -14652,11 +14348,11 @@ var _JsAnalyzer = class _JsAnalyzer {
             break;
           }
           case "BlockStatement": {
-            scopeStack.push({ names: /* @__PURE__ */ new Set(), type: "block" });
+            scopeStack.push({ names: new Set(), type: "block" });
             break;
           }
           case "CatchClause": {
-            const s = /* @__PURE__ */ new Set();
+            const s = new Set();
             if (n.param)
               collectBindingIdentifiers(n.param, s);
             scopeStack.push({ names: s, type: "block" });
@@ -14707,7 +14403,7 @@ var _JsAnalyzer = class _JsAnalyzer {
                   if (existingTracker) {
                     existingTracker.add(identifierName);
                   } else {
-                    this.dependentsTracker.set(full, /* @__PURE__ */ new Set([identifierName]));
+                    this.dependentsTracker.set(full, new Set([identifierName]));
                   }
                 }
               }
@@ -14727,7 +14423,7 @@ var _JsAnalyzer = class _JsAnalyzer {
               if (existing) {
                 existing.add(identifierName);
               } else {
-                this.dependentsTracker.set(n.name, /* @__PURE__ */ new Set([identifierName]));
+                this.dependentsTracker.set(n.name, new Set([identifierName]));
               }
             }
             break;
@@ -14735,12 +14431,12 @@ var _JsAnalyzer = class _JsAnalyzer {
           case "ForStatement":
           case "ForInStatement":
           case "ForOfStatement": {
-            scopeStack.push({ names: /* @__PURE__ */ new Set(), type: "block" });
+            scopeStack.push({ names: new Set(), type: "block" });
             break;
           }
         }
       }, "enter"),
-      leave: /* @__PURE__ */ __name((n) => {
+      leave: __name((n) => {
         switch (n.type) {
           case "FunctionDeclaration":
           case "FunctionExpression":
@@ -14758,15 +14454,9 @@ var _JsAnalyzer = class _JsAnalyzer {
     });
     return dependencies;
   }
-  /**
-   * Returns the current set of matched extractions.
-   */
   getExtractedMatches() {
     return this.extractionStates.filter((state) => !!state.node);
   }
-  /**
-   * Returns the raw, original source.
-   */
   getSource() {
     return this.source;
   }
@@ -14774,17 +14464,11 @@ var _JsAnalyzer = class _JsAnalyzer {
 __name(_JsAnalyzer, "JsAnalyzer");
 var JsAnalyzer = _JsAnalyzer;
 
-// dist/src/utils/javascript/JsExtractor.js
 var _JsExtractor = class _JsExtractor {
   constructor(analyzer) {
     __publicField(this, "analyzer");
     this.analyzer = analyzer;
   }
-  /**
-   * Checks if all provided arguments are safe initializers.
-   * @param args - The arguments to check.
-   * @param mode - The side effect mode to use ('strict' or 'loose').
-   */
   areSafeArgs(args, mode = "strict") {
     return (args != null ? args : []).every((arg) => {
       if (!arg)
@@ -14794,11 +14478,6 @@ var _JsExtractor = class _JsExtractor {
       return this.isSafeInitializer(arg, mode);
     });
   }
-  /**
-   * Determines if a given AST node is a safe initializer without side effects.
-   * @param node - The AST node to evaluate.
-   * @param mode - The side effect mode to use ('strict' or 'loose').
-   */
   isSafeInitializer(node, mode = "strict") {
     var _a2;
     if (!node)
@@ -14912,16 +14591,10 @@ var _JsExtractor = class _JsExtractor {
         }
         return false;
       }
-      // @todo: check for more?
       default:
         return false;
     }
   }
-  /**
-   * Provides a fallback initializer string based on the type of the initializer node.
-   * @TODO: Check more cases.
-   * @param init - The initializer expression to evaluate.
-   */
   getInitializerFallback(init) {
     switch (init == null ? void 0 : init.type) {
       case "ObjectExpression":
@@ -14935,12 +14608,6 @@ var _JsExtractor = class _JsExtractor {
         return "undefined";
     }
   }
-  /**
-   * Renders an AST node to JavaScript source code, with special handling for variable declarators.
-   * @param node - The ESTree node to render.
-   * @param preDeclared - Whether the variable has been previously declared.
-   * @param options - Configuration options for the emitter.
-   */
   renderNode(node, preDeclared, options = {}) {
     var _a2, _b2, _c;
     const source = this.analyzer.getSource();
@@ -14977,12 +14644,6 @@ var _JsExtractor = class _JsExtractor {
     }
     return `${indent}${assignmentExpression}`;
   }
-  /**
-   * Processes extracted matches from the analyzer, handles dependencies, predeclares
-   * variables as needed, and generates an IIFE-wrapped output string containing the
-   * code snippets and exported variables.
-   * @param config - Configuration options for the emitter.
-   */
   buildScript(config) {
     var _a2, _b2;
     const { maxDepth = Infinity, forceVarPredeclaration = false, exportRawValues = false, rawValueOnly: skipEmitFor = [] } = config;
@@ -14992,8 +14653,8 @@ var _JsExtractor = class _JsExtractor {
       return ((_a3 = e.metadata) == null ? void 0 : _a3.name) || "";
     }));
     const snippets = [];
-    const predeclaredVarSet = /* @__PURE__ */ new Set();
-    const exported = /* @__PURE__ */ new Map();
+    const predeclaredVarSet = new Set();
+    const exported = new Map();
     const exportedRawValues = {};
     function registerPredeclaredVar(name) {
       if (!name || name.includes("."))
@@ -15001,7 +14662,7 @@ var _JsExtractor = class _JsExtractor {
       predeclaredVarSet.add(name);
     }
     __name(registerPredeclaredVar, "registerPredeclaredVar");
-    const visit = /* @__PURE__ */ __name((metadata, depth = 0, whitelistedDep) => {
+    const visit = __name((metadata, depth = 0, whitelistedDep) => {
       if (!metadata || depth > maxDepth)
         return;
       for (const dependency of metadata.dependencies) {
@@ -15137,7 +14798,6 @@ ${rawJsonLines.slice(1).map((line) => indent + line).join("\n")}`;
 __name(_JsExtractor, "JsExtractor");
 var JsExtractor = _JsExtractor;
 
-// dist/src/parser/classes/actions/OpenPopupAction.js
 var _OpenPopupAction = class _OpenPopupAction extends YTNode {
   constructor(data) {
     super();
@@ -15151,7 +14811,6 @@ __name(_OpenPopupAction, "OpenPopupAction");
 __publicField(_OpenPopupAction, "type", "OpenPopupAction");
 var OpenPopupAction = _OpenPopupAction;
 
-// dist/src/parser/classes/Button.js
 var _Button = class _Button extends YTNode {
   constructor(data) {
     super();
@@ -15194,7 +14853,6 @@ __name(_Button, "Button");
 __publicField(_Button, "type", "Button");
 var Button = _Button;
 
-// dist/src/parser/classes/DropdownItem.js
 var _DropdownItem = class _DropdownItem extends YTNode {
   constructor(data) {
     var _a2;
@@ -15227,7 +14885,6 @@ __name(_DropdownItem, "DropdownItem");
 __publicField(_DropdownItem, "type", "DropdownItem");
 var DropdownItem = _DropdownItem;
 
-// dist/src/parser/classes/Dropdown.js
 var _Dropdown = class _Dropdown extends YTNode {
   constructor(data) {
     super();
@@ -15241,7 +14898,6 @@ __name(_Dropdown, "Dropdown");
 __publicField(_Dropdown, "type", "Dropdown");
 var Dropdown = _Dropdown;
 
-// dist/src/parser/classes/CreatePlaylistDialog.js
 var _CreatePlaylistDialog = class _CreatePlaylistDialog extends YTNode {
   constructor(data) {
     super();
@@ -15261,7 +14917,6 @@ __name(_CreatePlaylistDialog, "CreatePlaylistDialog");
 __publicField(_CreatePlaylistDialog, "type", "CreatePlaylistDialog");
 var CreatePlaylistDialog = _CreatePlaylistDialog;
 
-// dist/src/parser/classes/commands/CommandExecutorCommand.js
 var _CommandExecutorCommand = class _CommandExecutorCommand extends YTNode {
   constructor(data) {
     super();
@@ -15273,7 +14928,6 @@ __name(_CommandExecutorCommand, "CommandExecutorCommand");
 __publicField(_CommandExecutorCommand, "type", "CommandExecutorCommand");
 var CommandExecutorCommand = _CommandExecutorCommand;
 
-// dist/src/parser/classes/NavigationEndpoint.js
 var _NavigationEndpoint = class _NavigationEndpoint extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h;
@@ -15334,10 +14988,6 @@ var _NavigationEndpoint = class _NavigationEndpoint extends YTNode {
       }
     }
   }
-  /**
-   * Sometimes InnerTube does not return an API url, in that case the library should set it based on the name of the payload object.
-   * @deprecated This should be removed in the future.
-   */
   getPath(name) {
     switch (name) {
       case "browseEndpoint":
@@ -15379,7 +15029,6 @@ __name(_NavigationEndpoint, "NavigationEndpoint");
 __publicField(_NavigationEndpoint, "type", "NavigationEndpoint");
 var NavigationEndpoint = _NavigationEndpoint;
 
-// dist/src/parser/classes/misc/Thumbnail.js
 var _Thumbnail = class _Thumbnail {
   constructor(data) {
     __publicField(this, "url");
@@ -15389,9 +15038,6 @@ var _Thumbnail = class _Thumbnail {
     this.width = data.width;
     this.height = data.height;
   }
-  /**
-   * Get thumbnails from response object.
-   */
   static fromResponse(data) {
     if (!data)
       return [];
@@ -15410,7 +15056,6 @@ var _Thumbnail = class _Thumbnail {
 __name(_Thumbnail, "Thumbnail");
 var Thumbnail = _Thumbnail;
 
-// dist/src/parser/classes/misc/EmojiRun.js
 var _EmojiRun = class _EmojiRun {
   constructor(data) {
     __publicField(this, "text");
@@ -15436,7 +15081,6 @@ var _EmojiRun = class _EmojiRun {
 __name(_EmojiRun, "EmojiRun");
 var EmojiRun = _EmojiRun;
 
-// dist/src/parser/classes/misc/TextRun.js
 var _TextRun = class _TextRun {
   constructor(data) {
     __publicField(this, "text");
@@ -15522,7 +15166,6 @@ var _TextRun = class _TextRun {
 __name(_TextRun, "TextRun");
 var TextRun = _TextRun;
 
-// dist/src/parser/classes/misc/Text.js
 function escape(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
@@ -15530,25 +15173,10 @@ __name(escape, "escape");
 var TAG = "Text";
 var _Text = class _Text {
   constructor(data) {
-    /**
-     * The plain text content.
-     */
     __publicField(this, "text");
-    /**
-     * Individual text segments with their formatting.
-     */
     __publicField(this, "runs");
-    /**
-     * Navigation endpoint associated with this text.
-     */
     __publicField(this, "endpoint");
-    /**
-     * Accessibility data associated with this text.
-     */
     __publicField(this, "accessibility");
-    /**
-     * Indicates if the text is right-to-left.
-     */
     __publicField(this, "rtl");
     if (this.isRunsData(data)) {
       this.runs = data.runs.map((run) => run.emoji ? new EmojiRun(run) : new TextRun(run));
@@ -15623,9 +15251,6 @@ var _Text = class _Text {
           Log_exports.warn(TAG, "Unable to find matching run for style run. Skipping...", {
             style_run,
             input_data: data,
-            // For performance reasons, web browser consoles only expand an object, when the user clicks on it,
-            // So if we log the original runs object, it might have changed by the time the user looks at it.
-            // Deep clone, so that we log the exact state of the runs at this point.
             parsed_runs: JSON.parse(JSON.stringify(runs))
           });
           continue;
@@ -15651,9 +15276,6 @@ var _Text = class _Text {
           Log_exports.warn(TAG, "Unable to find matching run for command run. Skipping...", {
             command_run,
             input_data: data,
-            // For performance reasons, web browser consoles only expand an object, when the user clicks on it,
-            // So if we log the original runs object, it might have changed by the time the user looks at it.
-            // Deep clone, so that we log the exact state of the runs at this point.
             parsed_runs: JSON.parse(JSON.stringify(runs))
           });
           continue;
@@ -15677,9 +15299,6 @@ var _Text = class _Text {
         Log_exports.warn(TAG, "Unable to find matching run for attachment run. Skipping...", {
           attachment_run,
           input_data: data,
-          // For performance reasons, web browser consoles only expand an object, when the user clicks on it,
-          // So if we log the original runs object, it might have changed by the time the user looks at it.
-          // Deep clone, so that we log the exact state of the runs at this point.
           parsed_runs: JSON.parse(JSON.stringify(runs))
         });
         continue;
@@ -15705,24 +15324,12 @@ var _Text = class _Text {
       }
     }
   }
-  /**
-   * Converts the text to HTML.
-   * @returns The HTML.
-   */
   toHTML() {
     return this.runs ? this.runs.map((run) => run.toHTML()).join("") : this.text;
   }
-  /**
-   * Checks if the text is empty.
-   * @returns Whether the text is empty.
-   */
   isEmpty() {
     return this.text === void 0;
   }
-  /**
-   * Converts the text to a string.
-   * @returns The text.
-   */
   toString() {
     return this.text || "N/A";
   }
@@ -15762,7 +15369,6 @@ function insertSubRun(runs, original_run, response_run, properties_to_add) {
 }
 __name(insertSubRun, "insertSubRun");
 
-// dist/src/parser/classes/ChannelExternalLinkView.js
 var _ChannelExternalLinkView = class _ChannelExternalLinkView extends YTNode {
   constructor(data) {
     super();
@@ -15778,7 +15384,6 @@ __name(_ChannelExternalLinkView, "ChannelExternalLinkView");
 __publicField(_ChannelExternalLinkView, "type", "ChannelExternalLinkView");
 var ChannelExternalLinkView = _ChannelExternalLinkView;
 
-// dist/src/parser/classes/AboutChannelView.js
 var _AboutChannelView = class _AboutChannelView extends YTNode {
   constructor(data) {
     super();
@@ -15846,7 +15451,6 @@ __name(_AboutChannelView, "AboutChannelView");
 __publicField(_AboutChannelView, "type", "AboutChannelView");
 var AboutChannelView = _AboutChannelView;
 
-// dist/src/parser/classes/AboutChannel.js
 var _AboutChannel = class _AboutChannel extends YTNode {
   constructor(data) {
     super();
@@ -15860,7 +15464,6 @@ __name(_AboutChannel, "AboutChannel");
 __publicField(_AboutChannel, "type", "AboutChannel");
 var AboutChannel = _AboutChannel;
 
-// dist/src/parser/classes/AccountChannel.js
 var _AccountChannel = class _AccountChannel extends YTNode {
   constructor(data) {
     super();
@@ -15874,7 +15477,6 @@ __name(_AccountChannel, "AccountChannel");
 __publicField(_AccountChannel, "type", "AccountChannel");
 var AccountChannel = _AccountChannel;
 
-// dist/src/parser/classes/AccountItem.js
 var _AccountItem = class _AccountItem extends YTNode {
   constructor(data) {
     super();
@@ -15900,7 +15502,6 @@ __name(_AccountItem, "AccountItem");
 __publicField(_AccountItem, "type", "AccountItem");
 var AccountItem = _AccountItem;
 
-// dist/src/parser/classes/AccountItemSectionHeader.js
 var _AccountItemSectionHeader = class _AccountItemSectionHeader extends YTNode {
   constructor(data) {
     super();
@@ -15912,7 +15513,6 @@ __name(_AccountItemSectionHeader, "AccountItemSectionHeader");
 __publicField(_AccountItemSectionHeader, "type", "AccountItemSectionHeader");
 var AccountItemSectionHeader = _AccountItemSectionHeader;
 
-// dist/src/parser/classes/CompactLink.js
 var _CompactLink = class _CompactLink extends YTNode {
   constructor(data) {
     super();
@@ -15937,7 +15537,6 @@ __name(_CompactLink, "CompactLink");
 __publicField(_CompactLink, "type", "CompactLink");
 var CompactLink = _CompactLink;
 
-// dist/src/parser/classes/AccountItemSection.js
 var _AccountItemSection = class _AccountItemSection extends YTNode {
   constructor(data) {
     super();
@@ -15951,7 +15550,6 @@ __name(_AccountItemSection, "AccountItemSection");
 __publicField(_AccountItemSection, "type", "AccountItemSection");
 var AccountItemSection = _AccountItemSection;
 
-// dist/src/parser/classes/AccountSectionList.js
 var _AccountSectionList = class _AccountSectionList extends YTNode {
   constructor(data) {
     super();
@@ -15965,7 +15563,6 @@ __name(_AccountSectionList, "AccountSectionList");
 __publicField(_AccountSectionList, "type", "AccountSectionList");
 var AccountSectionList = _AccountSectionList;
 
-// dist/src/parser/classes/actions/AppendContinuationItemsAction.js
 var _AppendContinuationItemsAction = class _AppendContinuationItemsAction extends YTNode {
   constructor(data) {
     super();
@@ -15979,7 +15576,6 @@ __name(_AppendContinuationItemsAction, "AppendContinuationItemsAction");
 __publicField(_AppendContinuationItemsAction, "type", "AppendContinuationItemsAction");
 var AppendContinuationItemsAction = _AppendContinuationItemsAction;
 
-// dist/src/parser/classes/actions/ChangeEngagementPanelVisibilityAction.js
 var _ChangeEngagementPanelVisibilityAction = class _ChangeEngagementPanelVisibilityAction extends YTNode {
   constructor(data) {
     super();
@@ -15993,7 +15589,6 @@ __name(_ChangeEngagementPanelVisibilityAction, "ChangeEngagementPanelVisibilityA
 __publicField(_ChangeEngagementPanelVisibilityAction, "type", "ChangeEngagementPanelVisibilityAction");
 var ChangeEngagementPanelVisibilityAction = _ChangeEngagementPanelVisibilityAction;
 
-// dist/src/parser/classes/menus/MultiPageMenu.js
 var _MultiPageMenu = class _MultiPageMenu extends YTNode {
   constructor(data) {
     super();
@@ -16009,7 +15604,6 @@ __name(_MultiPageMenu, "MultiPageMenu");
 __publicField(_MultiPageMenu, "type", "MultiPageMenu");
 var MultiPageMenu = _MultiPageMenu;
 
-// dist/src/parser/classes/actions/GetMultiPageMenuAction.js
 var _GetMultiPageMenuAction = class _GetMultiPageMenuAction extends YTNode {
   constructor(data) {
     super();
@@ -16021,7 +15615,6 @@ __name(_GetMultiPageMenuAction, "GetMultiPageMenuAction");
 __publicField(_GetMultiPageMenuAction, "type", "GetMultiPageMenuAction");
 var GetMultiPageMenuAction = _GetMultiPageMenuAction;
 
-// dist/src/parser/classes/actions/SendFeedbackAction.js
 var _SendFeedbackAction = class _SendFeedbackAction extends YTNode {
   constructor(data) {
     super();
@@ -16033,7 +15626,6 @@ __name(_SendFeedbackAction, "SendFeedbackAction");
 __publicField(_SendFeedbackAction, "type", "SendFeedbackAction");
 var SendFeedbackAction = _SendFeedbackAction;
 
-// dist/src/parser/classes/actions/SignalAction.js
 var _SignalAction = class _SignalAction extends YTNode {
   constructor(data) {
     super();
@@ -16045,7 +15637,6 @@ __name(_SignalAction, "SignalAction");
 __publicField(_SignalAction, "type", "SignalAction");
 var SignalAction = _SignalAction;
 
-// dist/src/parser/classes/ChannelSwitcherPage.js
 var _ChannelSwitcherPage = class _ChannelSwitcherPage extends YTNode {
   constructor(data) {
     super();
@@ -16059,7 +15650,6 @@ __name(_ChannelSwitcherPage, "ChannelSwitcherPage");
 __publicField(_ChannelSwitcherPage, "type", "ChannelSwitcherPage");
 var ChannelSwitcherPage = _ChannelSwitcherPage;
 
-// dist/src/parser/classes/actions/UpdateChannelSwitcherPageAction.js
 var _UpdateChannelSwitcherPageAction = class _UpdateChannelSwitcherPageAction extends YTNode {
   constructor(data) {
     super();
@@ -16076,7 +15666,6 @@ __name(_UpdateChannelSwitcherPageAction, "UpdateChannelSwitcherPageAction");
 __publicField(_UpdateChannelSwitcherPageAction, "type", "UpdateChannelSwitcherPageAction");
 var UpdateChannelSwitcherPageAction = _UpdateChannelSwitcherPageAction;
 
-// dist/src/parser/classes/SortFilterSubMenu.js
 var _SortFilterSubMenu = class _SortFilterSubMenu extends YTNode {
   constructor(data) {
     super();
@@ -16121,7 +15710,6 @@ __name(_SortFilterSubMenu, "SortFilterSubMenu");
 __publicField(_SortFilterSubMenu, "type", "SortFilterSubMenu");
 var SortFilterSubMenu = _SortFilterSubMenu;
 
-// dist/src/parser/classes/TranscriptFooter.js
 var _TranscriptFooter = class _TranscriptFooter extends YTNode {
   constructor(data) {
     super();
@@ -16133,7 +15721,6 @@ __name(_TranscriptFooter, "TranscriptFooter");
 __publicField(_TranscriptFooter, "type", "TranscriptFooter");
 var TranscriptFooter = _TranscriptFooter;
 
-// dist/src/parser/classes/TranscriptSearchBox.js
 var _TranscriptSearchBox = class _TranscriptSearchBox extends YTNode {
   constructor(data) {
     super();
@@ -16151,7 +15738,6 @@ __name(_TranscriptSearchBox, "TranscriptSearchBox");
 __publicField(_TranscriptSearchBox, "type", "TranscriptSearchBox");
 var TranscriptSearchBox = _TranscriptSearchBox;
 
-// dist/src/parser/classes/TranscriptSectionHeader.js
 var _TranscriptSectionHeader = class _TranscriptSectionHeader extends YTNode {
   constructor(data) {
     super();
@@ -16167,7 +15753,6 @@ __name(_TranscriptSectionHeader, "TranscriptSectionHeader");
 __publicField(_TranscriptSectionHeader, "type", "TranscriptSectionHeader");
 var TranscriptSectionHeader = _TranscriptSectionHeader;
 
-// dist/src/parser/classes/TranscriptSegment.js
 var _TranscriptSegment = class _TranscriptSegment extends YTNode {
   constructor(data) {
     super();
@@ -16187,7 +15772,6 @@ __name(_TranscriptSegment, "TranscriptSegment");
 __publicField(_TranscriptSegment, "type", "TranscriptSegment");
 var TranscriptSegment = _TranscriptSegment;
 
-// dist/src/parser/classes/TranscriptSegmentList.js
 var _TranscriptSegmentList = class _TranscriptSegmentList extends YTNode {
   constructor(data) {
     super();
@@ -16205,7 +15789,6 @@ __name(_TranscriptSegmentList, "TranscriptSegmentList");
 __publicField(_TranscriptSegmentList, "type", "TranscriptSegmentList");
 var TranscriptSegmentList = _TranscriptSegmentList;
 
-// dist/src/parser/classes/TranscriptSearchPanel.js
 var _TranscriptSearchPanel = class _TranscriptSearchPanel extends YTNode {
   constructor(data) {
     super();
@@ -16223,7 +15806,6 @@ __name(_TranscriptSearchPanel, "TranscriptSearchPanel");
 __publicField(_TranscriptSearchPanel, "type", "TranscriptSearchPanel");
 var TranscriptSearchPanel = _TranscriptSearchPanel;
 
-// dist/src/parser/classes/Transcript.js
 var _Transcript = class _Transcript extends YTNode {
   constructor(data) {
     super();
@@ -16235,7 +15817,6 @@ __name(_Transcript, "Transcript");
 __publicField(_Transcript, "type", "Transcript");
 var Transcript = _Transcript;
 
-// dist/src/parser/classes/actions/UpdateEngagementPanelAction.js
 var _UpdateEngagementPanelAction = class _UpdateEngagementPanelAction extends YTNode {
   constructor(data) {
     super();
@@ -16249,7 +15830,6 @@ __name(_UpdateEngagementPanelAction, "UpdateEngagementPanelAction");
 __publicField(_UpdateEngagementPanelAction, "type", "UpdateEngagementPanelAction");
 var UpdateEngagementPanelAction = _UpdateEngagementPanelAction;
 
-// dist/src/parser/classes/actions/UpdateSubscribeButtonAction.js
 var _UpdateSubscribeButtonAction = class _UpdateSubscribeButtonAction extends YTNode {
   constructor(data) {
     super();
@@ -16263,7 +15843,6 @@ __name(_UpdateSubscribeButtonAction, "UpdateSubscribeButtonAction");
 __publicField(_UpdateSubscribeButtonAction, "type", "UpdateSubscribeButtonAction");
 var UpdateSubscribeButtonAction = _UpdateSubscribeButtonAction;
 
-// dist/src/parser/classes/ActiveAccountHeader.js
 var _ActiveAccountHeader = class _ActiveAccountHeader extends YTNode {
   constructor(data) {
     super();
@@ -16283,7 +15862,6 @@ __name(_ActiveAccountHeader, "ActiveAccountHeader");
 __publicField(_ActiveAccountHeader, "type", "ActiveAccountHeader");
 var ActiveAccountHeader = _ActiveAccountHeader;
 
-// dist/src/parser/classes/MenuTitle.js
 var _MenuTitle = class _MenuTitle extends YTNode {
   constructor(data) {
     super();
@@ -16295,7 +15873,6 @@ __name(_MenuTitle, "MenuTitle");
 __publicField(_MenuTitle, "type", "MenuTitle");
 var MenuTitle = _MenuTitle;
 
-// dist/src/parser/classes/PlaylistAddToOption.js
 var _PlaylistAddToOption = class _PlaylistAddToOption extends YTNode {
   constructor(data) {
     var _a2;
@@ -16320,7 +15897,6 @@ __name(_PlaylistAddToOption, "PlaylistAddToOption");
 __publicField(_PlaylistAddToOption, "type", "PlaylistAddToOption");
 var PlaylistAddToOption = _PlaylistAddToOption;
 
-// dist/src/parser/classes/AddToPlaylist.js
 var _AddToPlaylist = class _AddToPlaylist extends YTNode {
   constructor(data) {
     super();
@@ -16334,7 +15910,6 @@ __name(_AddToPlaylist, "AddToPlaylist");
 __publicField(_AddToPlaylist, "type", "AddToPlaylist");
 var AddToPlaylist = _AddToPlaylist;
 
-// dist/src/parser/classes/Alert.js
 var _Alert = class _Alert extends YTNode {
   constructor(data) {
     super();
@@ -16348,7 +15923,6 @@ __name(_Alert, "Alert");
 __publicField(_Alert, "type", "Alert");
 var Alert = _Alert;
 
-// dist/src/parser/classes/AlertWithButton.js
 var _AlertWithButton = class _AlertWithButton extends YTNode {
   constructor(data) {
     super();
@@ -16364,7 +15938,6 @@ __name(_AlertWithButton, "AlertWithButton");
 __publicField(_AlertWithButton, "type", "AlertWithButton");
 var AlertWithButton = _AlertWithButton;
 
-// dist/src/parser/classes/AnimatedThumbnailOverlayView.js
 var _AnimatedThumbnailOverlayView = class _AnimatedThumbnailOverlayView extends YTNode {
   constructor(data) {
     super();
@@ -16376,7 +15949,6 @@ __name(_AnimatedThumbnailOverlayView, "AnimatedThumbnailOverlayView");
 __publicField(_AnimatedThumbnailOverlayView, "type", "AnimatedThumbnailOverlayView");
 var AnimatedThumbnailOverlayView = _AnimatedThumbnailOverlayView;
 
-// dist/src/parser/classes/AttributionView.js
 var _AttributionView = class _AttributionView extends YTNode {
   constructor(data) {
     super();
@@ -16390,7 +15962,6 @@ __name(_AttributionView, "AttributionView");
 __publicField(_AttributionView, "type", "AttributionView");
 var AttributionView = _AttributionView;
 
-// dist/src/parser/classes/AudioOnlyPlayability.js
 var _AudioOnlyPlayability = class _AudioOnlyPlayability extends YTNode {
   constructor(data) {
     super();
@@ -16402,7 +15973,6 @@ __name(_AudioOnlyPlayability, "AudioOnlyPlayability");
 __publicField(_AudioOnlyPlayability, "type", "AudioOnlyPlayability");
 var AudioOnlyPlayability = _AudioOnlyPlayability;
 
-// dist/src/parser/classes/AutomixPreviewVideo.js
 var _AutomixPreviewVideo = class _AutomixPreviewVideo extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -16419,7 +15989,6 @@ __name(_AutomixPreviewVideo, "AutomixPreviewVideo");
 __publicField(_AutomixPreviewVideo, "type", "AutomixPreviewVideo");
 var AutomixPreviewVideo = _AutomixPreviewVideo;
 
-// dist/src/parser/classes/AvatarView.js
 var _AvatarView = class _AvatarView extends YTNode {
   constructor(data) {
     super();
@@ -16441,7 +16010,6 @@ __name(_AvatarView, "AvatarView");
 __publicField(_AvatarView, "type", "AvatarView");
 var AvatarView = _AvatarView;
 
-// dist/src/parser/classes/misc/CommandContext.js
 var _CommandContext = class _CommandContext {
   constructor(data) {
     __publicField(this, "on_focus");
@@ -16479,7 +16047,6 @@ var _CommandContext = class _CommandContext {
 __name(_CommandContext, "CommandContext");
 var CommandContext = _CommandContext;
 
-// dist/src/parser/classes/misc/RendererContext.js
 var _RendererContext = class _RendererContext {
   constructor(data) {
     __publicField(this, "command_context");
@@ -16497,7 +16064,6 @@ var _RendererContext = class _RendererContext {
 __name(_RendererContext, "RendererContext");
 var RendererContext = _RendererContext;
 
-// dist/src/parser/classes/AvatarStackView.js
 var _AvatarStackView = class _AvatarStackView extends YTNode {
   constructor(data) {
     super();
@@ -16523,7 +16089,6 @@ __name(_AvatarStackView, "AvatarStackView");
 __publicField(_AvatarStackView, "type", "AvatarStackView");
 var AvatarStackView = _AvatarStackView;
 
-// dist/src/parser/classes/ButtonView.js
 var _ButtonView = class _ButtonView extends YTNode {
   constructor(data) {
     super();
@@ -16617,7 +16182,6 @@ __name(_ButtonView, "ButtonView");
 __publicField(_ButtonView, "type", "ButtonView");
 var ButtonView = _ButtonView;
 
-// dist/src/parser/classes/BackgroundPromo.js
 var _BackgroundPromo = class _BackgroundPromo extends YTNode {
   constructor(data) {
     super();
@@ -16636,7 +16200,6 @@ __name(_BackgroundPromo, "BackgroundPromo");
 __publicField(_BackgroundPromo, "type", "BackgroundPromo");
 var BackgroundPromo = _BackgroundPromo;
 
-// dist/src/parser/classes/BackstageImage.js
 var _BackstageImage = class _BackstageImage extends YTNode {
   constructor(data) {
     super();
@@ -16650,7 +16213,6 @@ __name(_BackstageImage, "BackstageImage");
 __publicField(_BackstageImage, "type", "BackstageImage");
 var BackstageImage = _BackstageImage;
 
-// dist/src/parser/classes/ToggleButton.js
 var _ToggleButton = class _ToggleButton extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i;
@@ -16694,7 +16256,6 @@ __name(_ToggleButton, "ToggleButton");
 __publicField(_ToggleButton, "type", "ToggleButton");
 var ToggleButton = _ToggleButton;
 
-// dist/src/parser/classes/comments/CreatorHeart.js
 var _CreatorHeart = class _CreatorHeart extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -16725,7 +16286,6 @@ __name(_CreatorHeart, "CreatorHeart");
 __publicField(_CreatorHeart, "type", "CreatorHeart");
 var CreatorHeart = _CreatorHeart;
 
-// dist/src/parser/classes/comments/CommentActionButtons.js
 var _CommentActionButtons = class _CommentActionButtons extends YTNode {
   constructor(data) {
     super();
@@ -16743,7 +16303,6 @@ __name(_CommentActionButtons, "CommentActionButtons");
 __publicField(_CommentActionButtons, "type", "CommentActionButtons");
 var CommentActionButtons = _CommentActionButtons;
 
-// dist/src/parser/classes/ToggleButtonView.js
 var _ToggleButtonView = class _ToggleButtonView extends YTNode {
   constructor(data) {
     super();
@@ -16765,7 +16324,6 @@ __name(_ToggleButtonView, "ToggleButtonView");
 __publicField(_ToggleButtonView, "type", "ToggleButtonView");
 var ToggleButtonView = _ToggleButtonView;
 
-// dist/src/parser/classes/LikeButtonView.js
 var _LikeButtonView = class _LikeButtonView extends YTNode {
   constructor(data) {
     super();
@@ -16784,7 +16342,6 @@ __name(_LikeButtonView, "LikeButtonView");
 __publicField(_LikeButtonView, "type", "LikeButtonView");
 var LikeButtonView = _LikeButtonView;
 
-// dist/src/parser/classes/DislikeButtonView.js
 var _DislikeButtonView = class _DislikeButtonView extends YTNode {
   constructor(data) {
     super();
@@ -16798,7 +16355,6 @@ __name(_DislikeButtonView, "DislikeButtonView");
 __publicField(_DislikeButtonView, "type", "DislikeButtonView");
 var DislikeButtonView = _DislikeButtonView;
 
-// dist/src/parser/classes/SegmentedLikeDislikeButtonView.js
 var _SegmentedLikeDislikeButtonView = class _SegmentedLikeDislikeButtonView extends YTNode {
   constructor(data) {
     super();
@@ -16839,7 +16395,6 @@ __name(_SegmentedLikeDislikeButtonView, "SegmentedLikeDislikeButtonView");
 __publicField(_SegmentedLikeDislikeButtonView, "type", "SegmentedLikeDislikeButtonView");
 var SegmentedLikeDislikeButtonView = _SegmentedLikeDislikeButtonView;
 
-// dist/src/parser/classes/menus/MenuServiceItem.js
 var _MenuServiceItem = class _MenuServiceItem extends Button {
   constructor(data) {
     super(data);
@@ -16849,13 +16404,11 @@ __name(_MenuServiceItem, "MenuServiceItem");
 __publicField(_MenuServiceItem, "type", "MenuServiceItem");
 var MenuServiceItem = _MenuServiceItem;
 
-// dist/src/parser/classes/DownloadButton.js
 var _DownloadButton = class _DownloadButton extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "style");
     __publicField(this, "size");
-    // TODO: check this
     __publicField(this, "endpoint");
     __publicField(this, "target_id");
     this.style = data.style;
@@ -16868,7 +16421,6 @@ __name(_DownloadButton, "DownloadButton");
 __publicField(_DownloadButton, "type", "DownloadButton");
 var DownloadButton = _DownloadButton;
 
-// dist/src/parser/classes/menus/MenuServiceItemDownload.js
 var _MenuServiceItemDownload = class _MenuServiceItemDownload extends YTNode {
   constructor(data) {
     super();
@@ -16882,7 +16434,6 @@ __name(_MenuServiceItemDownload, "MenuServiceItemDownload");
 __publicField(_MenuServiceItemDownload, "type", "MenuServiceItemDownload");
 var MenuServiceItemDownload = _MenuServiceItemDownload;
 
-// dist/src/parser/classes/SubscribeButtonView.js
 var _SubscribeButtonView_instances, parseButtonContent_fn;
 var _SubscribeButtonView = class _SubscribeButtonView extends YTNode {
   constructor(data) {
@@ -16928,7 +16479,7 @@ var _SubscribeButtonView = class _SubscribeButtonView extends YTNode {
   }
 };
 _SubscribeButtonView_instances = new WeakSet();
-parseButtonContent_fn = /* @__PURE__ */ __name(function(data) {
+parseButtonContent_fn = __name(function(data) {
   return {
     button_text: data.buttonText,
     accessibility_text: data.accessibilityText,
@@ -16941,7 +16492,6 @@ __name(_SubscribeButtonView, "SubscribeButtonView");
 __publicField(_SubscribeButtonView, "type", "SubscribeButtonView");
 var SubscribeButtonView = _SubscribeButtonView;
 
-// dist/src/parser/classes/ListItemView.js
 var _ListItemView = class _ListItemView extends YTNode {
   constructor(data) {
     var _a2;
@@ -16988,7 +16538,6 @@ __name(_ListItemView, "ListItemView");
 __publicField(_ListItemView, "type", "ListItemView");
 var ListItemView = _ListItemView;
 
-// dist/src/parser/classes/menus/MenuFlexibleItem.js
 var _MenuFlexibleItem = class _MenuFlexibleItem extends YTNode {
   constructor(data) {
     super();
@@ -17002,7 +16551,6 @@ __name(_MenuFlexibleItem, "MenuFlexibleItem");
 __publicField(_MenuFlexibleItem, "type", "MenuFlexibleItem");
 var MenuFlexibleItem = _MenuFlexibleItem;
 
-// dist/src/parser/classes/LikeButton.js
 var _LikeButton = class _LikeButton extends YTNode {
   constructor(data) {
     super();
@@ -17024,7 +16572,6 @@ __name(_LikeButton, "LikeButton");
 __publicField(_LikeButton, "type", "LikeButton");
 var LikeButton = _LikeButton;
 
-// dist/src/parser/classes/FlexibleActionsView.js
 var _FlexibleActionsView = class _FlexibleActionsView extends YTNode {
   constructor(data) {
     super();
@@ -17040,7 +16587,6 @@ __name(_FlexibleActionsView, "FlexibleActionsView");
 __publicField(_FlexibleActionsView, "type", "FlexibleActionsView");
 var FlexibleActionsView = _FlexibleActionsView;
 
-// dist/src/parser/classes/menus/Menu.js
 var _Menu = class _Menu extends YTNode {
   constructor(data) {
     super();
@@ -17061,7 +16607,6 @@ var _Menu = class _Menu extends YTNode {
     var _a2, _b2;
     return (_b2 = (_a2 = this.accessibility) == null ? void 0 : _a2.accessibility_data) == null ? void 0 : _b2.label;
   }
-  // XXX: alias for consistency
   get contents() {
     return this.items;
   }
@@ -17070,7 +16615,6 @@ __name(_Menu, "Menu");
 __publicField(_Menu, "type", "Menu");
 var Menu = _Menu;
 
-// dist/src/parser/classes/BackstagePost.js
 var _BackstagePost = class _BackstagePost extends YTNode {
   constructor(data) {
     super();
@@ -17125,7 +16669,6 @@ __name(_BackstagePost, "BackstagePost");
 __publicField(_BackstagePost, "type", "BackstagePost");
 var BackstagePost = _BackstagePost;
 
-// dist/src/parser/classes/BackstagePostThread.js
 var _BackstagePostThread = class _BackstagePostThread extends YTNode {
   constructor(data) {
     super();
@@ -17137,7 +16680,6 @@ __name(_BackstagePostThread, "BackstagePostThread");
 __publicField(_BackstagePostThread, "type", "BackstagePostThread");
 var BackstagePostThread = _BackstagePostThread;
 
-// dist/src/parser/classes/BadgeView.js
 var _BadgeView = class _BadgeView extends YTNode {
   constructor(data) {
     super();
@@ -17152,7 +16694,6 @@ var _BadgeView = class _BadgeView extends YTNode {
 __name(_BadgeView, "BadgeView");
 var BadgeView = _BadgeView;
 
-// dist/src/parser/classes/SubFeedOption.js
 var _SubFeedOption = class _SubFeedOption extends YTNode {
   constructor(data) {
     super();
@@ -17168,7 +16709,6 @@ __name(_SubFeedOption, "SubFeedOption");
 __publicField(_SubFeedOption, "type", "SubFeedOption");
 var SubFeedOption = _SubFeedOption;
 
-// dist/src/parser/classes/SubFeedSelector.js
 var _SubFeedSelector = class _SubFeedSelector extends YTNode {
   constructor(data) {
     super();
@@ -17182,7 +16722,6 @@ __name(_SubFeedSelector, "SubFeedSelector");
 __publicField(_SubFeedSelector, "type", "SubFeedSelector");
 var SubFeedSelector = _SubFeedSelector;
 
-// dist/src/parser/classes/EomSettingsDisclaimer.js
 var _EomSettingsDisclaimer = class _EomSettingsDisclaimer extends YTNode {
   constructor(data) {
     super();
@@ -17200,7 +16739,6 @@ __name(_EomSettingsDisclaimer, "EomSettingsDisclaimer");
 __publicField(_EomSettingsDisclaimer, "type", "EomSettingsDisclaimer");
 var EomSettingsDisclaimer = _EomSettingsDisclaimer;
 
-// dist/src/parser/classes/SearchBox.js
 var _SearchBox = class _SearchBox extends YTNode {
   constructor(data) {
     super();
@@ -17218,7 +16756,6 @@ __name(_SearchBox, "SearchBox");
 __publicField(_SearchBox, "type", "SearchBox");
 var SearchBox = _SearchBox;
 
-// dist/src/parser/classes/BrowseFeedActions.js
 var _BrowseFeedActions = class _BrowseFeedActions extends YTNode {
   constructor(data) {
     super();
@@ -17230,7 +16767,6 @@ __name(_BrowseFeedActions, "BrowseFeedActions");
 __publicField(_BrowseFeedActions, "type", "BrowseFeedActions");
 var BrowseFeedActions = _BrowseFeedActions;
 
-// dist/src/parser/classes/BrowserMediaSession.js
 var _BrowserMediaSession = class _BrowserMediaSession extends YTNode {
   constructor(data) {
     super();
@@ -17244,7 +16780,6 @@ __name(_BrowserMediaSession, "BrowserMediaSession");
 __publicField(_BrowserMediaSession, "type", "BrowserMediaSession");
 var BrowserMediaSession = _BrowserMediaSession;
 
-// dist/src/parser/classes/ButtonCardView.js
 var _ButtonCardView = class _ButtonCardView extends YTNode {
   constructor(data) {
     super();
@@ -17260,7 +16795,6 @@ __name(_ButtonCardView, "ButtonCardView");
 __publicField(_ButtonCardView, "type", "ButtonCardView");
 var ButtonCardView = _ButtonCardView;
 
-// dist/src/parser/classes/ChannelHeaderLinks.js
 var _HeaderLink = class _HeaderLink extends YTNode {
   constructor(data) {
     super();
@@ -17289,7 +16823,6 @@ __name(_ChannelHeaderLinks, "ChannelHeaderLinks");
 __publicField(_ChannelHeaderLinks, "type", "ChannelHeaderLinks");
 var ChannelHeaderLinks = _ChannelHeaderLinks;
 
-// dist/src/parser/classes/ChannelHeaderLinksView.js
 var _ChannelHeaderLinksView = class _ChannelHeaderLinksView extends YTNode {
   constructor(data) {
     super();
@@ -17307,7 +16840,6 @@ __name(_ChannelHeaderLinksView, "ChannelHeaderLinksView");
 __publicField(_ChannelHeaderLinksView, "type", "ChannelHeaderLinksView");
 var ChannelHeaderLinksView = _ChannelHeaderLinksView;
 
-// dist/src/parser/classes/ClipCreationTextInput.js
 var _ClipCreationTextInput = class _ClipCreationTextInput extends YTNode {
   constructor(data) {
     super();
@@ -17321,7 +16853,6 @@ __name(_ClipCreationTextInput, "ClipCreationTextInput");
 __publicField(_ClipCreationTextInput, "type", "ClipCreationTextInput");
 var ClipCreationTextInput = _ClipCreationTextInput;
 
-// dist/src/parser/classes/ClipCreationScrubber.js
 var _ClipCreationScrubber = class _ClipCreationScrubber extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f;
@@ -17348,7 +16879,6 @@ __name(_ClipCreationScrubber, "ClipCreationScrubber");
 __publicField(_ClipCreationScrubber, "type", "ClipCreationScrubber");
 var ClipCreationScrubber = _ClipCreationScrubber;
 
-// dist/src/parser/classes/ClipAdState.js
 var _ClipAdState = class _ClipAdState extends YTNode {
   constructor(data) {
     super();
@@ -17362,7 +16892,6 @@ __name(_ClipAdState, "ClipAdState");
 __publicField(_ClipAdState, "type", "ClipAdState");
 var ClipAdState = _ClipAdState;
 
-// dist/src/parser/classes/ClipCreation.js
 var _ClipCreation = class _ClipCreation extends YTNode {
   constructor(data) {
     super();
@@ -17392,7 +16921,6 @@ __name(_ClipCreation, "ClipCreation");
 __publicField(_ClipCreation, "type", "ClipCreation");
 var ClipCreation = _ClipCreation;
 
-// dist/src/parser/classes/ClipSection.js
 var _ClipSection = class _ClipSection extends YTNode {
   constructor(data) {
     super();
@@ -17404,7 +16932,6 @@ __name(_ClipSection, "ClipSection");
 __publicField(_ClipSection, "type", "ClipSection");
 var ClipSection = _ClipSection;
 
-// dist/src/parser/classes/ContinuationItem.js
 var _ContinuationItem = class _ContinuationItem extends YTNode {
   constructor(data) {
     super();
@@ -17422,7 +16949,6 @@ __name(_ContinuationItem, "ContinuationItem");
 __publicField(_ContinuationItem, "type", "ContinuationItem");
 var ContinuationItem = _ContinuationItem;
 
-// dist/src/parser/classes/EngagementPanelTitleHeader.js
 var _EngagementPanelTitleHeader = class _EngagementPanelTitleHeader extends YTNode {
   constructor(data) {
     super();
@@ -17440,7 +16966,6 @@ __name(_EngagementPanelTitleHeader, "EngagementPanelTitleHeader");
 __publicField(_EngagementPanelTitleHeader, "type", "EngagementPanelTitleHeader");
 var EngagementPanelTitleHeader = _EngagementPanelTitleHeader;
 
-// dist/src/parser/classes/MacroMarkersInfoItem.js
 var _MacroMarkersInfoItem = class _MacroMarkersInfoItem extends YTNode {
   constructor(data) {
     super();
@@ -17454,7 +16979,6 @@ __name(_MacroMarkersInfoItem, "MacroMarkersInfoItem");
 __publicField(_MacroMarkersInfoItem, "type", "MacroMarkersInfoItem");
 var MacroMarkersInfoItem = _MacroMarkersInfoItem;
 
-// dist/src/parser/classes/MacroMarkersListItem.js
 var _MacroMarkersListItem = class _MacroMarkersListItem extends YTNode {
   constructor(data) {
     super();
@@ -17476,7 +17000,6 @@ __name(_MacroMarkersListItem, "MacroMarkersListItem");
 __publicField(_MacroMarkersListItem, "type", "MacroMarkersListItem");
 var MacroMarkersListItem = _MacroMarkersListItem;
 
-// dist/src/parser/classes/MacroMarkersList.js
 var _MacroMarkersList = class _MacroMarkersList extends YTNode {
   constructor(data) {
     super();
@@ -17490,7 +17013,6 @@ __name(_MacroMarkersList, "MacroMarkersList");
 __publicField(_MacroMarkersList, "type", "MacroMarkersList");
 var MacroMarkersList = _MacroMarkersList;
 
-// dist/src/parser/classes/ContentListItemView.js
 var _ContentListItemView = class _ContentListItemView extends YTNode {
   constructor(data) {
     super();
@@ -17514,7 +17036,6 @@ __name(_ContentListItemView, "ContentListItemView");
 __publicField(_ContentListItemView, "type", "ContentListItemView");
 var ContentListItemView = _ContentListItemView;
 
-// dist/src/parser/classes/misc/PlaylistCollaborationFormSchema.js
 var _PlaylistCollaborationFormSchema = class _PlaylistCollaborationFormSchema {
   constructor(data) {
     __publicField(this, "id");
@@ -17534,7 +17055,6 @@ var _PlaylistCollaborationFormSchema = class _PlaylistCollaborationFormSchema {
 __name(_PlaylistCollaborationFormSchema, "PlaylistCollaborationFormSchema");
 var PlaylistCollaborationFormSchema = _PlaylistCollaborationFormSchema;
 
-// dist/src/parser/classes/misc/PlaylistCollaborationViewModelPlaylistCollaboratorData.js
 var _PlaylistCollaborationViewModelPlaylistCollaboratorData = class _PlaylistCollaborationViewModelPlaylistCollaboratorData {
   constructor(data) {
     __publicField(this, "remove_collaborator_confirmation_dialog");
@@ -17548,7 +17068,6 @@ var _PlaylistCollaborationViewModelPlaylistCollaboratorData = class _PlaylistCol
 __name(_PlaylistCollaborationViewModelPlaylistCollaboratorData, "PlaylistCollaborationViewModelPlaylistCollaboratorData");
 var PlaylistCollaborationViewModelPlaylistCollaboratorData = _PlaylistCollaborationViewModelPlaylistCollaboratorData;
 
-// dist/src/parser/classes/PlaylistCollaborationView.js
 var _PlaylistCollaborationView = class _PlaylistCollaborationView extends YTNode {
   constructor(data) {
     super();
@@ -17586,7 +17105,6 @@ __name(_PlaylistCollaborationView, "PlaylistCollaborationView");
 __publicField(_PlaylistCollaborationView, "type", "PlaylistCollaborationView");
 var PlaylistCollaborationView = _PlaylistCollaborationView;
 
-// dist/src/parser/classes/ProductList.js
 var _ProductList = class _ProductList extends YTNode {
   constructor(data) {
     super();
@@ -17598,7 +17116,6 @@ __name(_ProductList, "ProductList");
 __publicField(_ProductList, "type", "ProductList");
 var ProductList = _ProductList;
 
-// dist/src/parser/classes/SectionList.js
 var _SectionList = class _SectionList extends YTNode {
   constructor(data) {
     super();
@@ -17630,7 +17147,6 @@ __name(_SectionList, "SectionList");
 __publicField(_SectionList, "type", "SectionList");
 var SectionList = _SectionList;
 
-// dist/src/parser/classes/ExpandableVideoDescriptionBody.js
 var _ExpandableVideoDescriptionBody = class _ExpandableVideoDescriptionBody extends YTNode {
   constructor(data) {
     super();
@@ -17648,7 +17164,6 @@ __name(_ExpandableVideoDescriptionBody, "ExpandableVideoDescriptionBody");
 __publicField(_ExpandableVideoDescriptionBody, "type", "ExpandableVideoDescriptionBody");
 var ExpandableVideoDescriptionBody = _ExpandableVideoDescriptionBody;
 
-// dist/src/parser/classes/SearchRefinementCard.js
 var _SearchRefinementCard = class _SearchRefinementCard extends YTNode {
   constructor(data) {
     super();
@@ -17664,7 +17179,6 @@ __name(_SearchRefinementCard, "SearchRefinementCard");
 __publicField(_SearchRefinementCard, "type", "SearchRefinementCard");
 var SearchRefinementCard = _SearchRefinementCard;
 
-// dist/src/parser/classes/GameCard.js
 var _GameCard = class _GameCard extends YTNode {
   constructor(data) {
     super();
@@ -17676,7 +17190,6 @@ __name(_GameCard, "GameCard");
 __publicField(_GameCard, "type", "GameCard");
 var GameCard = _GameCard;
 
-// dist/src/parser/classes/HorizontalList.js
 var _HorizontalList = class _HorizontalList extends YTNode {
   constructor(data) {
     super();
@@ -17685,7 +17198,6 @@ var _HorizontalList = class _HorizontalList extends YTNode {
     this.visible_item_count = data.visibleItemCount;
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -17694,7 +17206,6 @@ __name(_HorizontalList, "HorizontalList");
 __publicField(_HorizontalList, "type", "HorizontalList");
 var HorizontalList = _HorizontalList;
 
-// dist/src/parser/classes/VideoSummaryParagraphView.js
 var _VideoSummaryParagraphView = class _VideoSummaryParagraphView extends YTNode {
   constructor(data) {
     super();
@@ -17706,7 +17217,6 @@ __name(_VideoSummaryParagraphView, "VideoSummaryParagraphView");
 __publicField(_VideoSummaryParagraphView, "type", "VideoSummaryParagraphView");
 var VideoSummaryParagraphView = _VideoSummaryParagraphView;
 
-// dist/src/parser/classes/VideoSummaryContentView.js
 var _VideoSummaryContentView = class _VideoSummaryContentView extends YTNode {
   constructor(data) {
     super();
@@ -17726,7 +17236,6 @@ __name(_VideoSummaryContentView, "VideoSummaryContentView");
 __publicField(_VideoSummaryContentView, "type", "VideoSummaryContentView");
 var VideoSummaryContentView = _VideoSummaryContentView;
 
-// dist/src/parser/classes/ExpandableMetadata.js
 var _ExpandableMetadata = class _ExpandableMetadata extends YTNode {
   constructor(data) {
     super();
@@ -17751,7 +17260,6 @@ __name(_ExpandableMetadata, "ExpandableMetadata");
 __publicField(_ExpandableMetadata, "type", "ExpandableMetadata");
 var ExpandableMetadata = _ExpandableMetadata;
 
-// dist/src/parser/classes/MetadataBadge.js
 var _MetadataBadge = class _MetadataBadge extends YTNode {
   constructor(data) {
     super();
@@ -17777,7 +17285,6 @@ __name(_MetadataBadge, "MetadataBadge");
 __publicField(_MetadataBadge, "type", "MetadataBadge");
 var MetadataBadge = _MetadataBadge;
 
-// dist/src/parser/classes/ThumbnailOverlayTimeStatus.js
 var _ThumbnailOverlayTimeStatus = class _ThumbnailOverlayTimeStatus extends YTNode {
   constructor(data) {
     super();
@@ -17791,7 +17298,6 @@ __name(_ThumbnailOverlayTimeStatus, "ThumbnailOverlayTimeStatus");
 __publicField(_ThumbnailOverlayTimeStatus, "type", "ThumbnailOverlayTimeStatus");
 var ThumbnailOverlayTimeStatus = _ThumbnailOverlayTimeStatus;
 
-// dist/src/parser/classes/Video.js
 var _Video = class _Video extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -17869,9 +17375,6 @@ var _Video = class _Video extends YTNode {
     if ("style" in data)
       this.style = data.style;
   }
-  /**
-   * @deprecated Use {@linkcode video_id} instead.
-   */
   get id() {
     return this.video_id;
   }
@@ -17889,7 +17392,7 @@ var _Video = class _Video extends YTNode {
     }) || ((_a2 = this.thumbnail_overlays.firstOfType(ThumbnailOverlayTimeStatus)) == null ? void 0 : _a2.style) === "LIVE";
   }
   get is_upcoming() {
-    return this.upcoming && this.upcoming > /* @__PURE__ */ new Date();
+    return this.upcoming && this.upcoming > new Date();
   }
   get is_premiere() {
     return this.badges.some((badge) => badge.label === "PREMIERE");
@@ -17917,7 +17420,6 @@ __name(_Video, "Video");
 __publicField(_Video, "type", "Video");
 var Video = _Video;
 
-// dist/src/parser/classes/VideoCard.js
 var _VideoCard = class _VideoCard extends Video {
   constructor(data) {
     var _a2, _b2, _c, _d;
@@ -17939,7 +17441,6 @@ __name(_VideoCard, "VideoCard");
 __publicField(_VideoCard, "type", "VideoCard");
 var VideoCard = _VideoCard;
 
-// dist/src/parser/classes/ContentPreviewImageView.js
 var _ContentPreviewImageView = class _ContentPreviewImageView extends YTNode {
   constructor(data) {
     super();
@@ -17953,7 +17454,6 @@ __name(_ContentPreviewImageView, "ContentPreviewImageView");
 __publicField(_ContentPreviewImageView, "type", "ContentPreviewImageView");
 var ContentPreviewImageView = _ContentPreviewImageView;
 
-// dist/src/parser/classes/VideoAttributeView.js
 var _VideoAttributeView = class _VideoAttributeView extends YTNode {
   constructor(data) {
     var _a2;
@@ -17990,7 +17490,6 @@ __name(_VideoAttributeView, "VideoAttributeView");
 __publicField(_VideoAttributeView, "type", "VideoAttributeView");
 var VideoAttributeView = _VideoAttributeView;
 
-// dist/src/parser/classes/HorizontalCardList.js
 var _HorizontalCardList = class _HorizontalCardList extends YTNode {
   constructor(data) {
     super();
@@ -18008,7 +17507,6 @@ __name(_HorizontalCardList, "HorizontalCardList");
 __publicField(_HorizontalCardList, "type", "HorizontalCardList");
 var HorizontalCardList = _HorizontalCardList;
 
-// dist/src/parser/classes/Factoid.js
 var _Factoid = class _Factoid extends YTNode {
   constructor(data) {
     super();
@@ -18024,7 +17522,6 @@ __name(_Factoid, "Factoid");
 __publicField(_Factoid, "type", "Factoid");
 var Factoid = _Factoid;
 
-// dist/src/parser/classes/UploadTimeFactoid.js
 var _UploadTimeFactoid = class _UploadTimeFactoid extends YTNode {
   constructor(data) {
     super();
@@ -18036,7 +17533,6 @@ __name(_UploadTimeFactoid, "UploadTimeFactoid");
 __publicField(_UploadTimeFactoid, "type", "UploadTimeFactoid");
 var UploadTimeFactoid = _UploadTimeFactoid;
 
-// dist/src/parser/classes/ViewCountFactoid.js
 var _ViewCountFactoid = class _ViewCountFactoid extends YTNode {
   constructor(data) {
     super();
@@ -18052,7 +17548,6 @@ __name(_ViewCountFactoid, "ViewCountFactoid");
 __publicField(_ViewCountFactoid, "type", "ViewCountFactoid");
 var ViewCountFactoid = _ViewCountFactoid;
 
-// dist/src/parser/classes/HypePointsFactoid.js
 var _HypePointsFactoid = class _HypePointsFactoid extends YTNode {
   constructor(data) {
     super();
@@ -18064,7 +17559,6 @@ __name(_HypePointsFactoid, "HypePointsFactoid");
 __publicField(_HypePointsFactoid, "type", "HypePointsFactoid");
 var HypePointsFactoid = _HypePointsFactoid;
 
-// dist/src/parser/classes/VideoDescriptionHeader.js
 var _VideoDescriptionHeader = class _VideoDescriptionHeader extends YTNode {
   constructor(data) {
     super();
@@ -18088,7 +17582,6 @@ __name(_VideoDescriptionHeader, "VideoDescriptionHeader");
 __publicField(_VideoDescriptionHeader, "type", "VideoDescriptionHeader");
 var VideoDescriptionHeader = _VideoDescriptionHeader;
 
-// dist/src/parser/classes/VideoDescriptionInfocardsSection.js
 var _VideoDescriptionInfocardsSection = class _VideoDescriptionInfocardsSection extends YTNode {
   constructor(data) {
     super();
@@ -18110,7 +17603,6 @@ __name(_VideoDescriptionInfocardsSection, "VideoDescriptionInfocardsSection");
 __publicField(_VideoDescriptionInfocardsSection, "type", "VideoDescriptionInfocardsSection");
 var VideoDescriptionInfocardsSection = _VideoDescriptionInfocardsSection;
 
-// dist/src/parser/classes/InfoRow.js
 var _InfoRow = class _InfoRow extends YTNode {
   constructor(data) {
     super();
@@ -18134,7 +17626,6 @@ __name(_InfoRow, "InfoRow");
 __publicField(_InfoRow, "type", "InfoRow");
 var InfoRow = _InfoRow;
 
-// dist/src/parser/classes/CompactVideo.js
 var _CompactVideo = class _CompactVideo extends YTNode {
   constructor(data) {
     super();
@@ -18188,9 +17679,6 @@ var _CompactVideo = class _CompactVideo extends YTNode {
     if ("style" in data)
       this.style = data.style;
   }
-  /**
-   * @deprecated Use {@linkcode video_id} instead.
-   */
   get id() {
     return this.video_id;
   }
@@ -18226,7 +17714,6 @@ __name(_CompactVideo, "CompactVideo");
 __publicField(_CompactVideo, "type", "CompactVideo");
 var CompactVideo = _CompactVideo;
 
-// dist/src/parser/classes/CarouselLockup.js
 var _CarouselLockup = class _CarouselLockup extends YTNode {
   constructor(data) {
     super();
@@ -18240,7 +17727,6 @@ __name(_CarouselLockup, "CarouselLockup");
 __publicField(_CarouselLockup, "type", "CarouselLockup");
 var CarouselLockup = _CarouselLockup;
 
-// dist/src/parser/classes/VideoDescriptionMusicSection.js
 var _VideoDescriptionMusicSection = class _VideoDescriptionMusicSection extends YTNode {
   constructor(data) {
     super();
@@ -18254,7 +17740,6 @@ __name(_VideoDescriptionMusicSection, "VideoDescriptionMusicSection");
 __publicField(_VideoDescriptionMusicSection, "type", "VideoDescriptionMusicSection");
 var VideoDescriptionMusicSection = _VideoDescriptionMusicSection;
 
-// dist/src/parser/classes/VideoDescriptionTranscriptSection.js
 var _VideoDescriptionTranscriptSection = class _VideoDescriptionTranscriptSection extends YTNode {
   constructor(data) {
     super();
@@ -18270,7 +17755,6 @@ __name(_VideoDescriptionTranscriptSection, "VideoDescriptionTranscriptSection");
 __publicField(_VideoDescriptionTranscriptSection, "type", "VideoDescriptionTranscriptSection");
 var VideoDescriptionTranscriptSection = _VideoDescriptionTranscriptSection;
 
-// dist/src/parser/classes/StructuredDescriptionPlaylistLockup.js
 var _StructuredDescriptionPlaylistLockup = class _StructuredDescriptionPlaylistLockup extends YTNode {
   constructor(data) {
     super();
@@ -18300,7 +17784,6 @@ __name(_StructuredDescriptionPlaylistLockup, "StructuredDescriptionPlaylistLocku
 __publicField(_StructuredDescriptionPlaylistLockup, "type", "StructuredDescriptionPlaylistLockup");
 var StructuredDescriptionPlaylistLockup = _StructuredDescriptionPlaylistLockup;
 
-// dist/src/parser/classes/VideoDescriptionCourseSection.js
 var _VideoDescriptionCourseSection = class _VideoDescriptionCourseSection extends YTNode {
   constructor(data) {
     super();
@@ -18314,7 +17797,6 @@ __name(_VideoDescriptionCourseSection, "VideoDescriptionCourseSection");
 __publicField(_VideoDescriptionCourseSection, "type", "VideoDescriptionCourseSection");
 var VideoDescriptionCourseSection = _VideoDescriptionCourseSection;
 
-// dist/src/parser/classes/VideoAttributesSectionView.js
 var _VideoAttributesSectionView = class _VideoAttributesSectionView extends YTNode {
   constructor(data) {
     super();
@@ -18334,7 +17816,6 @@ __name(_VideoAttributesSectionView, "VideoAttributesSectionView");
 __publicField(_VideoAttributesSectionView, "type", "VideoAttributesSectionView");
 var VideoAttributesSectionView = _VideoAttributesSectionView;
 
-// dist/src/parser/classes/HowThisWasMadeSectionView.js
 var _HowThisWasMadeSectionView = class _HowThisWasMadeSectionView extends YTNode {
   constructor(data) {
     super();
@@ -18356,7 +17837,6 @@ __name(_HowThisWasMadeSectionView, "HowThisWasMadeSectionView");
 __publicField(_HowThisWasMadeSectionView, "type", "HowThisWasMadeSectionView");
 var HowThisWasMadeSectionView = _HowThisWasMadeSectionView;
 
-// dist/src/parser/classes/ReelShelf.js
 var _ReelShelf = class _ReelShelf extends YTNode {
   constructor(data) {
     super();
@@ -18369,7 +17849,6 @@ var _ReelShelf = class _ReelShelf extends YTNode {
       this.endpoint = new NavigationEndpoint(data.endpoint);
     }
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -18378,7 +17857,6 @@ __name(_ReelShelf, "ReelShelf");
 __publicField(_ReelShelf, "type", "ReelShelf");
 var ReelShelf = _ReelShelf;
 
-// dist/src/parser/classes/MerchandiseShelf.js
 var _MerchandiseShelf = class _MerchandiseShelf extends YTNode {
   constructor(data) {
     super();
@@ -18389,7 +17867,6 @@ var _MerchandiseShelf = class _MerchandiseShelf extends YTNode {
     this.menu = parser_exports.parseItem(data.actionButton);
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -18398,7 +17875,6 @@ __name(_MerchandiseShelf, "MerchandiseShelf");
 __publicField(_MerchandiseShelf, "type", "MerchandiseShelf");
 var MerchandiseShelf = _MerchandiseShelf;
 
-// dist/src/parser/classes/SectionHeaderView.js
 var _SectionHeaderView = class _SectionHeaderView extends YTNode {
   constructor(data) {
     super();
@@ -18410,7 +17886,6 @@ __name(_SectionHeaderView, "SectionHeaderView");
 __publicField(_SectionHeaderView, "type", "SectionHeaderView");
 var SectionHeaderView = _SectionHeaderView;
 
-// dist/src/parser/classes/HypeFanCreditsSectionView.js
 var _HypeFanCreditsSectionView = class _HypeFanCreditsSectionView extends YTNode {
   constructor(data) {
     super();
@@ -18422,7 +17897,6 @@ __name(_HypeFanCreditsSectionView, "HypeFanCreditsSectionView");
 __publicField(_HypeFanCreditsSectionView, "type", "HypeFanCreditsSectionView");
 var HypeFanCreditsSectionView = _HypeFanCreditsSectionView;
 
-// dist/src/parser/classes/VideoDescriptionYouchatSectionView.js
 var _VideoDescriptionYouchatSectionView = class _VideoDescriptionYouchatSectionView extends YTNode {
   constructor(data) {
     super();
@@ -18442,7 +17916,6 @@ __name(_VideoDescriptionYouchatSectionView, "VideoDescriptionYouchatSectionView"
 __publicField(_VideoDescriptionYouchatSectionView, "type", "VideoDescriptionYouchatSectionView");
 var VideoDescriptionYouchatSectionView = _VideoDescriptionYouchatSectionView;
 
-// dist/src/parser/classes/StructuredDescriptionContent.js
 var _StructuredDescriptionContent = class _StructuredDescriptionContent extends YTNode {
   constructor(data) {
     super();
@@ -18469,7 +17942,6 @@ __name(_StructuredDescriptionContent, "StructuredDescriptionContent");
 __publicField(_StructuredDescriptionContent, "type", "StructuredDescriptionContent");
 var StructuredDescriptionContent = _StructuredDescriptionContent;
 
-// dist/src/parser/classes/EngagementPanelSectionList.js
 var _EngagementPanelSectionList = class _EngagementPanelSectionList extends YTNode {
   constructor(data) {
     super();
@@ -18505,7 +17977,6 @@ __name(_EngagementPanelSectionList, "EngagementPanelSectionList");
 __publicField(_EngagementPanelSectionList, "type", "EngagementPanelSectionList");
 var EngagementPanelSectionList = _EngagementPanelSectionList;
 
-// dist/src/parser/classes/ChannelTagline.js
 var _ChannelTagline = class _ChannelTagline extends YTNode {
   constructor(data) {
     super();
@@ -18536,7 +18007,6 @@ __name(_ChannelTagline, "ChannelTagline");
 __publicField(_ChannelTagline, "type", "ChannelTagline");
 var ChannelTagline = _ChannelTagline;
 
-// dist/src/parser/classes/SubscriptionNotificationToggleButton.js
 var _SubscriptionNotificationToggleButton = class _SubscriptionNotificationToggleButton extends YTNode {
   constructor(data) {
     super();
@@ -18556,7 +18026,6 @@ __name(_SubscriptionNotificationToggleButton, "SubscriptionNotificationToggleBut
 __publicField(_SubscriptionNotificationToggleButton, "type", "SubscriptionNotificationToggleButton");
 var SubscriptionNotificationToggleButton = _SubscriptionNotificationToggleButton;
 
-// dist/src/parser/classes/SubscribeButton.js
 var _SubscribeButton = class _SubscribeButton extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -18611,7 +18080,6 @@ __name(_SubscribeButton, "SubscribeButton");
 __publicField(_SubscribeButton, "type", "SubscribeButton");
 var SubscribeButton = _SubscribeButton;
 
-// dist/src/parser/classes/C4TabbedHeader.js
 var _C4TabbedHeader = class _C4TabbedHeader extends YTNode {
   constructor(data) {
     super();
@@ -18670,7 +18138,6 @@ __name(_C4TabbedHeader, "C4TabbedHeader");
 __publicField(_C4TabbedHeader, "type", "C4TabbedHeader");
 var C4TabbedHeader = _C4TabbedHeader;
 
-// dist/src/parser/classes/CallToActionButton.js
 var _CallToActionButton = class _CallToActionButton extends YTNode {
   constructor(data) {
     super();
@@ -18686,7 +18153,6 @@ __name(_CallToActionButton, "CallToActionButton");
 __publicField(_CallToActionButton, "type", "CallToActionButton");
 var CallToActionButton = _CallToActionButton;
 
-// dist/src/parser/classes/Card.js
 var _Card = class _Card extends YTNode {
   constructor(data) {
     super();
@@ -18715,7 +18181,6 @@ __name(_Card, "Card");
 __publicField(_Card, "type", "Card");
 var Card = _Card;
 
-// dist/src/parser/classes/CardCollection.js
 var _CardCollection = class _CardCollection extends YTNode {
   constructor(data) {
     super();
@@ -18731,7 +18196,6 @@ __name(_CardCollection, "CardCollection");
 __publicField(_CardCollection, "type", "CardCollection");
 var CardCollection = _CardCollection;
 
-// dist/src/parser/classes/CarouselHeader.js
 var _CarouselHeader = class _CarouselHeader extends YTNode {
   constructor(data) {
     super();
@@ -18743,7 +18207,6 @@ __name(_CarouselHeader, "CarouselHeader");
 __publicField(_CarouselHeader, "type", "CarouselHeader");
 var CarouselHeader = _CarouselHeader;
 
-// dist/src/parser/classes/CarouselItem.js
 var _CarouselItem = class _CarouselItem extends YTNode {
   constructor(data) {
     super();
@@ -18758,7 +18221,6 @@ var _CarouselItem = class _CarouselItem extends YTNode {
     this.pagination_thumbnails = Thumbnail.fromResponse(data.paginationThumbnails);
     this.paginator_alignment = data.paginatorAlignment;
   }
-  // XXX: For consistency.
   get contents() {
     return this.items;
   }
@@ -18767,7 +18229,6 @@ __name(_CarouselItem, "CarouselItem");
 __publicField(_CarouselItem, "type", "CarouselItem");
 var CarouselItem = _CarouselItem;
 
-// dist/src/parser/classes/TextCarouselItemView.js
 var _TextCarouselItemView = class _TextCarouselItemView extends YTNode {
   constructor(data) {
     super();
@@ -18785,7 +18246,6 @@ __name(_TextCarouselItemView, "TextCarouselItemView");
 __publicField(_TextCarouselItemView, "type", "TextCarouselItemView");
 var TextCarouselItemView = _TextCarouselItemView;
 
-// dist/src/parser/classes/CarouselItemView.js
 var _CarouselItemView = class _CarouselItemView extends YTNode {
   constructor(data) {
     super();
@@ -18799,7 +18259,6 @@ __name(_CarouselItemView, "CarouselItemView");
 __publicField(_CarouselItemView, "type", "CarouselItemView");
 var CarouselItemView = _CarouselItemView;
 
-// dist/src/parser/classes/CarouselTitleView.js
 var _CarouselTitleView = class _CarouselTitleView extends YTNode {
   constructor(data) {
     super();
@@ -18815,7 +18274,6 @@ __name(_CarouselTitleView, "CarouselTitleView");
 __publicField(_CarouselTitleView, "type", "CarouselTitleView");
 var CarouselTitleView = _CarouselTitleView;
 
-// dist/src/parser/classes/Channel.js
 var _Channel = class _Channel extends YTNode {
   constructor(data) {
     super();
@@ -18846,7 +18304,6 @@ __name(_Channel, "Channel");
 __publicField(_Channel, "type", "Channel");
 var Channel = _Channel;
 
-// dist/src/parser/classes/ChannelAboutFullMetadata.js
 var _ChannelAboutFullMetadata = class _ChannelAboutFullMetadata extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -18885,7 +18342,6 @@ __name(_ChannelAboutFullMetadata, "ChannelAboutFullMetadata");
 __publicField(_ChannelAboutFullMetadata, "type", "ChannelAboutFullMetadata");
 var ChannelAboutFullMetadata = _ChannelAboutFullMetadata;
 
-// dist/src/parser/classes/ChannelAgeGate.js
 var _ChannelAgeGate = class _ChannelAgeGate extends YTNode {
   constructor(data) {
     super();
@@ -18907,7 +18363,6 @@ __name(_ChannelAgeGate, "ChannelAgeGate");
 __publicField(_ChannelAgeGate, "type", "ChannelAgeGate");
 var ChannelAgeGate = _ChannelAgeGate;
 
-// dist/src/parser/classes/ChannelFeaturedContent.js
 var _ChannelFeaturedContent = class _ChannelFeaturedContent extends YTNode {
   constructor(data) {
     super();
@@ -18921,7 +18376,6 @@ __name(_ChannelFeaturedContent, "ChannelFeaturedContent");
 __publicField(_ChannelFeaturedContent, "type", "ChannelFeaturedContent");
 var ChannelFeaturedContent = _ChannelFeaturedContent;
 
-// dist/src/parser/classes/ChannelMetadata.js
 var _ChannelMetadata = class _ChannelMetadata extends YTNode {
   constructor(data) {
     super();
@@ -18959,7 +18413,6 @@ __name(_ChannelMetadata, "ChannelMetadata");
 __publicField(_ChannelMetadata, "type", "ChannelMetadata");
 var ChannelMetadata = _ChannelMetadata;
 
-// dist/src/parser/classes/ChannelMobileHeader.js
 var _ChannelMobileHeader = class _ChannelMobileHeader extends YTNode {
   constructor(data) {
     super();
@@ -18971,7 +18424,6 @@ __name(_ChannelMobileHeader, "ChannelMobileHeader");
 __publicField(_ChannelMobileHeader, "type", "ChannelMobileHeader");
 var ChannelMobileHeader = _ChannelMobileHeader;
 
-// dist/src/parser/classes/ChannelOptions.js
 var _ChannelOptions = class _ChannelOptions extends YTNode {
   constructor(data) {
     super();
@@ -18989,7 +18441,6 @@ __name(_ChannelOptions, "ChannelOptions");
 __publicField(_ChannelOptions, "type", "ChannelOptions");
 var ChannelOptions = _ChannelOptions;
 
-// dist/src/parser/classes/ChannelOwnerEmptyState.js
 var _ChannelOwnerEmptyState = class _ChannelOwnerEmptyState extends YTNode {
   constructor(data) {
     super();
@@ -19003,7 +18454,6 @@ __name(_ChannelOwnerEmptyState, "ChannelOwnerEmptyState");
 __publicField(_ChannelOwnerEmptyState, "type", "ChannelOwnerEmptyState");
 var ChannelOwnerEmptyState = _ChannelOwnerEmptyState;
 
-// dist/src/parser/classes/ChannelSubMenu.js
 var _ChannelSubMenu = class _ChannelSubMenu extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -19022,7 +18472,6 @@ __name(_ChannelSubMenu, "ChannelSubMenu");
 __publicField(_ChannelSubMenu, "type", "ChannelSubMenu");
 var ChannelSubMenu = _ChannelSubMenu;
 
-// dist/src/parser/classes/ChannelSwitcherHeader.js
 var _ChannelSwitcherHeader = class _ChannelSwitcherHeader extends YTNode {
   constructor(data) {
     super();
@@ -19038,7 +18487,6 @@ __name(_ChannelSwitcherHeader, "ChannelSwitcherHeader");
 __publicField(_ChannelSwitcherHeader, "type", "ChannelSwitcherHeader");
 var ChannelSwitcherHeader = _ChannelSwitcherHeader;
 
-// dist/src/parser/classes/ChannelThumbnailWithLink.js
 var _ChannelThumbnailWithLink = class _ChannelThumbnailWithLink extends YTNode {
   constructor(data) {
     super();
@@ -19062,7 +18510,6 @@ __name(_ChannelThumbnailWithLink, "ChannelThumbnailWithLink");
 __publicField(_ChannelThumbnailWithLink, "type", "ChannelThumbnailWithLink");
 var ChannelThumbnailWithLink = _ChannelThumbnailWithLink;
 
-// dist/src/parser/classes/ChannelVideoPlayer.js
 var _ChannelVideoPlayer = class _ChannelVideoPlayer extends YTNode {
   constructor(data) {
     super();
@@ -19082,7 +18529,6 @@ __name(_ChannelVideoPlayer, "ChannelVideoPlayer");
 __publicField(_ChannelVideoPlayer, "type", "ChannelVideoPlayer");
 var ChannelVideoPlayer = _ChannelVideoPlayer;
 
-// dist/src/parser/classes/Chapter.js
 var _Chapter = class _Chapter extends YTNode {
   constructor(data) {
     super();
@@ -19098,7 +18544,6 @@ __name(_Chapter, "Chapter");
 __publicField(_Chapter, "type", "Chapter");
 var Chapter = _Chapter;
 
-// dist/src/parser/classes/ChildVideo.js
 var _ChildVideo = class _ChildVideo extends YTNode {
   constructor(data) {
     super();
@@ -19119,7 +18564,6 @@ __name(_ChildVideo, "ChildVideo");
 __publicField(_ChildVideo, "type", "ChildVideo");
 var ChildVideo = _ChildVideo;
 
-// dist/src/parser/classes/ChipView.js
 var _ChipView = class _ChipView extends YTNode {
   constructor(data) {
     super();
@@ -19178,7 +18622,6 @@ __name(_ChipView, "ChipView");
 __publicField(_ChipView, "type", "ChipView");
 var ChipView = _ChipView;
 
-// dist/src/parser/classes/ChipBarView.js
 var _ChipBarView = class _ChipBarView extends YTNode {
   constructor(data) {
     super();
@@ -19196,7 +18639,6 @@ __name(_ChipBarView, "ChipBarView");
 __publicField(_ChipBarView, "type", "ChipBarView");
 var ChipBarView = _ChipBarView;
 
-// dist/src/parser/classes/ChipCloudChip.js
 var _ChipCloudChip = class _ChipCloudChip extends YTNode {
   constructor(data) {
     super();
@@ -19214,7 +18656,6 @@ __name(_ChipCloudChip, "ChipCloudChip");
 __publicField(_ChipCloudChip, "type", "ChipCloudChip");
 var ChipCloudChip = _ChipCloudChip;
 
-// dist/src/parser/classes/ChipCloud.js
 var _ChipCloud = class _ChipCloud extends YTNode {
   constructor(data) {
     super();
@@ -19232,7 +18673,6 @@ __name(_ChipCloud, "ChipCloud");
 __publicField(_ChipCloud, "type", "ChipCloud");
 var ChipCloud = _ChipCloud;
 
-// dist/src/parser/classes/ClientSideToggleMenuItem.js
 var _ClientSideToggleMenuItem = class _ClientSideToggleMenuItem extends YTNode {
   constructor(data) {
     super();
@@ -19267,7 +18707,6 @@ __name(_ClientSideToggleMenuItem, "ClientSideToggleMenuItem");
 __publicField(_ClientSideToggleMenuItem, "type", "ClientSideToggleMenuItem");
 var ClientSideToggleMenuItem = _ClientSideToggleMenuItem;
 
-// dist/src/parser/classes/CollaboratorInfoCardContent.js
 var _CollaboratorInfoCardContent = class _CollaboratorInfoCardContent extends YTNode {
   constructor(data) {
     super();
@@ -19287,7 +18726,6 @@ __name(_CollaboratorInfoCardContent, "CollaboratorInfoCardContent");
 __publicField(_CollaboratorInfoCardContent, "type", "CollaboratorInfoCardContent");
 var CollaboratorInfoCardContent = _CollaboratorInfoCardContent;
 
-// dist/src/parser/classes/CollageHeroImage.js
 var _CollageHeroImage = class _CollageHeroImage extends YTNode {
   constructor(data) {
     super();
@@ -19305,7 +18743,6 @@ __name(_CollageHeroImage, "CollageHeroImage");
 __publicField(_CollageHeroImage, "type", "CollageHeroImage");
 var CollageHeroImage = _CollageHeroImage;
 
-// dist/src/parser/classes/ThumbnailHoverOverlayView.js
 var _ThumbnailHoverOverlayView = class _ThumbnailHoverOverlayView extends YTNode {
   constructor(data) {
     super();
@@ -19321,7 +18758,6 @@ __name(_ThumbnailHoverOverlayView, "ThumbnailHoverOverlayView");
 __publicField(_ThumbnailHoverOverlayView, "type", "ThumbnailHoverOverlayView");
 var ThumbnailHoverOverlayView = _ThumbnailHoverOverlayView;
 
-// dist/src/parser/classes/ThumbnailBadgeView.js
 var _ThumbnailBadgeView = class _ThumbnailBadgeView extends YTNode {
   constructor(data) {
     super();
@@ -19346,7 +18782,6 @@ __name(_ThumbnailBadgeView, "ThumbnailBadgeView");
 __publicField(_ThumbnailBadgeView, "type", "ThumbnailBadgeView");
 var ThumbnailBadgeView = _ThumbnailBadgeView;
 
-// dist/src/parser/classes/ThumbnailOverlayBadgeView.js
 var _ThumbnailOverlayBadgeView = class _ThumbnailOverlayBadgeView extends YTNode {
   constructor(data) {
     super();
@@ -19360,7 +18795,6 @@ __name(_ThumbnailOverlayBadgeView, "ThumbnailOverlayBadgeView");
 __publicField(_ThumbnailOverlayBadgeView, "type", "ThumbnailOverlayBadgeView");
 var ThumbnailOverlayBadgeView = _ThumbnailOverlayBadgeView;
 
-// dist/src/parser/classes/ThumbnailHoverOverlayToggleActionsView.js
 var _ThumbnailHoverOverlayToggleActionsView = class _ThumbnailHoverOverlayToggleActionsView extends YTNode {
   constructor(data) {
     super();
@@ -19372,7 +18806,6 @@ __name(_ThumbnailHoverOverlayToggleActionsView, "ThumbnailHoverOverlayToggleActi
 __publicField(_ThumbnailHoverOverlayToggleActionsView, "type", "ThumbnailHoverOverlayToggleActionsView");
 var ThumbnailHoverOverlayToggleActionsView = _ThumbnailHoverOverlayToggleActionsView;
 
-// dist/src/parser/classes/ThumbnailOverlayProgressBarView.js
 var _ThumbnailOverlayProgressBarView = class _ThumbnailOverlayProgressBarView extends YTNode {
   constructor(data) {
     super();
@@ -19384,7 +18817,6 @@ __name(_ThumbnailOverlayProgressBarView, "ThumbnailOverlayProgressBarView");
 __publicField(_ThumbnailOverlayProgressBarView, "type", "ThumbnailOverlayProgressBarView");
 var ThumbnailOverlayProgressBarView = _ThumbnailOverlayProgressBarView;
 
-// dist/src/parser/classes/ThumbnailBottomOverlayView.js
 var _ThumbnailBottomOverlayView = class _ThumbnailBottomOverlayView extends YTNode {
   constructor(data) {
     super();
@@ -19398,7 +18830,6 @@ __name(_ThumbnailBottomOverlayView, "ThumbnailBottomOverlayView");
 __publicField(_ThumbnailBottomOverlayView, "type", "ThumbnailBottomOverlayView");
 var ThumbnailBottomOverlayView = _ThumbnailBottomOverlayView;
 
-// dist/src/parser/classes/ThumbnailView.js
 var _ThumbnailView = class _ThumbnailView extends YTNode {
   constructor(data) {
     super();
@@ -19425,7 +18856,6 @@ __name(_ThumbnailView, "ThumbnailView");
 __publicField(_ThumbnailView, "type", "ThumbnailView");
 var ThumbnailView = _ThumbnailView;
 
-// dist/src/parser/classes/CollectionThumbnailView.js
 var _CollectionThumbnailView = class _CollectionThumbnailView extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -19445,7 +18875,6 @@ __name(_CollectionThumbnailView, "CollectionThumbnailView");
 __publicField(_CollectionThumbnailView, "type", "CollectionThumbnailView");
 var CollectionThumbnailView = _CollectionThumbnailView;
 
-// dist/src/parser/classes/commands/AddToPlaylistCommand.js
 var _AddToPlaylistCommand = class _AddToPlaylistCommand extends YTNode {
   constructor(data) {
     super();
@@ -19465,7 +18894,6 @@ __name(_AddToPlaylistCommand, "AddToPlaylistCommand");
 __publicField(_AddToPlaylistCommand, "type", "AddToPlaylistCommand");
 var AddToPlaylistCommand = _AddToPlaylistCommand;
 
-// dist/src/parser/classes/commands/ContinuationCommand.js
 var _data;
 var _ContinuationCommand = class _ContinuationCommand extends YTNode {
   constructor(data) {
@@ -19518,7 +18946,6 @@ __name(_ContinuationCommand, "ContinuationCommand");
 __publicField(_ContinuationCommand, "type", "ContinuationCommand");
 var ContinuationCommand = _ContinuationCommand;
 
-// dist/src/parser/classes/commands/GetKidsBlocklistPickerCommand.js
 var API_PATH = "kids/get_kids_blocklist_picker";
 var _data2;
 var _GetKidsBlocklistPickerCommand = class _GetKidsBlocklistPickerCommand extends YTNode {
@@ -19542,7 +18969,6 @@ __name(_GetKidsBlocklistPickerCommand, "GetKidsBlocklistPickerCommand");
 __publicField(_GetKidsBlocklistPickerCommand, "type", "GetKidsBlocklistPickerCommand");
 var GetKidsBlocklistPickerCommand = _GetKidsBlocklistPickerCommand;
 
-// dist/src/parser/classes/commands/RunAttestationCommand.js
 var _RunAttestationCommand = class _RunAttestationCommand extends YTNode {
   constructor(data) {
     super();
@@ -19567,7 +18993,6 @@ __name(_RunAttestationCommand, "RunAttestationCommand");
 __publicField(_RunAttestationCommand, "type", "RunAttestationCommand");
 var RunAttestationCommand = _RunAttestationCommand;
 
-// dist/src/parser/classes/commands/ShowDialogCommand.js
 var _ShowDialogCommand = class _ShowDialogCommand extends YTNode {
   constructor(data) {
     var _a2;
@@ -19582,7 +19007,6 @@ __name(_ShowDialogCommand, "ShowDialogCommand");
 __publicField(_ShowDialogCommand, "type", "ShowDialogCommand");
 var ShowDialogCommand = _ShowDialogCommand;
 
-// dist/src/parser/classes/commands/ShowSheetCommand.js
 var _ShowSheetCommand = class _ShowSheetCommand extends YTNode {
   constructor(data) {
     var _a2;
@@ -19597,7 +19021,6 @@ __name(_ShowSheetCommand, "ShowSheetCommand");
 __publicField(_ShowSheetCommand, "type", "ShowSheetCommand");
 var ShowSheetCommand = _ShowSheetCommand;
 
-// dist/src/parser/classes/commands/UpdateEngagementPanelContentCommand.js
 var _UpdateEngagementPanelContentCommand = class _UpdateEngagementPanelContentCommand extends YTNode {
   constructor(data) {
     super();
@@ -19611,7 +19034,6 @@ __name(_UpdateEngagementPanelContentCommand, "UpdateEngagementPanelContentComman
 __publicField(_UpdateEngagementPanelContentCommand, "type", "UpdateEngagementPanelContentCommand");
 var UpdateEngagementPanelContentCommand = _UpdateEngagementPanelContentCommand;
 
-// dist/src/parser/classes/comments/AuthorCommentBadge.js
 var _data3;
 var _AuthorCommentBadge = class _AuthorCommentBadge extends YTNode {
   constructor(data) {
@@ -19639,7 +19061,6 @@ __name(_AuthorCommentBadge, "AuthorCommentBadge");
 __publicField(_AuthorCommentBadge, "type", "AuthorCommentBadge");
 var AuthorCommentBadge = _AuthorCommentBadge;
 
-// dist/src/parser/classes/comments/EmojiPicker.js
 var _EmojiPicker = class _EmojiPicker extends YTNode {
   constructor(data) {
     super();
@@ -19675,7 +19096,6 @@ __name(_EmojiPicker, "EmojiPicker");
 __publicField(_EmojiPicker, "type", "EmojiPicker");
 var EmojiPicker = _EmojiPicker;
 
-// dist/src/parser/classes/comments/CommentDialog.js
 var _CommentDialog = class _CommentDialog extends YTNode {
   constructor(data) {
     super();
@@ -19699,7 +19119,6 @@ __name(_CommentDialog, "CommentDialog");
 __publicField(_CommentDialog, "type", "CommentDialog");
 var CommentDialog = _CommentDialog;
 
-// dist/src/parser/classes/comments/CommentReplyDialog.js
 var _CommentReplyDialog = class _CommentReplyDialog extends YTNode {
   constructor(data) {
     super();
@@ -19719,7 +19138,6 @@ __name(_CommentReplyDialog, "CommentReplyDialog");
 __publicField(_CommentReplyDialog, "type", "CommentReplyDialog");
 var CommentReplyDialog = _CommentReplyDialog;
 
-// dist/src/parser/classes/comments/VoiceReplyContainerView.js
 var _VoiceReplyContainerView = class _VoiceReplyContainerView extends YTNode {
   constructor(data) {
     super();
@@ -19733,7 +19151,6 @@ __name(_VoiceReplyContainerView, "VoiceReplyContainerView");
 __publicField(_VoiceReplyContainerView, "type", "VoiceReplyContainerView");
 var VoiceReplyContainerView = _VoiceReplyContainerView;
 
-// dist/src/parser/classes/comments/CommentView.js
 var _actions;
 var _CommentView = class _CommentView extends YTNode {
   constructor(data) {
@@ -19840,11 +19257,6 @@ var _CommentView = class _CommentView extends YTNode {
       }
     }
   }
-  /**
-   * Likes the comment.
-   * @returns A promise that resolves to the API response.
-   * @throws If the Actions instance is not set for this comment or if the like command is not found.
-   */
   async like() {
     if (!__privateGet(this, _actions))
       throw new InnertubeError("Actions instance not set for this comment.");
@@ -19854,11 +19266,6 @@ var _CommentView = class _CommentView extends YTNode {
       throw new InnertubeError("This comment is already liked.", { comment_id: this.comment_id });
     return this.like_command.call(__privateGet(this, _actions));
   }
-  /**
-   * Dislikes the comment.
-   * @returns A promise that resolves to the API response.
-   * @throws If the Actions instance is not set for this comment or if the dislike command is not found.
-   */
   async dislike() {
     if (!__privateGet(this, _actions))
       throw new InnertubeError("Actions instance not set for this comment.");
@@ -19868,11 +19275,6 @@ var _CommentView = class _CommentView extends YTNode {
       throw new InnertubeError("This comment is already disliked.", { comment_id: this.comment_id });
     return this.dislike_command.call(__privateGet(this, _actions));
   }
-  /**
-   * Unlikes the comment.
-   * @returns A promise that resolves to the API response.
-   * @throws If the Actions instance is not set for this comment or if the unlike command is not found.
-   */
   async unlike() {
     if (!__privateGet(this, _actions))
       throw new InnertubeError("Actions instance not set for this comment.");
@@ -19882,11 +19284,6 @@ var _CommentView = class _CommentView extends YTNode {
       throw new InnertubeError("This comment is not liked.", { comment_id: this.comment_id });
     return this.unlike_command.call(__privateGet(this, _actions));
   }
-  /**
-   * Undislikes the comment.
-   * @returns A promise that resolves to the API response.
-   * @throws If the Actions instance is not set for this comment or if the undislike command is not found.
-   */
   async undislike() {
     if (!__privateGet(this, _actions))
       throw new InnertubeError("Actions instance not set for this comment.");
@@ -19896,12 +19293,6 @@ var _CommentView = class _CommentView extends YTNode {
       throw new InnertubeError("This comment is not disliked.", { comment_id: this.comment_id });
     return this.undislike_command.call(__privateGet(this, _actions));
   }
-  /**
-   * Replies to the comment.
-   * @param comment_text - The text of the reply.
-   * @returns A promise that resolves to the API response.
-   * @throws If the Actions instance is not set for this comment or if the reply command is not found.
-   */
   async reply(comment_text) {
     var _a2;
     if (!__privateGet(this, _actions))
@@ -19918,12 +19309,6 @@ var _CommentView = class _CommentView extends YTNode {
       throw new InnertubeError("Reply button endpoint not found.");
     return reply_button.endpoint.call(__privateGet(this, _actions), { commentText: comment_text });
   }
-  /**
-   * Translates the comment to the specified target language.
-   * @param target_language - The target language to translate the comment to, e.g. 'en', 'ja'.
-   * @returns Resolves to an ApiResponse object with the translated content, if available.
-   * @throws if the Actions instance is not set for this comment or if the comment content is not found.
-   */
   async translate(target_language) {
     var _a2, _b2, _c, _d, _e, _f;
     if (!__privateGet(this, _actions))
@@ -19947,7 +19332,6 @@ __name(_CommentView, "CommentView");
 __publicField(_CommentView, "type", "CommentView");
 var CommentView = _CommentView;
 
-// dist/src/parser/classes/misc/CommentsContinuation.js
 var _actions2, _nextContinuationItem;
 var _CommentsContinuation = class _CommentsContinuation {
   constructor(actions, data) {
@@ -19971,15 +19355,9 @@ var _CommentsContinuation = class _CommentsContinuation {
       }
     }
   }
-  /**
-   * Indicates whether this comment thread has more replies that can be fetched.
-   */
   get has_continuation() {
     return !!__privateGet(this, _nextContinuationItem);
   }
-  /**
-   * Retrieves next batch of replies.
-   */
   async getContinuation() {
     if (!__privateGet(this, _nextContinuationItem))
       throw new InnertubeError("No continuation item found");
@@ -19995,7 +19373,6 @@ _nextContinuationItem = new WeakMap();
 __name(_CommentsContinuation, "CommentsContinuation");
 var CommentsContinuation = _CommentsContinuation;
 
-// dist/src/parser/classes/comments/CommentThread.js
 var _actions3, _continuation, _CommentThread_instances, processList_fn;
 var _CommentThread = class _CommentThread extends YTNode {
   constructor(data) {
@@ -20015,24 +19392,15 @@ var _CommentThread = class _CommentThread extends YTNode {
     this.rendering_priority = data.renderingPriority;
     this.has_replies = !!this.comment_replies_data;
   }
-  /**
-   * Indicates whether this comment thread has more replies that can be fetched.
-   */
   get has_continuation() {
     if (!this.replies)
       throw new InnertubeError("Cannot determine if there is a continuation because this comment thread's replies have not been loaded");
     return !!__privateGet(this, _continuation);
   }
-  /**
-   * Indicates whether this comment thread has prepopulated reply data. If false, you will need to call {@link CommentThread.getReplies} to fetch the initial batch of replies.
-   */
   get is_prepopulated() {
     var _a2;
     return !!this.comment_replies_data && ((_a2 = this.comment_replies_data.sub_threads[0]) == null ? void 0 : _a2.is(_CommentThread));
   }
-  /**
-   * Retrieves replies to this comment thread.
-   */
   async getReplies() {
     if (!__privateGet(this, _actions3))
       throw new InnertubeError("Actions instance not set for this comment thread");
@@ -20055,9 +19423,6 @@ var _CommentThread = class _CommentThread extends YTNode {
     }
     return this;
   }
-  /**
-   * Retrieves next batch of replies.
-   */
   async getContinuation() {
     var _a2;
     if (!this.replies)
@@ -20072,15 +19437,9 @@ var _CommentThread = class _CommentThread extends YTNode {
     const response = await loadMoreButton.endpoint.call(__privateGet(this, _actions3), { parse: true });
     return new CommentsContinuation(__privateGet(this, _actions3), response);
   }
-  /**
-   * @internal
-   */
   setActions(actions) {
     __privateSet(this, _actions3, actions);
   }
-  /**
-   * @internal
-   */
   processRepliesData() {
     if (this.is_prepopulated && !this.replies) {
       __privateMethod(this, _CommentThread_instances, processList_fn).call(this, this.comment_replies_data.sub_threads);
@@ -20090,7 +19449,7 @@ var _CommentThread = class _CommentThread extends YTNode {
 _actions3 = new WeakMap();
 _continuation = new WeakMap();
 _CommentThread_instances = new WeakSet();
-processList_fn = /* @__PURE__ */ __name(function(contents) {
+processList_fn = __name(function(contents) {
   if (!__privateGet(this, _actions3))
     throw new InnertubeError("Actions instance not set for this comment thread");
   this.replies = observe([]);
@@ -20108,7 +19467,6 @@ __name(_CommentThread, "CommentThread");
 __publicField(_CommentThread, "type", "CommentThread");
 var CommentThread = _CommentThread;
 
-// dist/src/parser/classes/comments/CommentReplies.js
 var _CommentReplies = class _CommentReplies extends YTNode {
   constructor(data) {
     super();
@@ -20130,7 +19488,6 @@ __name(_CommentReplies, "CommentReplies");
 __publicField(_CommentReplies, "type", "CommentReplies");
 var CommentReplies = _CommentReplies;
 
-// dist/src/parser/classes/comments/CommentsSimplebox.js
 var _CommentsSimplebox = class _CommentsSimplebox extends YTNode {
   constructor(data) {
     super();
@@ -20144,7 +19501,6 @@ __name(_CommentsSimplebox, "CommentsSimplebox");
 __publicField(_CommentsSimplebox, "type", "CommentsSimplebox");
 var CommentsSimplebox = _CommentsSimplebox;
 
-// dist/src/parser/classes/comments/CommentsEntryPointTeaser.js
 var _CommentsEntryPointTeaser = class _CommentsEntryPointTeaser extends YTNode {
   constructor(data) {
     super();
@@ -20162,7 +19518,6 @@ __name(_CommentsEntryPointTeaser, "CommentsEntryPointTeaser");
 __publicField(_CommentsEntryPointTeaser, "type", "CommentsEntryPointTeaser");
 var CommentsEntryPointTeaser = _CommentsEntryPointTeaser;
 
-// dist/src/parser/classes/comments/CommentsEntryPointHeader.js
 var _CommentsEntryPointHeader = class _CommentsEntryPointHeader extends YTNode {
   constructor(data) {
     super();
@@ -20196,7 +19551,6 @@ __name(_CommentsEntryPointHeader, "CommentsEntryPointHeader");
 __publicField(_CommentsEntryPointHeader, "type", "CommentsEntryPointHeader");
 var CommentsEntryPointHeader = _CommentsEntryPointHeader;
 
-// dist/src/parser/classes/comments/CommentsHeader.js
 var _CommentsHeader = class _CommentsHeader extends YTNode {
   constructor(data) {
     super();
@@ -20226,7 +19580,6 @@ __name(_CommentsHeader, "CommentsHeader");
 __publicField(_CommentsHeader, "type", "CommentsHeader");
 var CommentsHeader = _CommentsHeader;
 
-// dist/src/parser/classes/comments/CommentSimplebox.js
 var _CommentSimplebox = class _CommentSimplebox extends YTNode {
   constructor(data) {
     super();
@@ -20246,7 +19599,6 @@ __name(_CommentSimplebox, "CommentSimplebox");
 __publicField(_CommentSimplebox, "type", "CommentSimplebox");
 var CommentSimplebox = _CommentSimplebox;
 
-// dist/src/parser/classes/comments/PdgCommentChip.js
 var _PdgCommentChip = class _PdgCommentChip extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -20268,7 +19620,6 @@ __name(_PdgCommentChip, "PdgCommentChip");
 __publicField(_PdgCommentChip, "type", "PdgCommentChip");
 var PdgCommentChip = _PdgCommentChip;
 
-// dist/src/parser/classes/comments/SponsorCommentBadge.js
 var _SponsorCommentBadge = class _SponsorCommentBadge extends YTNode {
   constructor(data) {
     super();
@@ -20282,7 +19633,6 @@ __name(_SponsorCommentBadge, "SponsorCommentBadge");
 __publicField(_SponsorCommentBadge, "type", "SponsorCommentBadge");
 var SponsorCommentBadge = _SponsorCommentBadge;
 
-// dist/src/parser/classes/CompactChannel.js
 var _CompactChannel = class _CompactChannel extends YTNode {
   constructor(data) {
     super();
@@ -20310,7 +19660,6 @@ __name(_CompactChannel, "CompactChannel");
 __publicField(_CompactChannel, "type", "CompactChannel");
 var CompactChannel = _CompactChannel;
 
-// dist/src/parser/classes/PlaylistCustomThumbnail.js
 var _PlaylistCustomThumbnail = class _PlaylistCustomThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -20322,7 +19671,6 @@ __name(_PlaylistCustomThumbnail, "PlaylistCustomThumbnail");
 __publicField(_PlaylistCustomThumbnail, "type", "PlaylistCustomThumbnail");
 var PlaylistCustomThumbnail = _PlaylistCustomThumbnail;
 
-// dist/src/parser/classes/PlaylistVideoThumbnail.js
 var _PlaylistVideoThumbnail = class _PlaylistVideoThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -20334,7 +19682,6 @@ __name(_PlaylistVideoThumbnail, "PlaylistVideoThumbnail");
 __publicField(_PlaylistVideoThumbnail, "type", "PlaylistVideoThumbnail");
 var PlaylistVideoThumbnail = _PlaylistVideoThumbnail;
 
-// dist/src/parser/classes/Playlist.js
 var _Playlist = class _Playlist extends YTNode {
   constructor(data) {
     var _a2;
@@ -20377,7 +19724,6 @@ __name(_Playlist, "Playlist");
 __publicField(_Playlist, "type", "Playlist");
 var Playlist = _Playlist;
 
-// dist/src/parser/classes/CompactMix.js
 var _CompactMix = class _CompactMix extends Playlist {
   constructor(data) {
     super(data);
@@ -20387,7 +19733,6 @@ __name(_CompactMix, "CompactMix");
 __publicField(_CompactMix, "type", "CompactMix");
 var CompactMix = _CompactMix;
 
-// dist/src/parser/classes/CompactMovie.js
 var _CompactMovie = class _CompactMovie extends YTNode {
   constructor(data) {
     var _a2;
@@ -20425,7 +19770,6 @@ __name(_CompactMovie, "CompactMovie");
 __publicField(_CompactMovie, "type", "CompactMovie");
 var CompactMovie = _CompactMovie;
 
-// dist/src/parser/classes/CompactPlaylist.js
 var _CompactPlaylist = class _CompactPlaylist extends Playlist {
   constructor(data) {
     super(data);
@@ -20436,7 +19780,6 @@ __publicField(_CompactPlaylist, "type", "CompactPlaylist");
 var CompactPlaylist = _CompactPlaylist;
 var CompactPlaylist_default = CompactPlaylist;
 
-// dist/src/parser/classes/CompactStation.js
 var _CompactStation = class _CompactStation extends YTNode {
   constructor(data) {
     super();
@@ -20456,7 +19799,6 @@ __name(_CompactStation, "CompactStation");
 __publicField(_CompactStation, "type", "CompactStation");
 var CompactStation = _CompactStation;
 
-// dist/src/parser/classes/CompositeVideoPrimaryInfo.js
 var _CompositeVideoPrimaryInfo = class _CompositeVideoPrimaryInfo extends YTNode {
   constructor(_data24) {
     super();
@@ -20466,7 +19808,6 @@ __name(_CompositeVideoPrimaryInfo, "CompositeVideoPrimaryInfo");
 __publicField(_CompositeVideoPrimaryInfo, "type", "CompositeVideoPrimaryInfo");
 var CompositeVideoPrimaryInfo = _CompositeVideoPrimaryInfo;
 
-// dist/src/parser/classes/ConfirmDialog.js
 var _ConfirmDialog = class _ConfirmDialog extends YTNode {
   constructor(data) {
     super();
@@ -20484,7 +19825,6 @@ __name(_ConfirmDialog, "ConfirmDialog");
 __publicField(_ConfirmDialog, "type", "ConfirmDialog");
 var ConfirmDialog = _ConfirmDialog;
 
-// dist/src/parser/classes/ContentMetadataView.js
 var _ContentMetadataView = class _ContentMetadataView extends YTNode {
   constructor(data) {
     var _a2;
@@ -20509,7 +19849,6 @@ __name(_ContentMetadataView, "ContentMetadataView");
 __publicField(_ContentMetadataView, "type", "ContentMetadataView");
 var ContentMetadataView = _ContentMetadataView;
 
-// dist/src/parser/classes/ContinuationItemView.js
 var _ContinuationItemView = class _ContinuationItemView extends YTNode {
   constructor(data) {
     super();
@@ -20523,7 +19862,6 @@ __name(_ContinuationItemView, "ContinuationItemView");
 __publicField(_ContinuationItemView, "type", "ContinuationItemView");
 var ContinuationItemView = _ContinuationItemView;
 
-// dist/src/parser/classes/Message.js
 var _Message = class _Message extends YTNode {
   constructor(data) {
     super();
@@ -20535,7 +19873,6 @@ __name(_Message, "Message");
 __publicField(_Message, "type", "Message");
 var Message = _Message;
 
-// dist/src/parser/classes/ConversationBar.js
 var _ConversationBar = class _ConversationBar extends YTNode {
   constructor(data) {
     super();
@@ -20547,7 +19884,6 @@ __name(_ConversationBar, "ConversationBar");
 __publicField(_ConversationBar, "type", "ConversationBar");
 var ConversationBar = _ConversationBar;
 
-// dist/src/parser/classes/CopyLink.js
 var _CopyLink = class _CopyLink extends YTNode {
   constructor(data) {
     super();
@@ -20563,7 +19899,6 @@ __name(_CopyLink, "CopyLink");
 __publicField(_CopyLink, "type", "CopyLink");
 var CopyLink = _CopyLink;
 
-// dist/src/parser/classes/DropdownView.js
 var _DropdownView = class _DropdownView extends YTNode {
   constructor(data) {
     super();
@@ -20597,7 +19932,6 @@ __name(_DropdownView, "DropdownView");
 __publicField(_DropdownView, "type", "DropdownView");
 var DropdownView = _DropdownView;
 
-// dist/src/parser/classes/TextFieldView.js
 var _TextFieldView = class _TextFieldView extends YTNode {
   constructor(data) {
     super();
@@ -20635,7 +19969,6 @@ __name(_TextFieldView, "TextFieldView");
 __publicField(_TextFieldView, "type", "TextFieldView");
 var TextFieldView = _TextFieldView;
 
-// dist/src/parser/classes/CreatePlaylistDialogFormView.js
 var _CreatePlaylistDialogFormView = class _CreatePlaylistDialogFormView extends YTNode {
   constructor(data) {
     super();
@@ -20657,7 +19990,6 @@ __name(_CreatePlaylistDialogFormView, "CreatePlaylistDialogFormView");
 __publicField(_CreatePlaylistDialogFormView, "type", "CreatePlaylistDialogFormView");
 var CreatePlaylistDialogFormView = _CreatePlaylistDialogFormView;
 
-// dist/src/parser/classes/DecoratedAvatarView.js
 var _DecoratedAvatarView = class _DecoratedAvatarView extends YTNode {
   constructor(data) {
     super();
@@ -20673,7 +20005,6 @@ __name(_DecoratedAvatarView, "DecoratedAvatarView");
 __publicField(_DecoratedAvatarView, "type", "DecoratedAvatarView");
 var DecoratedAvatarView = _DecoratedAvatarView;
 
-// dist/src/parser/classes/HeatMarker.js
 var _HeatMarker = class _HeatMarker extends YTNode {
   constructor(data) {
     super();
@@ -20689,7 +20020,6 @@ __name(_HeatMarker, "HeatMarker");
 __publicField(_HeatMarker, "type", "HeatMarker");
 var HeatMarker = _HeatMarker;
 
-// dist/src/parser/classes/TimedMarkerDecoration.js
 var _TimedMarkerDecoration = class _TimedMarkerDecoration extends YTNode {
   constructor(data) {
     super();
@@ -20709,7 +20039,6 @@ __name(_TimedMarkerDecoration, "TimedMarkerDecoration");
 __publicField(_TimedMarkerDecoration, "type", "TimedMarkerDecoration");
 var TimedMarkerDecoration = _TimedMarkerDecoration;
 
-// dist/src/parser/classes/Heatmap.js
 var _Heatmap = class _Heatmap extends YTNode {
   constructor(data) {
     super();
@@ -20729,7 +20058,6 @@ __name(_Heatmap, "Heatmap");
 __publicField(_Heatmap, "type", "Heatmap");
 var Heatmap = _Heatmap;
 
-// dist/src/parser/classes/MultiMarkersPlayerBar.js
 var _Marker = class _Marker extends YTNode {
   constructor(data) {
     super();
@@ -20762,7 +20090,6 @@ __name(_MultiMarkersPlayerBar, "MultiMarkersPlayerBar");
 __publicField(_MultiMarkersPlayerBar, "type", "MultiMarkersPlayerBar");
 var MultiMarkersPlayerBar = _MultiMarkersPlayerBar;
 
-// dist/src/parser/classes/DecoratedPlayerBar.js
 var _DecoratedPlayerBar = class _DecoratedPlayerBar extends YTNode {
   constructor(data) {
     super();
@@ -20776,7 +20103,6 @@ __name(_DecoratedPlayerBar, "DecoratedPlayerBar");
 __publicField(_DecoratedPlayerBar, "type", "DecoratedPlayerBar");
 var DecoratedPlayerBar = _DecoratedPlayerBar;
 
-// dist/src/parser/classes/DefaultPromoPanel.js
 var _DefaultPromoPanel = class _DefaultPromoPanel extends YTNode {
   constructor(data) {
     super();
@@ -20808,7 +20134,6 @@ __name(_DefaultPromoPanel, "DefaultPromoPanel");
 __publicField(_DefaultPromoPanel, "type", "DefaultPromoPanel");
 var DefaultPromoPanel = _DefaultPromoPanel;
 
-// dist/src/parser/classes/DescriptionPreviewView.js
 var _DescriptionPreviewView = class _DescriptionPreviewView extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f;
@@ -20846,7 +20171,6 @@ __name(_DescriptionPreviewView, "DescriptionPreviewView");
 __publicField(_DescriptionPreviewView, "type", "DescriptionPreviewView");
 var DescriptionPreviewView = _DescriptionPreviewView;
 
-// dist/src/parser/classes/DialogHeaderView.js
 var _DialogHeaderView = class _DialogHeaderView extends YTNode {
   constructor(data) {
     super();
@@ -20858,7 +20182,6 @@ __name(_DialogHeaderView, "DialogHeaderView");
 __publicField(_DialogHeaderView, "type", "DialogHeaderView");
 var DialogHeaderView = _DialogHeaderView;
 
-// dist/src/parser/classes/PanelFooterView.js
 var _PanelFooterView = class _PanelFooterView extends YTNode {
   constructor(data) {
     super();
@@ -20874,7 +20197,6 @@ __name(_PanelFooterView, "PanelFooterView");
 __publicField(_PanelFooterView, "type", "PanelFooterView");
 var PanelFooterView = _PanelFooterView;
 
-// dist/src/parser/classes/FormFooterView.js
 var _FormFooterView = class _FormFooterView extends YTNode {
   constructor(data) {
     super();
@@ -20890,7 +20212,6 @@ __name(_FormFooterView, "FormFooterView");
 __publicField(_FormFooterView, "type", "FormFooterView");
 var FormFooterView = _FormFooterView;
 
-// dist/src/parser/classes/DownloadListItemView.js
 var _DownloadListItemView = class _DownloadListItemView extends YTNode {
   constructor(data) {
     super();
@@ -20904,7 +20225,6 @@ __name(_DownloadListItemView, "DownloadListItemView");
 __publicField(_DownloadListItemView, "type", "DownloadListItemView");
 var DownloadListItemView = _DownloadListItemView;
 
-// dist/src/parser/classes/ListView.js
 var _ListView = class _ListView extends YTNode {
   constructor(data) {
     super();
@@ -20920,7 +20240,6 @@ __name(_ListView, "ListView");
 __publicField(_ListView, "type", "ListView");
 var ListView = _ListView;
 
-// dist/src/parser/classes/DialogView.js
 var _DialogView = class _DialogView extends YTNode {
   constructor(data) {
     super();
@@ -20936,7 +20255,6 @@ __name(_DialogView, "DialogView");
 __publicField(_DialogView, "type", "DialogView");
 var DialogView = _DialogView;
 
-// dist/src/parser/classes/DidYouMean.js
 var _DidYouMean = class _DidYouMean extends YTNode {
   constructor(data) {
     super();
@@ -20952,7 +20270,6 @@ __name(_DidYouMean, "DidYouMean");
 __publicField(_DidYouMean, "type", "DidYouMean");
 var DidYouMean = _DidYouMean;
 
-// dist/src/parser/classes/DismissableDialogContentSection.js
 var _DismissableDialogContentSection = class _DismissableDialogContentSection extends YTNode {
   constructor(data) {
     super();
@@ -20966,7 +20283,6 @@ __name(_DismissableDialogContentSection, "DismissableDialogContentSection");
 __publicField(_DismissableDialogContentSection, "type", "DismissableDialogContentSection");
 var DismissableDialogContentSection = _DismissableDialogContentSection;
 
-// dist/src/parser/classes/DismissableDialog.js
 var _DismissableDialog = class _DismissableDialog extends YTNode {
   constructor(data) {
     super();
@@ -20984,7 +20300,6 @@ __name(_DismissableDialog, "DismissableDialog");
 __publicField(_DismissableDialog, "type", "DismissableDialog");
 var DismissableDialog = _DismissableDialog;
 
-// dist/src/parser/classes/DynamicTextView.js
 var _DynamicTextView = class _DynamicTextView extends YTNode {
   constructor(data) {
     super();
@@ -20998,7 +20313,6 @@ __name(_DynamicTextView, "DynamicTextView");
 __publicField(_DynamicTextView, "type", "DynamicTextView");
 var DynamicTextView = _DynamicTextView;
 
-// dist/src/parser/classes/misc/ChildElement.js
 var _ChildElement = class _ChildElement extends YTNode {
   constructor(data) {
     var _a2;
@@ -21019,7 +20333,6 @@ __name(_ChildElement, "ChildElement");
 __publicField(_ChildElement, "type", "ChildElement");
 var ChildElement = _ChildElement;
 
-// dist/src/parser/classes/Element.js
 var _Element = class _Element extends YTNode {
   constructor(data) {
     var _a2;
@@ -21040,7 +20353,6 @@ __name(_Element, "Element");
 __publicField(_Element, "type", "Element");
 var Element = _Element;
 
-// dist/src/parser/classes/EmergencyOnebox.js
 var _EmergencyOnebox = class _EmergencyOnebox extends YTNode {
   constructor(data) {
     super();
@@ -21056,7 +20368,6 @@ __name(_EmergencyOnebox, "EmergencyOnebox");
 __publicField(_EmergencyOnebox, "type", "EmergencyOnebox");
 var EmergencyOnebox = _EmergencyOnebox;
 
-// dist/src/parser/classes/EmojiPickerCategory.js
 var _EmojiPickerCategory = class _EmojiPickerCategory extends YTNode {
   constructor(data) {
     super();
@@ -21076,7 +20387,6 @@ __name(_EmojiPickerCategory, "EmojiPickerCategory");
 __publicField(_EmojiPickerCategory, "type", "EmojiPickerCategory");
 var EmojiPickerCategory = _EmojiPickerCategory;
 
-// dist/src/parser/classes/EmojiPickerCategoryButton.js
 var _EmojiPickerCategoryButton = class _EmojiPickerCategoryButton extends YTNode {
   constructor(data) {
     var _a2;
@@ -21095,7 +20405,6 @@ __name(_EmojiPickerCategoryButton, "EmojiPickerCategoryButton");
 __publicField(_EmojiPickerCategoryButton, "type", "EmojiPickerCategoryButton");
 var EmojiPickerCategoryButton = _EmojiPickerCategoryButton;
 
-// dist/src/parser/classes/EmojiPickerUpsellCategory.js
 var _EmojiPickerUpsellCategory = class _EmojiPickerUpsellCategory extends YTNode {
   constructor(data) {
     super();
@@ -21117,7 +20426,6 @@ __name(_EmojiPickerUpsellCategory, "EmojiPickerUpsellCategory");
 __publicField(_EmojiPickerUpsellCategory, "type", "EmojiPickerUpsellCategory");
 var EmojiPickerUpsellCategory = _EmojiPickerUpsellCategory;
 
-// dist/src/parser/classes/endpoints/AddToPlaylistServiceEndpoint.js
 var API_PATH2 = "playlist/get_add_to_playlist";
 var _data4;
 var _AddToPlaylistServiceEndpoint = class _AddToPlaylistServiceEndpoint extends YTNode {
@@ -21145,7 +20453,6 @@ __name(_AddToPlaylistServiceEndpoint, "AddToPlaylistServiceEndpoint");
 __publicField(_AddToPlaylistServiceEndpoint, "type", "AddToPlaylistServiceEndpoint");
 var AddToPlaylistServiceEndpoint = _AddToPlaylistServiceEndpoint;
 
-// dist/src/parser/classes/endpoints/AddToPlaylistEndpoint.js
 var _AddToPlaylistEndpoint = class _AddToPlaylistEndpoint extends AddToPlaylistServiceEndpoint {
   constructor(data) {
     super(data);
@@ -21155,7 +20462,6 @@ __name(_AddToPlaylistEndpoint, "AddToPlaylistEndpoint");
 __publicField(_AddToPlaylistEndpoint, "type", "AddToPlaylistEndpoint");
 var AddToPlaylistEndpoint = _AddToPlaylistEndpoint;
 
-// dist/src/parser/classes/endpoints/BrowseEndpoint.js
 var API_PATH3 = "browse";
 var _data5;
 var _BrowseEndpoint = class _BrowseEndpoint extends YTNode {
@@ -21202,7 +20508,6 @@ __name(_BrowseEndpoint, "BrowseEndpoint");
 __publicField(_BrowseEndpoint, "type", "BrowseEndpoint");
 var BrowseEndpoint = _BrowseEndpoint;
 
-// dist/src/parser/classes/endpoints/CreateCommentEndpoint.js
 var API_PATH4 = "comment/create_comment";
 var _data6;
 var _CreateCommentEndpoint = class _CreateCommentEndpoint extends YTNode {
@@ -21242,7 +20547,6 @@ __name(_CreateCommentEndpoint, "CreateCommentEndpoint");
 __publicField(_CreateCommentEndpoint, "type", "CreateCommentEndpoint");
 var CreateCommentEndpoint = _CreateCommentEndpoint;
 
-// dist/src/parser/classes/endpoints/CreatePlaylistServiceEndpoint.js
 var API_PATH5 = "playlist/create";
 var _data7;
 var _CreatePlaylistServiceEndpoint = class _CreatePlaylistServiceEndpoint extends YTNode {
@@ -21276,7 +20580,6 @@ __name(_CreatePlaylistServiceEndpoint, "CreatePlaylistServiceEndpoint");
 __publicField(_CreatePlaylistServiceEndpoint, "type", "CreatePlaylistServiceEndpoint");
 var CreatePlaylistServiceEndpoint = _CreatePlaylistServiceEndpoint;
 
-// dist/src/parser/classes/endpoints/DeletePlaylistEndpoint.js
 var API_PATH6 = "playlist/delete";
 var _data8;
 var _DeletePlaylistEndpoint = class _DeletePlaylistEndpoint extends YTNode {
@@ -21300,7 +20603,6 @@ __name(_DeletePlaylistEndpoint, "DeletePlaylistEndpoint");
 __publicField(_DeletePlaylistEndpoint, "type", "DeletePlaylistEndpoint");
 var DeletePlaylistEndpoint = _DeletePlaylistEndpoint;
 
-// dist/src/parser/classes/endpoints/FeedbackEndpoint.js
 var API_PATH7 = "feedback";
 var _data9;
 var _FeedbackEndpoint = class _FeedbackEndpoint extends YTNode {
@@ -21328,7 +20630,6 @@ __name(_FeedbackEndpoint, "FeedbackEndpoint");
 __publicField(_FeedbackEndpoint, "type", "FeedbackEndpoint");
 var FeedbackEndpoint = _FeedbackEndpoint;
 
-// dist/src/parser/classes/endpoints/GetAccountsListInnertubeEndpoint.js
 var API_PATH8 = "account/accounts_list";
 var _data10;
 var _GetAccountsListInnertubeEndpoint = class _GetAccountsListInnertubeEndpoint extends YTNode {
@@ -21373,7 +20674,6 @@ __name(_GetAccountsListInnertubeEndpoint, "GetAccountsListInnertubeEndpoint");
 __publicField(_GetAccountsListInnertubeEndpoint, "type", "GetAccountsListInnertubeEndpoint");
 var GetAccountsListInnertubeEndpoint = _GetAccountsListInnertubeEndpoint;
 
-// dist/src/parser/classes/endpoints/HideEngagementPanelEndpoint.js
 var _HideEngagementPanelEndpoint = class _HideEngagementPanelEndpoint extends YTNode {
   constructor(data) {
     super();
@@ -21385,7 +20685,6 @@ __name(_HideEngagementPanelEndpoint, "HideEngagementPanelEndpoint");
 __publicField(_HideEngagementPanelEndpoint, "type", "HideEngagementPanelEndpoint");
 var HideEngagementPanelEndpoint = _HideEngagementPanelEndpoint;
 
-// dist/src/parser/classes/endpoints/LikeEndpoint.js
 var LIKE_API_PATH = "like/like";
 var DISLIKE_API_PATH = "like/dislike";
 var REMOVE_LIKE_API_PATH = "like/removelike";
@@ -21426,7 +20725,6 @@ __name(_LikeEndpoint, "LikeEndpoint");
 __publicField(_LikeEndpoint, "type", "LikeEndpoint");
 var LikeEndpoint = _LikeEndpoint;
 
-// dist/src/parser/classes/endpoints/LiveChatItemContextMenuEndpoint.js
 var API_PATH9 = "live_chat/get_item_context_menu";
 var _data12;
 var _LiveChatItemContextMenuEndpoint = class _LiveChatItemContextMenuEndpoint extends YTNode {
@@ -21450,7 +20748,6 @@ __name(_LiveChatItemContextMenuEndpoint, "LiveChatItemContextMenuEndpoint");
 __publicField(_LiveChatItemContextMenuEndpoint, "type", "LiveChatItemContextMenuEndpoint");
 var LiveChatItemContextMenuEndpoint = _LiveChatItemContextMenuEndpoint;
 
-// dist/src/parser/classes/endpoints/ModifyChannelNotificationPreferenceEndpoint.js
 var API_PATH10 = "notification/modify_channel_preference";
 var _data13;
 var _ModifyChannelNotificationPreferenceEndpoint = class _ModifyChannelNotificationPreferenceEndpoint extends YTNode {
@@ -21476,7 +20773,6 @@ __name(_ModifyChannelNotificationPreferenceEndpoint, "ModifyChannelNotificationP
 __publicField(_ModifyChannelNotificationPreferenceEndpoint, "type", "ModifyChannelNotificationPreferenceEndpoint");
 var ModifyChannelNotificationPreferenceEndpoint = _ModifyChannelNotificationPreferenceEndpoint;
 
-// dist/src/parser/classes/endpoints/PerformCommentActionEndpoint.js
 var API_PATH11 = "comment/perform_comment_action";
 var _data14;
 var _PerformCommentActionEndpoint = class _PerformCommentActionEndpoint extends YTNode {
@@ -21502,7 +20798,6 @@ __name(_PerformCommentActionEndpoint, "PerformCommentActionEndpoint");
 __publicField(_PerformCommentActionEndpoint, "type", "PerformCommentActionEndpoint");
 var PerformCommentActionEndpoint = _PerformCommentActionEndpoint;
 
-// dist/src/parser/classes/endpoints/PlaylistEditEndpoint.js
 var API_PATH12 = "browse/edit_playlist";
 var _data15;
 var _PlaylistEditEndpoint = class _PlaylistEditEndpoint extends YTNode {
@@ -21530,7 +20825,6 @@ __name(_PlaylistEditEndpoint, "PlaylistEditEndpoint");
 __publicField(_PlaylistEditEndpoint, "type", "PlaylistEditEndpoint");
 var PlaylistEditEndpoint = _PlaylistEditEndpoint;
 
-// dist/src/parser/classes/endpoints/WatchEndpoint.js
 var API_PATH13 = "player";
 var _data16;
 var _WatchEndpoint = class _WatchEndpoint extends YTNode {
@@ -21566,7 +20860,6 @@ __name(_WatchEndpoint, "WatchEndpoint");
 __publicField(_WatchEndpoint, "type", "WatchEndpoint");
 var WatchEndpoint = _WatchEndpoint;
 
-// dist/src/parser/classes/endpoints/PrefetchWatchCommand.js
 var _PrefetchWatchCommand = class _PrefetchWatchCommand extends WatchEndpoint {
   constructor(data) {
     super(data);
@@ -21576,7 +20869,6 @@ __name(_PrefetchWatchCommand, "PrefetchWatchCommand");
 __publicField(_PrefetchWatchCommand, "type", "PrefetchWatchCommand");
 var PrefetchWatchCommand = _PrefetchWatchCommand;
 
-// dist/src/parser/classes/endpoints/ReelWatchEndpoint.js
 var API_PATH14 = "reel/reel_item_watch";
 var _data17;
 var _ReelWatchEndpoint = class _ReelWatchEndpoint extends YTNode {
@@ -21616,7 +20908,6 @@ __name(_ReelWatchEndpoint, "ReelWatchEndpoint");
 __publicField(_ReelWatchEndpoint, "type", "ReelWatchEndpoint");
 var ReelWatchEndpoint = _ReelWatchEndpoint;
 
-// dist/src/parser/classes/endpoints/SearchEndpoint.js
 var API_PATH15 = "search";
 var _data18;
 var _SearchEndpoint = class _SearchEndpoint extends YTNode {
@@ -21646,7 +20937,6 @@ __name(_SearchEndpoint, "SearchEndpoint");
 __publicField(_SearchEndpoint, "type", "SearchEndpoint");
 var SearchEndpoint = _SearchEndpoint;
 
-// dist/src/parser/classes/endpoints/ShareEntityServiceEndpoint.js
 var API_PATH16 = "share/get_share_panel";
 var _data19;
 var _ShareEntityServiceEndpoint = class _ShareEntityServiceEndpoint extends YTNode {
@@ -21672,7 +20962,6 @@ __name(_ShareEntityServiceEndpoint, "ShareEntityServiceEndpoint");
 __publicField(_ShareEntityServiceEndpoint, "type", "ShareEntityServiceEndpoint");
 var ShareEntityServiceEndpoint = _ShareEntityServiceEndpoint;
 
-// dist/src/parser/classes/endpoints/ShareEndpoint.js
 var _ShareEndpoint = class _ShareEndpoint extends ShareEntityServiceEndpoint {
   constructor(data) {
     super(data);
@@ -21682,7 +20971,6 @@ __name(_ShareEndpoint, "ShareEndpoint");
 __publicField(_ShareEndpoint, "type", "ShareEndpoint");
 var ShareEndpoint = _ShareEndpoint;
 
-// dist/src/parser/classes/endpoints/ShareEntityEndpoint.js
 var _ShareEntityEndpoint = class _ShareEntityEndpoint extends ShareEntityServiceEndpoint {
   constructor(data) {
     super(data);
@@ -21692,7 +20980,6 @@ __name(_ShareEntityEndpoint, "ShareEntityEndpoint");
 __publicField(_ShareEntityEndpoint, "type", "ShareEntityEndpoint");
 var ShareEntityEndpoint = _ShareEntityEndpoint;
 
-// dist/src/parser/classes/endpoints/ShowEngagementPanelEndpoint.js
 var API_PATH17 = "get_panel";
 var _data20;
 var _ShowEngagementPanelEndpoint = class _ShowEngagementPanelEndpoint extends YTNode {
@@ -21724,7 +21011,6 @@ __name(_ShowEngagementPanelEndpoint, "ShowEngagementPanelEndpoint");
 __publicField(_ShowEngagementPanelEndpoint, "type", "ShowEngagementPanelEndpoint");
 var ShowEngagementPanelEndpoint = _ShowEngagementPanelEndpoint;
 
-// dist/src/parser/classes/endpoints/SignalServiceEndpoint.js
 var _SignalServiceEndpoint = class _SignalServiceEndpoint extends YTNode {
   constructor(data) {
     super();
@@ -21743,7 +21029,6 @@ __name(_SignalServiceEndpoint, "SignalServiceEndpoint");
 __publicField(_SignalServiceEndpoint, "type", "SignalServiceEndpoint");
 var SignalServiceEndpoint = _SignalServiceEndpoint;
 
-// dist/src/parser/classes/endpoints/SubscribeEndpoint.js
 var API_PATH18 = "subscription/subscribe";
 var _data21;
 var _SubscribeEndpoint = class _SubscribeEndpoint extends YTNode {
@@ -21775,7 +21060,6 @@ __name(_SubscribeEndpoint, "SubscribeEndpoint");
 __publicField(_SubscribeEndpoint, "type", "SubscribeEndpoint");
 var SubscribeEndpoint = _SubscribeEndpoint;
 
-// dist/src/parser/classes/endpoints/UnsubscribeEndpoint.js
 var API_PATH19 = "subscription/unsubscribe";
 var _data22;
 var _UnsubscribeEndpoint = class _UnsubscribeEndpoint extends YTNode {
@@ -21803,7 +21087,6 @@ __name(_UnsubscribeEndpoint, "UnsubscribeEndpoint");
 __publicField(_UnsubscribeEndpoint, "type", "UnsubscribeEndpoint");
 var UnsubscribeEndpoint = _UnsubscribeEndpoint;
 
-// dist/src/parser/classes/endpoints/WatchNextEndpoint.js
 var API_PATH20 = "next";
 var _data23;
 var _WatchNextEndpoint = class _WatchNextEndpoint extends YTNode {
@@ -21835,7 +21118,6 @@ __name(_WatchNextEndpoint, "WatchNextEndpoint");
 __publicField(_WatchNextEndpoint, "type", "WatchNextEndpoint");
 var WatchNextEndpoint = _WatchNextEndpoint;
 
-// dist/src/parser/classes/Endscreen.js
 var _Endscreen = class _Endscreen extends YTNode {
   constructor(data) {
     super();
@@ -21849,7 +21131,6 @@ __name(_Endscreen, "Endscreen");
 __publicField(_Endscreen, "type", "Endscreen");
 var Endscreen = _Endscreen;
 
-// dist/src/parser/classes/EndscreenElement.js
 var _EndscreenElement = class _EndscreenElement extends YTNode {
   constructor(data) {
     super();
@@ -21911,7 +21192,6 @@ __name(_EndscreenElement, "EndscreenElement");
 __publicField(_EndscreenElement, "type", "EndscreenElement");
 var EndscreenElement = _EndscreenElement;
 
-// dist/src/parser/classes/EndScreenPlaylist.js
 var _EndScreenPlaylist = class _EndScreenPlaylist extends YTNode {
   constructor(data) {
     super();
@@ -21933,7 +21213,6 @@ __name(_EndScreenPlaylist, "EndScreenPlaylist");
 __publicField(_EndScreenPlaylist, "type", "EndScreenPlaylist");
 var EndScreenPlaylist = _EndScreenPlaylist;
 
-// dist/src/parser/classes/EndScreenVideo.js
 var _EndScreenVideo = class _EndScreenVideo extends YTNode {
   constructor(data) {
     super();
@@ -21964,7 +21243,6 @@ __name(_EndScreenVideo, "EndScreenVideo");
 __publicField(_EndScreenVideo, "type", "EndScreenVideo");
 var EndScreenVideo = _EndScreenVideo;
 
-// dist/src/parser/classes/ExpandableTab.js
 var _ExpandableTab = class _ExpandableTab extends YTNode {
   constructor(data) {
     super();
@@ -21982,14 +21260,12 @@ __name(_ExpandableTab, "ExpandableTab");
 __publicField(_ExpandableTab, "type", "ExpandableTab");
 var ExpandableTab = _ExpandableTab;
 
-// dist/src/parser/classes/ExpandedShelfContents.js
 var _ExpandedShelfContents = class _ExpandedShelfContents extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "items");
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -21998,7 +21274,6 @@ __name(_ExpandedShelfContents, "ExpandedShelfContents");
 __publicField(_ExpandedShelfContents, "type", "ExpandedShelfContents");
 var ExpandedShelfContents = _ExpandedShelfContents;
 
-// dist/src/parser/classes/FancyDismissibleDialog.js
 var _FancyDismissibleDialog = class _FancyDismissibleDialog extends YTNode {
   constructor(data) {
     super();
@@ -22012,7 +21287,6 @@ __name(_FancyDismissibleDialog, "FancyDismissibleDialog");
 __publicField(_FancyDismissibleDialog, "type", "FancyDismissibleDialog");
 var FancyDismissibleDialog = _FancyDismissibleDialog;
 
-// dist/src/parser/classes/FeedFilterChipBar.js
 var _FeedFilterChipBar = class _FeedFilterChipBar extends YTNode {
   constructor(data) {
     super();
@@ -22024,7 +21298,6 @@ __name(_FeedFilterChipBar, "FeedFilterChipBar");
 __publicField(_FeedFilterChipBar, "type", "FeedFilterChipBar");
 var FeedFilterChipBar = _FeedFilterChipBar;
 
-// dist/src/parser/classes/FeedNudge.js
 var _FeedNudge = class _FeedNudge extends YTNode {
   constructor(data) {
     super();
@@ -22046,7 +21319,6 @@ __name(_FeedNudge, "FeedNudge");
 __publicField(_FeedNudge, "type", "FeedNudge");
 var FeedNudge = _FeedNudge;
 
-// dist/src/parser/classes/FeedTabbedHeader.js
 var _FeedTabbedHeader = class _FeedTabbedHeader extends YTNode {
   constructor(data) {
     super();
@@ -22058,7 +21330,6 @@ __name(_FeedTabbedHeader, "FeedTabbedHeader");
 __publicField(_FeedTabbedHeader, "type", "FeedTabbedHeader");
 var FeedTabbedHeader = _FeedTabbedHeader;
 
-// dist/src/parser/classes/ToggleFormField.js
 var _ToggleFormField = class _ToggleFormField extends YTNode {
   constructor(data) {
     super();
@@ -22078,7 +21349,6 @@ __name(_ToggleFormField, "ToggleFormField");
 __publicField(_ToggleFormField, "type", "ToggleFormField");
 var ToggleFormField = _ToggleFormField;
 
-// dist/src/parser/classes/Form.js
 var _Form = class _Form extends YTNode {
   constructor(data) {
     super();
@@ -22090,7 +21360,6 @@ __name(_Form, "Form");
 __publicField(_Form, "type", "Form");
 var Form = _Form;
 
-// dist/src/parser/classes/FormPopup.js
 var _FormPopup = class _FormPopup extends YTNode {
   constructor(data) {
     super();
@@ -22106,7 +21375,6 @@ __name(_FormPopup, "FormPopup");
 __publicField(_FormPopup, "type", "FormPopup");
 var FormPopup = _FormPopup;
 
-// dist/src/parser/classes/GameDetails.js
 var _GameDetails = class _GameDetails extends YTNode {
   constructor(data) {
     super();
@@ -22126,7 +21394,6 @@ __name(_GameDetails, "GameDetails");
 __publicField(_GameDetails, "type", "GameDetails");
 var GameDetails = _GameDetails;
 
-// dist/src/parser/classes/Grid.js
 var _Grid = class _Grid extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -22152,7 +21419,6 @@ var _Grid = class _Grid extends YTNode {
     }
     this.continuation = ((_c = (_b2 = (_a2 = data.continuations) == null ? void 0 : _a2[0]) == null ? void 0 : _b2.nextContinuationData) == null ? void 0 : _c.continuation) || null;
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -22161,7 +21427,6 @@ __name(_Grid, "Grid");
 __publicField(_Grid, "type", "Grid");
 var Grid = _Grid;
 
-// dist/src/parser/classes/GridChannel.js
 var _GridChannel = class _GridChannel extends YTNode {
   constructor(data) {
     super();
@@ -22186,7 +21451,6 @@ __name(_GridChannel, "GridChannel");
 __publicField(_GridChannel, "type", "GridChannel");
 var GridChannel = _GridChannel;
 
-// dist/src/parser/classes/GridHeader.js
 var _GridHeader = class _GridHeader extends YTNode {
   constructor(data) {
     super();
@@ -22198,7 +21462,6 @@ __name(_GridHeader, "GridHeader");
 __publicField(_GridHeader, "type", "GridHeader");
 var GridHeader = _GridHeader;
 
-// dist/src/parser/classes/GridMix.js
 var _GridMix = class _GridMix extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -22227,7 +21490,6 @@ __name(_GridMix, "GridMix");
 __publicField(_GridMix, "type", "GridMix");
 var GridMix = _GridMix;
 
-// dist/src/parser/classes/GridMovie.js
 var _GridMovie = class _GridMovie extends YTNode {
   constructor(data) {
     var _a2;
@@ -22255,7 +21517,6 @@ __name(_GridMovie, "GridMovie");
 __publicField(_GridMovie, "type", "GridMovie");
 var GridMovie = _GridMovie;
 
-// dist/src/parser/classes/GridPlaylist.js
 var _GridPlaylist = class _GridPlaylist extends YTNode {
   constructor(data) {
     var _a2;
@@ -22292,7 +21553,6 @@ __name(_GridPlaylist, "GridPlaylist");
 __publicField(_GridPlaylist, "type", "GridPlaylist");
 var GridPlaylist = _GridPlaylist;
 
-// dist/src/parser/classes/GridShelfView.js
 var _GridShelfView = class _GridShelfView extends YTNode {
   constructor(data) {
     super();
@@ -22316,7 +21576,6 @@ __name(_GridShelfView, "GridShelfView");
 __publicField(_GridShelfView, "type", "GridShelfView");
 var GridShelfView = _GridShelfView;
 
-// dist/src/parser/classes/ShowCustomThumbnail.js
 var _ShowCustomThumbnail = class _ShowCustomThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -22328,7 +21587,6 @@ __name(_ShowCustomThumbnail, "ShowCustomThumbnail");
 __publicField(_ShowCustomThumbnail, "type", "ShowCustomThumbnail");
 var ShowCustomThumbnail = _ShowCustomThumbnail;
 
-// dist/src/parser/classes/ThumbnailOverlayBottomPanel.js
 var _ThumbnailOverlayBottomPanel = class _ThumbnailOverlayBottomPanel extends YTNode {
   constructor(data) {
     super();
@@ -22346,7 +21604,6 @@ __name(_ThumbnailOverlayBottomPanel, "ThumbnailOverlayBottomPanel");
 __publicField(_ThumbnailOverlayBottomPanel, "type", "ThumbnailOverlayBottomPanel");
 var ThumbnailOverlayBottomPanel = _ThumbnailOverlayBottomPanel;
 
-// dist/src/parser/classes/GridShow.js
 var _GridShow = class _GridShow extends YTNode {
   constructor(data) {
     super();
@@ -22368,7 +21625,6 @@ __name(_GridShow, "GridShow");
 __publicField(_GridShow, "type", "GridShow");
 var GridShow = _GridShow;
 
-// dist/src/parser/classes/GridVideo.js
 var _GridVideo = class _GridVideo extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -22411,21 +21667,17 @@ var _GridVideo = class _GridVideo extends YTNode {
       this.is_reminder_set = !!((_b2 = data.upcomingEventData) == null ? void 0 : _b2.isReminderSet);
     }
   }
-  /**
-   * @deprecated Use {@linkcode video_id} instead.
-   */
   get id() {
     return this.video_id;
   }
   get is_upcoming() {
-    return Boolean(this.upcoming && this.upcoming > /* @__PURE__ */ new Date());
+    return Boolean(this.upcoming && this.upcoming > new Date());
   }
 };
 __name(_GridVideo, "GridVideo");
 __publicField(_GridVideo, "type", "GridVideo");
 var GridVideo = _GridVideo;
 
-// dist/src/parser/classes/GuideEntry.js
 var _GuideEntry = class _GuideEntry extends YTNode {
   constructor(data) {
     super();
@@ -22453,7 +21705,6 @@ __name(_GuideEntry, "GuideEntry");
 __publicField(_GuideEntry, "type", "GuideEntry");
 var GuideEntry = _GuideEntry;
 
-// dist/src/parser/classes/GuideCollapsibleEntry.js
 var _GuideCollapsibleEntry = class _GuideCollapsibleEntry extends YTNode {
   constructor(data) {
     super();
@@ -22469,7 +21720,6 @@ __name(_GuideCollapsibleEntry, "GuideCollapsibleEntry");
 __publicField(_GuideCollapsibleEntry, "type", "GuideCollapsibleEntry");
 var GuideCollapsibleEntry = _GuideCollapsibleEntry;
 
-// dist/src/parser/classes/GuideCollapsibleSectionEntry.js
 var _GuideCollapsibleSectionEntry = class _GuideCollapsibleSectionEntry extends YTNode {
   constructor(data) {
     super();
@@ -22487,7 +21737,6 @@ __name(_GuideCollapsibleSectionEntry, "GuideCollapsibleSectionEntry");
 __publicField(_GuideCollapsibleSectionEntry, "type", "GuideCollapsibleSectionEntry");
 var GuideCollapsibleSectionEntry = _GuideCollapsibleSectionEntry;
 
-// dist/src/parser/classes/GuideDownloadsEntry.js
 var _GuideDownloadsEntry = class _GuideDownloadsEntry extends GuideEntry {
   constructor(data) {
     super(data.entryRenderer.guideEntryRenderer);
@@ -22499,7 +21748,6 @@ __name(_GuideDownloadsEntry, "GuideDownloadsEntry");
 __publicField(_GuideDownloadsEntry, "type", "GuideDownloadsEntry");
 var GuideDownloadsEntry = _GuideDownloadsEntry;
 
-// dist/src/parser/classes/GuideSection.js
 var _GuideSection = class _GuideSection extends YTNode {
   constructor(data) {
     super();
@@ -22515,14 +21763,12 @@ __name(_GuideSection, "GuideSection");
 __publicField(_GuideSection, "type", "GuideSection");
 var GuideSection = _GuideSection;
 
-// dist/src/parser/classes/GuideSubscriptionsSection.js
 var _GuideSubscriptionsSection = class _GuideSubscriptionsSection extends GuideSection {
 };
 __name(_GuideSubscriptionsSection, "GuideSubscriptionsSection");
 __publicField(_GuideSubscriptionsSection, "type", "GuideSubscriptionsSection");
 var GuideSubscriptionsSection = _GuideSubscriptionsSection;
 
-// dist/src/parser/classes/HashtagHeader.js
 var _HashtagHeader = class _HashtagHeader extends YTNode {
   constructor(data) {
     super();
@@ -22536,7 +21782,6 @@ __name(_HashtagHeader, "HashtagHeader");
 __publicField(_HashtagHeader, "type", "HashtagHeader");
 var HashtagHeader = _HashtagHeader;
 
-// dist/src/parser/classes/HashtagTile.js
 var _HashtagTile = class _HashtagTile extends YTNode {
   constructor(data) {
     super();
@@ -22560,7 +21805,6 @@ __name(_HashtagTile, "HashtagTile");
 __publicField(_HashtagTile, "type", "HashtagTile");
 var HashtagTile = _HashtagTile;
 
-// dist/src/parser/classes/HeroPlaylistThumbnail.js
 var _HeroPlaylistThumbnail = class _HeroPlaylistThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -22574,7 +21818,6 @@ __name(_HeroPlaylistThumbnail, "HeroPlaylistThumbnail");
 __publicField(_HeroPlaylistThumbnail, "type", "HeroPlaylistThumbnail");
 var HeroPlaylistThumbnail = _HeroPlaylistThumbnail;
 
-// dist/src/parser/classes/HighlightsCarousel.js
 var _Panel = class _Panel extends YTNode {
   constructor(data) {
     super();
@@ -22625,7 +21868,6 @@ __name(_HighlightsCarousel, "HighlightsCarousel");
 __publicField(_HighlightsCarousel, "type", "HighlightsCarousel");
 var HighlightsCarousel = _HighlightsCarousel;
 
-// dist/src/parser/classes/SearchSuggestion.js
 var _SearchSuggestion = class _SearchSuggestion extends YTNode {
   constructor(data) {
     super();
@@ -22647,7 +21889,6 @@ __name(_SearchSuggestion, "SearchSuggestion");
 __publicField(_SearchSuggestion, "type", "SearchSuggestion");
 var SearchSuggestion = _SearchSuggestion;
 
-// dist/src/parser/classes/HistorySuggestion.js
 var _HistorySuggestion = class _HistorySuggestion extends SearchSuggestion {
   constructor(data) {
     super(data);
@@ -22657,7 +21898,6 @@ __name(_HistorySuggestion, "HistorySuggestion");
 __publicField(_HistorySuggestion, "type", "HistorySuggestion");
 var HistorySuggestion = _HistorySuggestion;
 
-// dist/src/parser/classes/HorizontalMovieList.js
 var _HorizontalMovieList = class _HorizontalMovieList extends YTNode {
   constructor(data) {
     super();
@@ -22668,7 +21908,6 @@ var _HorizontalMovieList = class _HorizontalMovieList extends YTNode {
     this.previous_button = parser_exports.parseItem(data.previousButton, Button);
     this.next_button = parser_exports.parseItem(data.nextButton, Button);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -22677,7 +21916,6 @@ __name(_HorizontalMovieList, "HorizontalMovieList");
 __publicField(_HorizontalMovieList, "type", "HorizontalMovieList");
 var HorizontalMovieList = _HorizontalMovieList;
 
-// dist/src/parser/classes/IconLink.js
 var _IconLink = class _IconLink extends YTNode {
   constructor(data) {
     var _a2;
@@ -22696,7 +21934,6 @@ __name(_IconLink, "IconLink");
 __publicField(_IconLink, "type", "IconLink");
 var IconLink = _IconLink;
 
-// dist/src/parser/classes/ImageBannerView.js
 var _ImageBannerView = class _ImageBannerView extends YTNode {
   constructor(data) {
     super();
@@ -22710,7 +21947,6 @@ __name(_ImageBannerView, "ImageBannerView");
 __publicField(_ImageBannerView, "type", "ImageBannerView");
 var ImageBannerView = _ImageBannerView;
 
-// dist/src/parser/classes/IncludingResultsFor.js
 var _IncludingResultsFor = class _IncludingResultsFor extends YTNode {
   constructor(data) {
     super();
@@ -22732,7 +21968,6 @@ __name(_IncludingResultsFor, "IncludingResultsFor");
 __publicField(_IncludingResultsFor, "type", "IncludingResultsFor");
 var IncludingResultsFor = _IncludingResultsFor;
 
-// dist/src/parser/classes/InfoPanelContent.js
 var _InfoPanelContent = class _InfoPanelContent extends YTNode {
   constructor(data) {
     super();
@@ -22764,7 +21999,6 @@ __name(_InfoPanelContent, "InfoPanelContent");
 __publicField(_InfoPanelContent, "type", "InfoPanelContent");
 var InfoPanelContent = _InfoPanelContent;
 
-// dist/src/parser/classes/InfoPanelContainer.js
 var _InfoPanelContainer = class _InfoPanelContainer extends YTNode {
   constructor(data) {
     var _a2;
@@ -22792,7 +22026,6 @@ __name(_InfoPanelContainer, "InfoPanelContainer");
 __publicField(_InfoPanelContainer, "type", "InfoPanelContainer");
 var InfoPanelContainer = _InfoPanelContainer;
 
-// dist/src/parser/classes/InteractiveTabbedHeader.js
 var _InteractiveTabbedHeader = class _InteractiveTabbedHeader extends YTNode {
   constructor(data) {
     super();
@@ -22820,7 +22053,6 @@ __name(_InteractiveTabbedHeader, "InteractiveTabbedHeader");
 __publicField(_InteractiveTabbedHeader, "type", "InteractiveTabbedHeader");
 var InteractiveTabbedHeader = _InteractiveTabbedHeader;
 
-// dist/src/parser/classes/ItemSectionHeader.js
 var _ItemSectionHeader = class _ItemSectionHeader extends YTNode {
   constructor(data) {
     super();
@@ -22832,7 +22064,6 @@ __name(_ItemSectionHeader, "ItemSectionHeader");
 __publicField(_ItemSectionHeader, "type", "ItemSectionHeader");
 var ItemSectionHeader = _ItemSectionHeader;
 
-// dist/src/parser/classes/ItemSectionTab.js
 var _ItemSectionTab = class _ItemSectionTab extends YTNode {
   constructor(data) {
     super();
@@ -22848,7 +22079,6 @@ __name(_ItemSectionTab, "ItemSectionTab");
 __publicField(_ItemSectionTab, "type", "Tab");
 var ItemSectionTab = _ItemSectionTab;
 
-// dist/src/parser/classes/ItemSectionTabbedHeader.js
 var _ItemSectionTabbedHeader = class _ItemSectionTabbedHeader extends YTNode {
   constructor(data) {
     super();
@@ -22866,7 +22096,6 @@ __name(_ItemSectionTabbedHeader, "ItemSectionTabbedHeader");
 __publicField(_ItemSectionTabbedHeader, "type", "ItemSectionTabbedHeader");
 var ItemSectionTabbedHeader = _ItemSectionTabbedHeader;
 
-// dist/src/parser/classes/SortFilterHeader.js
 var _SortFilterHeader = class _SortFilterHeader extends YTNode {
   constructor(data) {
     super();
@@ -22878,7 +22107,6 @@ __name(_SortFilterHeader, "SortFilterHeader");
 __publicField(_SortFilterHeader, "type", "SortFilterHeader");
 var SortFilterHeader = _SortFilterHeader;
 
-// dist/src/parser/classes/RelatedChipCloud.js
 var _RelatedChipCloud = class _RelatedChipCloud extends YTNode {
   constructor(data) {
     super();
@@ -22892,7 +22120,6 @@ __name(_RelatedChipCloud, "RelatedChipCloud");
 __publicField(_RelatedChipCloud, "type", "RelatedChipCloud");
 var RelatedChipCloud = _RelatedChipCloud;
 
-// dist/src/parser/classes/ItemSection.js
 var _ItemSection = class _ItemSection extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -22915,7 +22142,6 @@ __name(_ItemSection, "ItemSection");
 __publicField(_ItemSection, "type", "ItemSection");
 var ItemSection = _ItemSection;
 
-// dist/src/parser/classes/LiveChat.js
 var _LiveChat = class _LiveChat extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -22942,7 +22168,6 @@ __name(_LiveChat, "LiveChat");
 __publicField(_LiveChat, "type", "LiveChat");
 var LiveChat = _LiveChat;
 
-// dist/src/parser/classes/livechat/items/LiveChatBannerHeader.js
 var _LiveChatBannerHeader = class _LiveChatBannerHeader extends YTNode {
   constructor(data) {
     super();
@@ -22960,7 +22185,6 @@ __name(_LiveChatBannerHeader, "LiveChatBannerHeader");
 __publicField(_LiveChatBannerHeader, "type", "LiveChatBannerHeader");
 var LiveChatBannerHeader = _LiveChatBannerHeader;
 
-// dist/src/parser/classes/livechat/items/LiveChatBanner.js
 var _LiveChatBanner = class _LiveChatBanner extends YTNode {
   constructor(data) {
     super();
@@ -22998,7 +22222,6 @@ __name(_LiveChatBanner, "LiveChatBanner");
 __publicField(_LiveChatBanner, "type", "LiveChatBanner");
 var LiveChatBanner = _LiveChatBanner;
 
-// dist/src/parser/classes/livechat/AddBannerToLiveChatCommand.js
 var _AddBannerToLiveChatCommand = class _AddBannerToLiveChatCommand extends YTNode {
   constructor(data) {
     super();
@@ -23010,7 +22233,6 @@ __name(_AddBannerToLiveChatCommand, "AddBannerToLiveChatCommand");
 __publicField(_AddBannerToLiveChatCommand, "type", "AddBannerToLiveChatCommand");
 var AddBannerToLiveChatCommand = _AddBannerToLiveChatCommand;
 
-// dist/src/parser/classes/livechat/AddChatItemAction.js
 var _AddChatItemAction = class _AddChatItemAction extends YTNode {
   constructor(data) {
     super();
@@ -23026,9 +22248,7 @@ __name(_AddChatItemAction, "AddChatItemAction");
 __publicField(_AddChatItemAction, "type", "AddChatItemAction");
 var AddChatItemAction = _AddChatItemAction;
 
-// dist/src/parser/classes/livechat/AddLiveChatTickerItemAction.js
 var _AddLiveChatTickerItemAction = class _AddLiveChatTickerItemAction extends YTNode {
-  // TODO: check this assumption.
   constructor(data) {
     super();
     __publicField(this, "item");
@@ -23041,7 +22261,6 @@ __name(_AddLiveChatTickerItemAction, "AddLiveChatTickerItemAction");
 __publicField(_AddLiveChatTickerItemAction, "type", "AddLiveChatTickerItemAction");
 var AddLiveChatTickerItemAction = _AddLiveChatTickerItemAction;
 
-// dist/src/parser/classes/livechat/DimChatItemAction.js
 var _DimChatItemAction = class _DimChatItemAction extends YTNode {
   constructor(data) {
     super();
@@ -23053,7 +22272,6 @@ __name(_DimChatItemAction, "DimChatItemAction");
 __publicField(_DimChatItemAction, "type", "DimChatItemAction");
 var DimChatItemAction = _DimChatItemAction;
 
-// dist/src/parser/classes/livechat/items/BumperUserEduContentView.js
 var _BumperUserEduContentView = class _BumperUserEduContentView extends YTNode {
   constructor(data) {
     super();
@@ -23069,7 +22287,6 @@ __name(_BumperUserEduContentView, "BumperUserEduContentView");
 __publicField(_BumperUserEduContentView, "type", "BumperUserEduContentView");
 var BumperUserEduContentView = _BumperUserEduContentView;
 
-// dist/src/parser/classes/livechat/items/CreatorHeartView.js
 var _CreatorHeartView = class _CreatorHeartView extends YTNode {
   constructor(data) {
     super();
@@ -23101,7 +22318,6 @@ __name(_CreatorHeartView, "CreatorHeartView");
 __publicField(_CreatorHeartView, "type", "CreatorHeartView");
 var CreatorHeartView = _CreatorHeartView;
 
-// dist/src/parser/classes/livechat/items/LiveChatAutoModMessage.js
 var _LiveChatAutoModMessage = class _LiveChatAutoModMessage extends YTNode {
   constructor(data) {
     super();
@@ -23123,7 +22339,6 @@ __name(_LiveChatAutoModMessage, "LiveChatAutoModMessage");
 __publicField(_LiveChatAutoModMessage, "type", "LiveChatAutoModMessage");
 var LiveChatAutoModMessage = _LiveChatAutoModMessage;
 
-// dist/src/parser/classes/livechat/items/LiveChatBannerChatSummary.js
 var _LiveChatBannerChatSummary = class _LiveChatBannerChatSummary extends YTNode {
   constructor(data) {
     super();
@@ -23143,7 +22358,6 @@ __name(_LiveChatBannerChatSummary, "LiveChatBannerChatSummary");
 __publicField(_LiveChatBannerChatSummary, "type", "LiveChatBannerChatSummary");
 var LiveChatBannerChatSummary = _LiveChatBannerChatSummary;
 
-// dist/src/parser/classes/livechat/items/LiveChatBannerPoll.js
 var _LiveChatBannerPoll = class _LiveChatBannerPoll extends YTNode {
   constructor(data) {
     super();
@@ -23158,7 +22372,6 @@ var _LiveChatBannerPoll = class _LiveChatBannerPoll extends YTNode {
     this.choices = data.pollChoices.map((choice) => ({
       option_id: choice.pollOptionId,
       text: new Text2(choice.text).toString()
-      // XXX: This toString should probably not be used here.
     }));
     this.collapsed_state_entity_key = data.collapsedStateEntityKey;
     this.live_chat_poll_state_entity_key = data.liveChatPollStateEntityKey;
@@ -23169,7 +22382,6 @@ __name(_LiveChatBannerPoll, "LiveChatBannerPoll");
 __publicField(_LiveChatBannerPoll, "type", "LiveChatBannerPoll");
 var LiveChatBannerPoll = _LiveChatBannerPoll;
 
-// dist/src/parser/classes/livechat/items/LiveChatBannerRedirect.js
 var _LiveChatBannerRedirect = class _LiveChatBannerRedirect extends YTNode {
   constructor(data) {
     super();
@@ -23187,7 +22399,6 @@ __name(_LiveChatBannerRedirect, "LiveChatBannerRedirect");
 __publicField(_LiveChatBannerRedirect, "type", "LiveChatBannerRedirect");
 var LiveChatBannerRedirect = _LiveChatBannerRedirect;
 
-// dist/src/parser/classes/livechat/items/LiveChatItemBumperView.js
 var _LiveChatItemBumperView = class _LiveChatItemBumperView extends YTNode {
   constructor(data) {
     super();
@@ -23199,7 +22410,6 @@ __name(_LiveChatItemBumperView, "LiveChatItemBumperView");
 __publicField(_LiveChatItemBumperView, "type", "LiveChatItemBumperView");
 var LiveChatItemBumperView = _LiveChatItemBumperView;
 
-// dist/src/parser/classes/livechat/items/LiveChatMembershipItem.js
 var _LiveChatMembershipItem = class _LiveChatMembershipItem extends YTNode {
   constructor(data) {
     super();
@@ -23235,7 +22445,6 @@ __name(_LiveChatMembershipItem, "LiveChatMembershipItem");
 __publicField(_LiveChatMembershipItem, "type", "LiveChatMembershipItem");
 var LiveChatMembershipItem = _LiveChatMembershipItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatModeChangeMessage.js
 var _LiveChatModeChangeMessage = class _LiveChatModeChangeMessage extends YTNode {
   constructor(data) {
     super();
@@ -23259,7 +22468,6 @@ __name(_LiveChatModeChangeMessage, "LiveChatModeChangeMessage");
 __publicField(_LiveChatModeChangeMessage, "type", "LiveChatModeChangeMessage");
 var LiveChatModeChangeMessage = _LiveChatModeChangeMessage;
 
-// dist/src/parser/classes/livechat/items/PdgReplyButtonView.js
 var _PdgReplyButtonView = class _PdgReplyButtonView extends YTNode {
   constructor(data) {
     super();
@@ -23275,7 +22483,6 @@ __name(_PdgReplyButtonView, "PdgReplyButtonView");
 __publicField(_PdgReplyButtonView, "type", "PdgReplyButtonView");
 var PdgReplyButtonView = _PdgReplyButtonView;
 
-// dist/src/parser/classes/livechat/items/LiveChatPaidMessage.js
 var _LiveChatPaidMessage = class _LiveChatPaidMessage extends YTNode {
   constructor(data) {
     super();
@@ -23331,7 +22538,6 @@ __name(_LiveChatPaidMessage, "LiveChatPaidMessage");
 __publicField(_LiveChatPaidMessage, "type", "LiveChatPaidMessage");
 var LiveChatPaidMessage = _LiveChatPaidMessage;
 
-// dist/src/parser/classes/livechat/items/LiveChatPaidSticker.js
 var _LiveChatPaidSticker = class _LiveChatPaidSticker extends YTNode {
   constructor(data) {
     super();
@@ -23375,7 +22581,6 @@ __name(_LiveChatPaidSticker, "LiveChatPaidSticker");
 __publicField(_LiveChatPaidSticker, "type", "LiveChatPaidSticker");
 var LiveChatPaidSticker = _LiveChatPaidSticker;
 
-// dist/src/parser/classes/livechat/items/LiveChatPlaceholderItem.js
 var _LiveChatPlaceholderItem = class _LiveChatPlaceholderItem extends YTNode {
   constructor(data) {
     super();
@@ -23389,7 +22594,6 @@ __name(_LiveChatPlaceholderItem, "LiveChatPlaceholderItem");
 __publicField(_LiveChatPlaceholderItem, "type", "LiveChatPlaceholderItem");
 var LiveChatPlaceholderItem = _LiveChatPlaceholderItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatProductItem.js
 var _LiveChatProductItem = class _LiveChatProductItem extends YTNode {
   constructor(data) {
     super();
@@ -23427,7 +22631,6 @@ __name(_LiveChatProductItem, "LiveChatProductItem");
 __publicField(_LiveChatProductItem, "type", "LiveChatProductItem");
 var LiveChatProductItem = _LiveChatProductItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatRestrictedParticipation.js
 var _LiveChatRestrictedParticipation = class _LiveChatRestrictedParticipation extends YTNode {
   constructor(data) {
     super();
@@ -23443,7 +22646,6 @@ __name(_LiveChatRestrictedParticipation, "LiveChatRestrictedParticipation");
 __publicField(_LiveChatRestrictedParticipation, "type", "LiveChatRestrictedParticipation");
 var LiveChatRestrictedParticipation = _LiveChatRestrictedParticipation;
 
-// dist/src/parser/classes/LiveChatAuthorBadge.js
 var _LiveChatAuthorBadge = class _LiveChatAuthorBadge extends MetadataBadge {
   constructor(data) {
     super(data);
@@ -23455,7 +22657,6 @@ __name(_LiveChatAuthorBadge, "LiveChatAuthorBadge");
 __publicField(_LiveChatAuthorBadge, "type", "LiveChatAuthorBadge");
 var LiveChatAuthorBadge = _LiveChatAuthorBadge;
 
-// dist/src/parser/classes/livechat/items/LiveChatSponsorshipsHeader.js
 var _LiveChatSponsorshipsHeader = class _LiveChatSponsorshipsHeader extends YTNode {
   constructor(data) {
     super();
@@ -23479,7 +22680,6 @@ __name(_LiveChatSponsorshipsHeader, "LiveChatSponsorshipsHeader");
 __publicField(_LiveChatSponsorshipsHeader, "type", "LiveChatSponsorshipsHeader");
 var LiveChatSponsorshipsHeader = _LiveChatSponsorshipsHeader;
 
-// dist/src/parser/classes/livechat/items/LiveChatSponsorshipsGiftPurchaseAnnouncement.js
 var _LiveChatSponsorshipsGiftPurchaseAnnouncement = class _LiveChatSponsorshipsGiftPurchaseAnnouncement extends YTNode {
   constructor(data) {
     super();
@@ -23497,7 +22697,6 @@ __name(_LiveChatSponsorshipsGiftPurchaseAnnouncement, "LiveChatSponsorshipsGiftP
 __publicField(_LiveChatSponsorshipsGiftPurchaseAnnouncement, "type", "LiveChatSponsorshipsGiftPurchaseAnnouncement");
 var LiveChatSponsorshipsGiftPurchaseAnnouncement = _LiveChatSponsorshipsGiftPurchaseAnnouncement;
 
-// dist/src/parser/classes/livechat/items/LiveChatSponsorshipsGiftRedemptionAnnouncement.js
 var _LiveChatSponsorshipsGiftRedemptionAnnouncement = class _LiveChatSponsorshipsGiftRedemptionAnnouncement extends YTNode {
   constructor(data) {
     super();
@@ -23521,7 +22720,6 @@ __name(_LiveChatSponsorshipsGiftRedemptionAnnouncement, "LiveChatSponsorshipsGif
 __publicField(_LiveChatSponsorshipsGiftRedemptionAnnouncement, "type", "LiveChatSponsorshipsGiftRedemptionAnnouncement");
 var LiveChatSponsorshipsGiftRedemptionAnnouncement = _LiveChatSponsorshipsGiftRedemptionAnnouncement;
 
-// dist/src/parser/classes/livechat/items/LiveChatTextMessage.js
 var _LiveChatTextMessage = class _LiveChatTextMessage extends YTNode {
   constructor(data) {
     super();
@@ -23557,7 +22755,6 @@ __name(_LiveChatTextMessage, "LiveChatTextMessage");
 __publicField(_LiveChatTextMessage, "type", "LiveChatTextMessage");
 var LiveChatTextMessage = _LiveChatTextMessage;
 
-// dist/src/parser/classes/livechat/items/LiveChatTickerPaidMessageItem.js
 var _LiveChatTickerPaidMessageItem = class _LiveChatTickerPaidMessageItem extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -23594,7 +22791,6 @@ __name(_LiveChatTickerPaidMessageItem, "LiveChatTickerPaidMessageItem");
 __publicField(_LiveChatTickerPaidMessageItem, "type", "LiveChatTickerPaidMessageItem");
 var LiveChatTickerPaidMessageItem = _LiveChatTickerPaidMessageItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatTickerPaidStickerItem.js
 var _LiveChatTickerPaidStickerItem = class _LiveChatTickerPaidStickerItem extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -23631,7 +22827,6 @@ __name(_LiveChatTickerPaidStickerItem, "LiveChatTickerPaidStickerItem");
 __publicField(_LiveChatTickerPaidStickerItem, "type", "LiveChatTickerPaidStickerItem");
 var LiveChatTickerPaidStickerItem = _LiveChatTickerPaidStickerItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatTickerSponsorItem.js
 var _LiveChatTickerSponsorItem = class _LiveChatTickerSponsorItem extends YTNode {
   constructor(data) {
     super();
@@ -23649,7 +22844,6 @@ __name(_LiveChatTickerSponsorItem, "LiveChatTickerSponsorItem");
 __publicField(_LiveChatTickerSponsorItem, "type", "LiveChatTickerSponsorItem");
 var LiveChatTickerSponsorItem = _LiveChatTickerSponsorItem;
 
-// dist/src/parser/classes/livechat/items/LiveChatViewerEngagementMessage.js
 var _LiveChatViewerEngagementMessage = class _LiveChatViewerEngagementMessage extends YTNode {
   constructor(data) {
     super();
@@ -23683,7 +22877,6 @@ __name(_LiveChatViewerEngagementMessage, "LiveChatViewerEngagementMessage");
 __publicField(_LiveChatViewerEngagementMessage, "type", "LiveChatViewerEngagementMessage");
 var LiveChatViewerEngagementMessage = _LiveChatViewerEngagementMessage;
 
-// dist/src/parser/classes/livechat/items/PollHeader.js
 var _PollHeader = class _PollHeader extends YTNode {
   constructor(data) {
     super();
@@ -23703,7 +22896,6 @@ __name(_PollHeader, "PollHeader");
 __publicField(_PollHeader, "type", "PollHeader");
 var PollHeader = _PollHeader;
 
-// dist/src/parser/classes/livechat/LiveChatActionPanel.js
 var _LiveChatActionPanel = class _LiveChatActionPanel extends YTNode {
   constructor(data) {
     super();
@@ -23719,7 +22911,6 @@ __name(_LiveChatActionPanel, "LiveChatActionPanel");
 __publicField(_LiveChatActionPanel, "type", "LiveChatActionPanel");
 var LiveChatActionPanel = _LiveChatActionPanel;
 
-// dist/src/parser/classes/livechat/MarkChatItemAsDeletedAction.js
 var _MarkChatItemAsDeletedAction = class _MarkChatItemAsDeletedAction extends YTNode {
   constructor(data) {
     super();
@@ -23733,7 +22924,6 @@ __name(_MarkChatItemAsDeletedAction, "MarkChatItemAsDeletedAction");
 __publicField(_MarkChatItemAsDeletedAction, "type", "MarkChatItemAsDeletedAction");
 var MarkChatItemAsDeletedAction = _MarkChatItemAsDeletedAction;
 
-// dist/src/parser/classes/livechat/MarkChatItemsByAuthorAsDeletedAction.js
 var _MarkChatItemsByAuthorAsDeletedAction = class _MarkChatItemsByAuthorAsDeletedAction extends YTNode {
   constructor(data) {
     super();
@@ -23747,7 +22937,6 @@ __name(_MarkChatItemsByAuthorAsDeletedAction, "MarkChatItemsByAuthorAsDeletedAct
 __publicField(_MarkChatItemsByAuthorAsDeletedAction, "type", "MarkChatItemsByAuthorAsDeletedAction");
 var MarkChatItemsByAuthorAsDeletedAction = _MarkChatItemsByAuthorAsDeletedAction;
 
-// dist/src/parser/classes/livechat/RemoveBannerForLiveChatCommand.js
 var _RemoveBannerForLiveChatCommand = class _RemoveBannerForLiveChatCommand extends YTNode {
   constructor(data) {
     super();
@@ -23759,7 +22948,6 @@ __name(_RemoveBannerForLiveChatCommand, "RemoveBannerForLiveChatCommand");
 __publicField(_RemoveBannerForLiveChatCommand, "type", "RemoveBannerForLiveChatCommand");
 var RemoveBannerForLiveChatCommand = _RemoveBannerForLiveChatCommand;
 
-// dist/src/parser/classes/livechat/RemoveChatItemAction.js
 var _RemoveChatItemAction = class _RemoveChatItemAction extends YTNode {
   constructor(data) {
     super();
@@ -23771,7 +22959,6 @@ __name(_RemoveChatItemAction, "RemoveChatItemAction");
 __publicField(_RemoveChatItemAction, "type", "RemoveChatItemAction");
 var RemoveChatItemAction = _RemoveChatItemAction;
 
-// dist/src/parser/classes/livechat/RemoveChatItemByAuthorAction.js
 var _RemoveChatItemByAuthorAction = class _RemoveChatItemByAuthorAction extends YTNode {
   constructor(data) {
     super();
@@ -23783,7 +22970,6 @@ __name(_RemoveChatItemByAuthorAction, "RemoveChatItemByAuthorAction");
 __publicField(_RemoveChatItemByAuthorAction, "type", "RemoveChatItemByAuthorAction");
 var RemoveChatItemByAuthorAction = _RemoveChatItemByAuthorAction;
 
-// dist/src/parser/classes/livechat/ReplaceChatItemAction.js
 var _ReplaceChatItemAction = class _ReplaceChatItemAction extends YTNode {
   constructor(data) {
     super();
@@ -23797,7 +22983,6 @@ __name(_ReplaceChatItemAction, "ReplaceChatItemAction");
 __publicField(_ReplaceChatItemAction, "type", "ReplaceChatItemAction");
 var ReplaceChatItemAction = _ReplaceChatItemAction;
 
-// dist/src/parser/classes/livechat/ReplaceLiveChatAction.js
 var _ReplaceLiveChatAction = class _ReplaceLiveChatAction extends YTNode {
   constructor(data) {
     super();
@@ -23811,7 +22996,6 @@ __name(_ReplaceLiveChatAction, "ReplaceLiveChatAction");
 __publicField(_ReplaceLiveChatAction, "type", "ReplaceLiveChatAction");
 var ReplaceLiveChatAction = _ReplaceLiveChatAction;
 
-// dist/src/parser/classes/livechat/ReplayChatItemAction.js
 var _ReplayChatItemAction = class _ReplayChatItemAction extends YTNode {
   constructor(data) {
     var _a2;
@@ -23829,7 +23013,6 @@ __name(_ReplayChatItemAction, "ReplayChatItemAction");
 __publicField(_ReplayChatItemAction, "type", "ReplayChatItemAction");
 var ReplayChatItemAction = _ReplayChatItemAction;
 
-// dist/src/parser/classes/livechat/ShowLiveChatActionPanelAction.js
 var _ShowLiveChatActionPanelAction = class _ShowLiveChatActionPanelAction extends YTNode {
   constructor(data) {
     super();
@@ -23841,7 +23024,6 @@ __name(_ShowLiveChatActionPanelAction, "ShowLiveChatActionPanelAction");
 __publicField(_ShowLiveChatActionPanelAction, "type", "ShowLiveChatActionPanelAction");
 var ShowLiveChatActionPanelAction = _ShowLiveChatActionPanelAction;
 
-// dist/src/parser/classes/livechat/ShowLiveChatDialogAction.js
 var _ShowLiveChatDialogAction = class _ShowLiveChatDialogAction extends YTNode {
   constructor(data) {
     super();
@@ -23853,7 +23035,6 @@ __name(_ShowLiveChatDialogAction, "ShowLiveChatDialogAction");
 __publicField(_ShowLiveChatDialogAction, "type", "ShowLiveChatDialogAction");
 var ShowLiveChatDialogAction = _ShowLiveChatDialogAction;
 
-// dist/src/parser/classes/livechat/ShowLiveChatTooltipCommand.js
 var _ShowLiveChatTooltipCommand = class _ShowLiveChatTooltipCommand extends YTNode {
   constructor(data) {
     super();
@@ -23865,7 +23046,6 @@ __name(_ShowLiveChatTooltipCommand, "ShowLiveChatTooltipCommand");
 __publicField(_ShowLiveChatTooltipCommand, "type", "ShowLiveChatTooltipCommand");
 var ShowLiveChatTooltipCommand = _ShowLiveChatTooltipCommand;
 
-// dist/src/parser/classes/livechat/UpdateDateTextAction.js
 var _UpdateDateTextAction = class _UpdateDateTextAction extends YTNode {
   constructor(data) {
     super();
@@ -23877,7 +23057,6 @@ __name(_UpdateDateTextAction, "UpdateDateTextAction");
 __publicField(_UpdateDateTextAction, "type", "UpdateDateTextAction");
 var UpdateDateTextAction = _UpdateDateTextAction;
 
-// dist/src/parser/classes/livechat/UpdateDescriptionAction.js
 var _UpdateDescriptionAction = class _UpdateDescriptionAction extends YTNode {
   constructor(data) {
     super();
@@ -23889,7 +23068,6 @@ __name(_UpdateDescriptionAction, "UpdateDescriptionAction");
 __publicField(_UpdateDescriptionAction, "type", "UpdateDescriptionAction");
 var UpdateDescriptionAction = _UpdateDescriptionAction;
 
-// dist/src/parser/classes/livechat/UpdateLiveChatPollAction.js
 var _UpdateLiveChatPollAction = class _UpdateLiveChatPollAction extends YTNode {
   constructor(data) {
     super();
@@ -23901,7 +23079,6 @@ __name(_UpdateLiveChatPollAction, "UpdateLiveChatPollAction");
 __publicField(_UpdateLiveChatPollAction, "type", "UpdateLiveChatPollAction");
 var UpdateLiveChatPollAction = _UpdateLiveChatPollAction;
 
-// dist/src/parser/classes/livechat/UpdateTitleAction.js
 var _UpdateTitleAction = class _UpdateTitleAction extends YTNode {
   constructor(data) {
     super();
@@ -23913,7 +23090,6 @@ __name(_UpdateTitleAction, "UpdateTitleAction");
 __publicField(_UpdateTitleAction, "type", "UpdateTitleAction");
 var UpdateTitleAction = _UpdateTitleAction;
 
-// dist/src/parser/classes/livechat/UpdateToggleButtonTextAction.js
 var _UpdateToggleButtonTextAction = class _UpdateToggleButtonTextAction extends YTNode {
   constructor(data) {
     super();
@@ -23929,7 +23105,6 @@ __name(_UpdateToggleButtonTextAction, "UpdateToggleButtonTextAction");
 __publicField(_UpdateToggleButtonTextAction, "type", "UpdateToggleButtonTextAction");
 var UpdateToggleButtonTextAction = _UpdateToggleButtonTextAction;
 
-// dist/src/parser/classes/VideoViewCount.js
 var _VideoViewCount = class _VideoViewCount extends YTNode {
   constructor(data) {
     super();
@@ -23961,51 +23136,32 @@ __name(_VideoViewCount, "VideoViewCount");
 __publicField(_VideoViewCount, "type", "VideoViewCount");
 var VideoViewCount = _VideoViewCount;
 
-// dist/src/parser/classes/livechat/UpdateViewershipAction.js
 var _UpdateViewershipAction = class _UpdateViewershipAction extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "view_count_node");
     this.view_count_node = parser_exports.parseItem(data.viewCount, VideoViewCount);
   }
-  /**
-   * @deprecated Use `view_count_node.view_count` instead.
-   */
   get view_count() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.view_count;
   }
-  /**
-   * @deprecated Use `view_count_node.extra_short_view_count` instead.
-   */
   get extra_short_view_count() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.extra_short_view_count;
   }
-  /**
-   * @deprecated Use `view_count_node.short_view_count` instead.
-   */
   get short_view_count() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.short_view_count;
   }
-  /**
-   * @deprecated Use `view_count_node.original_view_count` instead.
-   */
   get original_view_count() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.original_view_count;
   }
-  /**
-   * @deprecated Use `view_count_node.unlabeled_view_count_value` instead.
-   */
   get unlabeled_view_count_value() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.unlabeled_view_count_value;
   }
-  /**
-   * @deprecated Use `view_count_node.is_live` instead.
-   */
   get is_live() {
     var _a2;
     return (_a2 = this.view_count_node) == null ? void 0 : _a2.is_live;
@@ -24015,7 +23171,6 @@ __name(_UpdateViewershipAction, "UpdateViewershipAction");
 __publicField(_UpdateViewershipAction, "type", "UpdateViewershipAction");
 var UpdateViewershipAction = _UpdateViewershipAction;
 
-// dist/src/parser/classes/LiveChatDialog.js
 var _LiveChatDialog = class _LiveChatDialog extends YTNode {
   constructor(data) {
     super();
@@ -24029,7 +23184,6 @@ __name(_LiveChatDialog, "LiveChatDialog");
 __publicField(_LiveChatDialog, "type", "LiveChatDialog");
 var LiveChatDialog = _LiveChatDialog;
 
-// dist/src/parser/classes/LiveChatHeader.js
 var _LiveChatHeader = class _LiveChatHeader extends YTNode {
   constructor(data) {
     super();
@@ -24045,7 +23199,6 @@ __name(_LiveChatHeader, "LiveChatHeader");
 __publicField(_LiveChatHeader, "type", "LiveChatHeader");
 var LiveChatHeader = _LiveChatHeader;
 
-// dist/src/parser/classes/LiveChatItemList.js
 var _LiveChatItemList = class _LiveChatItemList extends YTNode {
   constructor(data) {
     super();
@@ -24059,7 +23212,6 @@ __name(_LiveChatItemList, "LiveChatItemList");
 __publicField(_LiveChatItemList, "type", "LiveChatItemList");
 var LiveChatItemList = _LiveChatItemList;
 
-// dist/src/parser/classes/LiveChatMessageInput.js
 var _LiveChatMessageInput = class _LiveChatMessageInput extends YTNode {
   constructor(data) {
     super();
@@ -24077,7 +23229,6 @@ __name(_LiveChatMessageInput, "LiveChatMessageInput");
 __publicField(_LiveChatMessageInput, "type", "LiveChatMessageInput");
 var LiveChatMessageInput = _LiveChatMessageInput;
 
-// dist/src/parser/classes/LiveChatParticipant.js
 var _LiveChatParticipant = class _LiveChatParticipant extends YTNode {
   constructor(data) {
     super();
@@ -24093,7 +23244,6 @@ __name(_LiveChatParticipant, "LiveChatParticipant");
 __publicField(_LiveChatParticipant, "type", "LiveChatParticipant");
 var LiveChatParticipant = _LiveChatParticipant;
 
-// dist/src/parser/classes/LiveChatParticipantsList.js
 var _LiveChatParticipantsList = class _LiveChatParticipantsList extends YTNode {
   constructor(data) {
     super();
@@ -24107,7 +23257,6 @@ __name(_LiveChatParticipantsList, "LiveChatParticipantsList");
 __publicField(_LiveChatParticipantsList, "type", "LiveChatParticipantsList");
 var LiveChatParticipantsList = _LiveChatParticipantsList;
 
-// dist/src/parser/classes/LiveStreamOfflineSlate.js
 var _LiveStreamOfflineSlate = class _LiveStreamOfflineSlate extends YTNode {
   constructor(data) {
     super();
@@ -24125,7 +23274,6 @@ __name(_LiveStreamOfflineSlate, "LiveStreamOfflineSlate");
 __publicField(_LiveStreamOfflineSlate, "type", "LiveStreamOfflineSlate");
 var LiveStreamOfflineSlate = _LiveStreamOfflineSlate;
 
-// dist/src/parser/classes/LiveStreamability.js
 var _LiveStreamability = class _LiveStreamability extends YTNode {
   constructor(data) {
     var _a2;
@@ -24170,7 +23318,6 @@ __name(_LiveStreamability, "LiveStreamability");
 __publicField(_LiveStreamability, "type", "LiveStreamability");
 var LiveStreamability = _LiveStreamability;
 
-// dist/src/parser/classes/LockupMetadataView.js
 var _LockupMetadataView = class _LockupMetadataView extends YTNode {
   constructor(data) {
     super();
@@ -24188,7 +23335,6 @@ __name(_LockupMetadataView, "LockupMetadataView");
 __publicField(_LockupMetadataView, "type", "LockupMetadataView");
 var LockupMetadataView = _LockupMetadataView;
 
-// dist/src/parser/classes/LockupView.js
 var _LockupView = class _LockupView extends YTNode {
   constructor(data) {
     super();
@@ -24208,21 +23354,18 @@ __name(_LockupView, "LockupView");
 __publicField(_LockupView, "type", "LockupView");
 var LockupView = _LockupView;
 
-// dist/src/parser/classes/MacroMarkersListEntity.js
 var _MacroMarkersListEntity = class _MacroMarkersListEntity extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f;
     super();
     __publicField(this, "marker_entity_key");
     __publicField(this, "external_video_id");
-    /** The type of markers in this entity (e.g., 'MARKER_TYPE_HEATMAP') */
     __publicField(this, "marker_type");
     __publicField(this, "markers");
     __publicField(this, "max_height_dp");
     __publicField(this, "min_height_dp");
     __publicField(this, "show_hide_animation_duration_millis");
     __publicField(this, "timed_marker_decorations");
-    // Store raw API data for use in toHeatmap
     __publicField(this, "raw_api_markers");
     __publicField(this, "raw_api_decorations");
     this.marker_entity_key = data.key;
@@ -24237,18 +23380,9 @@ var _MacroMarkersListEntity = class _MacroMarkersListEntity extends YTNode {
     this.show_hide_animation_duration_millis = (heatmapMetadata == null ? void 0 : heatmapMetadata.showHideAnimationDurationMillis) || 200;
     this.timed_marker_decorations = observe(this.raw_api_decorations.map((decoration) => new TimedMarkerDecoration(decoration)));
   }
-  /**
-  * Checks if this MacroMarkersListEntity represents heatmap data.
-  * Only heatmap markers can be converted to Heatmap objects.
-  */
   isHeatmap() {
     return this.marker_type === "MARKER_TYPE_HEATMAP";
   }
-  /**
-  * Converts this MacroMarkersListEntity to a Heatmap object
-  * for compatibility with existing code. Only works for heatmap markers.
-  * @returns Heatmap object if this entity contains heatmap data, null otherwise
-  */
   toHeatmap() {
     if (!this.isHeatmap()) {
       return null;
@@ -24269,7 +23403,6 @@ __name(_MacroMarkersListEntity, "MacroMarkersListEntity");
 __publicField(_MacroMarkersListEntity, "type", "MacroMarkersListEntity");
 var MacroMarkersListEntity = _MacroMarkersListEntity;
 
-// dist/src/parser/classes/menus/MenuNavigationItem.js
 var _MenuNavigationItem = class _MenuNavigationItem extends Button {
   constructor(data) {
     super(data);
@@ -24279,7 +23412,6 @@ __name(_MenuNavigationItem, "MenuNavigationItem");
 __publicField(_MenuNavigationItem, "type", "MenuNavigationItem");
 var MenuNavigationItem = _MenuNavigationItem;
 
-// dist/src/parser/classes/menus/MenuPopup.js
 var _MenuPopup = class _MenuPopup extends YTNode {
   constructor(data) {
     super();
@@ -24291,7 +23423,6 @@ __name(_MenuPopup, "MenuPopup");
 __publicField(_MenuPopup, "type", "MenuPopup");
 var MenuPopup = _MenuPopup;
 
-// dist/src/parser/classes/Notification.js
 var _Notification = class _Notification extends YTNode {
   constructor(data) {
     super();
@@ -24319,7 +23450,6 @@ __name(_Notification, "Notification");
 __publicField(_Notification, "type", "Notification");
 var Notification = _Notification;
 
-// dist/src/parser/classes/menus/MultiPageMenuNotificationSection.js
 var _MultiPageMenuNotificationSection = class _MultiPageMenuNotificationSection extends YTNode {
   constructor(data) {
     super();
@@ -24330,7 +23460,6 @@ var _MultiPageMenuNotificationSection = class _MultiPageMenuNotificationSection 
     }
     this.items = parser_exports.parseArray(data.items, [Notification, Message, ContinuationItem]);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -24339,7 +23468,6 @@ __name(_MultiPageMenuNotificationSection, "MultiPageMenuNotificationSection");
 __publicField(_MultiPageMenuNotificationSection, "type", "MultiPageMenuNotificationSection");
 var MultiPageMenuNotificationSection = _MultiPageMenuNotificationSection;
 
-// dist/src/parser/classes/menus/MusicMenuItemDivider.js
 var _MusicMenuItemDivider = class _MusicMenuItemDivider extends YTNode {
   constructor(_data24) {
     super();
@@ -24349,7 +23477,6 @@ __name(_MusicMenuItemDivider, "MusicMenuItemDivider");
 __publicField(_MusicMenuItemDivider, "type", "MusicMenuItemDivider");
 var MusicMenuItemDivider = _MusicMenuItemDivider;
 
-// dist/src/parser/classes/menus/MusicMultiSelectMenuItem.js
 var _MusicMultiSelectMenuItem = class _MusicMultiSelectMenuItem extends YTNode {
   constructor(data) {
     super();
@@ -24373,7 +23500,6 @@ __name(_MusicMultiSelectMenuItem, "MusicMultiSelectMenuItem");
 __publicField(_MusicMultiSelectMenuItem, "type", "MusicMultiSelectMenuItem");
 var MusicMultiSelectMenuItem = _MusicMultiSelectMenuItem;
 
-// dist/src/parser/classes/menus/MusicMultiSelectMenu.js
 var _MusicMultiSelectMenu = class _MusicMultiSelectMenu extends YTNode {
   constructor(data) {
     var _a2;
@@ -24390,7 +23516,6 @@ __name(_MusicMultiSelectMenu, "MusicMultiSelectMenu");
 __publicField(_MusicMultiSelectMenu, "type", "MusicMultiSelectMenu");
 var MusicMultiSelectMenu = _MusicMultiSelectMenu;
 
-// dist/src/parser/classes/menus/SimpleMenuHeader.js
 var _SimpleMenuHeader = class _SimpleMenuHeader extends YTNode {
   constructor(data) {
     super();
@@ -24404,7 +23529,6 @@ __name(_SimpleMenuHeader, "SimpleMenuHeader");
 __publicField(_SimpleMenuHeader, "type", "SimpleMenuHeader");
 var SimpleMenuHeader = _SimpleMenuHeader;
 
-// dist/src/parser/classes/MerchandiseItem.js
 var _MerchandiseItem = class _MerchandiseItem extends YTNode {
   constructor(data) {
     super();
@@ -24436,7 +23560,6 @@ __name(_MerchandiseItem, "MerchandiseItem");
 __publicField(_MerchandiseItem, "type", "MerchandiseItem");
 var MerchandiseItem = _MerchandiseItem;
 
-// dist/src/parser/classes/MetadataRow.js
 var _MetadataRow = class _MetadataRow extends YTNode {
   constructor(data) {
     super();
@@ -24450,7 +23573,6 @@ __name(_MetadataRow, "MetadataRow");
 __publicField(_MetadataRow, "type", "MetadataRow");
 var MetadataRow = _MetadataRow;
 
-// dist/src/parser/classes/MetadataRowContainer.js
 var _MetadataRowContainer = class _MetadataRowContainer extends YTNode {
   constructor(data) {
     super();
@@ -24464,7 +23586,6 @@ __name(_MetadataRowContainer, "MetadataRowContainer");
 __publicField(_MetadataRowContainer, "type", "MetadataRowContainer");
 var MetadataRowContainer = _MetadataRowContainer;
 
-// dist/src/parser/classes/MetadataRowHeader.js
 var _MetadataRowHeader = class _MetadataRowHeader extends YTNode {
   constructor(data) {
     super();
@@ -24478,7 +23599,6 @@ __name(_MetadataRowHeader, "MetadataRowHeader");
 __publicField(_MetadataRowHeader, "type", "MetadataRowHeader");
 var MetadataRowHeader = _MetadataRowHeader;
 
-// dist/src/parser/classes/MetadataScreen.js
 var _MetadataScreen = class _MetadataScreen extends YTNode {
   constructor(data) {
     super();
@@ -24490,7 +23610,6 @@ __name(_MetadataScreen, "MetadataScreen");
 __publicField(_MetadataScreen, "type", "MetadataScreen");
 var MetadataScreen = _MetadataScreen;
 
-// dist/src/parser/classes/MicroformatData.js
 var _MicroformatData = class _MicroformatData extends YTNode {
   constructor(data) {
     super();
@@ -24546,7 +23665,6 @@ __name(_MicroformatData, "MicroformatData");
 __publicField(_MicroformatData, "type", "MicroformatData");
 var MicroformatData = _MicroformatData;
 
-// dist/src/parser/classes/Mix.js
 var _Mix = class _Mix extends Playlist {
   constructor(data) {
     super(data);
@@ -24556,7 +23674,6 @@ __name(_Mix, "Mix");
 __publicField(_Mix, "type", "Mix");
 var Mix = _Mix;
 
-// dist/src/parser/classes/ModalWithTitleAndButton.js
 var _ModalWithTitleAndButton = class _ModalWithTitleAndButton extends YTNode {
   constructor(data) {
     super();
@@ -24572,7 +23689,6 @@ __name(_ModalWithTitleAndButton, "ModalWithTitleAndButton");
 __publicField(_ModalWithTitleAndButton, "type", "ModalWithTitleAndButton");
 var ModalWithTitleAndButton = _ModalWithTitleAndButton;
 
-// dist/src/parser/classes/Movie.js
 var _Movie = class _Movie extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -24615,7 +23731,6 @@ __name(_Movie, "Movie");
 __publicField(_Movie, "type", "Movie");
 var Movie = _Movie;
 
-// dist/src/parser/classes/MovingThumbnail.js
 var _MovingThumbnail = class _MovingThumbnail extends YTNode {
   constructor(data) {
     var _a2;
@@ -24627,7 +23742,6 @@ __name(_MovingThumbnail, "MovingThumbnail");
 __publicField(_MovingThumbnail, "type", "MovingThumbnail");
 var MovingThumbnail = _MovingThumbnail;
 
-// dist/src/parser/classes/MusicCardShelfHeaderBasic.js
 var _MusicCardShelfHeaderBasic = class _MusicCardShelfHeaderBasic extends YTNode {
   constructor(data) {
     super();
@@ -24639,7 +23753,6 @@ __name(_MusicCardShelfHeaderBasic, "MusicCardShelfHeaderBasic");
 __publicField(_MusicCardShelfHeaderBasic, "type", "MusicCardShelfHeaderBasic");
 var MusicCardShelfHeaderBasic = _MusicCardShelfHeaderBasic;
 
-// dist/src/parser/classes/MusicInlineBadge.js
 var _MusicInlineBadge = class _MusicInlineBadge extends YTNode {
   constructor(data) {
     super();
@@ -24661,7 +23774,6 @@ __name(_MusicInlineBadge, "MusicInlineBadge");
 __publicField(_MusicInlineBadge, "type", "MusicInlineBadge");
 var MusicInlineBadge = _MusicInlineBadge;
 
-// dist/src/parser/classes/MusicPlayButton.js
 var _MusicPlayButton = class _MusicPlayButton extends YTNode {
   constructor(data) {
     super();
@@ -24699,7 +23811,6 @@ __name(_MusicPlayButton, "MusicPlayButton");
 __publicField(_MusicPlayButton, "type", "MusicPlayButton");
 var MusicPlayButton = _MusicPlayButton;
 
-// dist/src/parser/classes/MusicItemThumbnailOverlay.js
 var _MusicItemThumbnailOverlay = class _MusicItemThumbnailOverlay extends YTNode {
   constructor(data) {
     super();
@@ -24715,7 +23826,6 @@ __name(_MusicItemThumbnailOverlay, "MusicItemThumbnailOverlay");
 __publicField(_MusicItemThumbnailOverlay, "type", "MusicItemThumbnailOverlay");
 var MusicItemThumbnailOverlay = _MusicItemThumbnailOverlay;
 
-// dist/src/parser/classes/MusicThumbnail.js
 var _MusicThumbnail = class _MusicThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -24727,7 +23837,6 @@ __name(_MusicThumbnail, "MusicThumbnail");
 __publicField(_MusicThumbnail, "type", "MusicThumbnail");
 var MusicThumbnail = _MusicThumbnail;
 
-// dist/src/parser/classes/MusicCardShelf.js
 var _MusicCardShelf = class _MusicCardShelf extends YTNode {
   constructor(data) {
     super();
@@ -24763,7 +23872,6 @@ __name(_MusicCardShelf, "MusicCardShelf");
 __publicField(_MusicCardShelf, "type", "MusicCardShelf");
 var MusicCardShelf = _MusicCardShelf;
 
-// dist/src/parser/classes/MusicCarouselShelfBasicHeader.js
 var _MusicCarouselShelfBasicHeader = class _MusicCarouselShelfBasicHeader extends YTNode {
   constructor(data) {
     super();
@@ -24791,7 +23899,6 @@ __name(_MusicCarouselShelfBasicHeader, "MusicCarouselShelfBasicHeader");
 __publicField(_MusicCarouselShelfBasicHeader, "type", "MusicCarouselShelfBasicHeader");
 var MusicCarouselShelfBasicHeader = _MusicCarouselShelfBasicHeader;
 
-// dist/src/parser/classes/MusicMultiRowListItem.js
 var _MusicMultiRowListItem = class _MusicMultiRowListItem extends YTNode {
   constructor(data) {
     super();
@@ -24825,7 +23932,6 @@ __name(_MusicMultiRowListItem, "MusicMultiRowListItem");
 __publicField(_MusicMultiRowListItem, "type", "MusicMultiRowListItem");
 var MusicMultiRowListItem = _MusicMultiRowListItem;
 
-// dist/src/parser/classes/MusicNavigationButton.js
 var _MusicNavigationButton = class _MusicNavigationButton extends YTNode {
   constructor(data) {
     super();
@@ -24839,7 +23945,6 @@ __name(_MusicNavigationButton, "MusicNavigationButton");
 __publicField(_MusicNavigationButton, "type", "MusicNavigationButton");
 var MusicNavigationButton = _MusicNavigationButton;
 
-// dist/src/parser/classes/MusicResponsiveListItemFixedColumn.js
 var _MusicResponsiveListItemFixedColumn = class _MusicResponsiveListItemFixedColumn extends YTNode {
   constructor(data) {
     super();
@@ -24853,7 +23958,6 @@ __name(_MusicResponsiveListItemFixedColumn, "MusicResponsiveListItemFixedColumn"
 __publicField(_MusicResponsiveListItemFixedColumn, "type", "musicResponsiveListItemFlexColumnRenderer");
 var MusicResponsiveListItemFixedColumn = _MusicResponsiveListItemFixedColumn;
 
-// dist/src/parser/classes/MusicResponsiveListItemFlexColumn.js
 var _MusicResponsiveListItemFlexColumn = class _MusicResponsiveListItemFlexColumn extends YTNode {
   constructor(data) {
     super();
@@ -24867,7 +23971,6 @@ __name(_MusicResponsiveListItemFlexColumn, "MusicResponsiveListItemFlexColumn");
 __publicField(_MusicResponsiveListItemFlexColumn, "type", "MusicResponsiveListItemFlexColumn");
 var MusicResponsiveListItemFlexColumn = _MusicResponsiveListItemFlexColumn;
 
-// dist/src/parser/classes/MusicResponsiveListItem.js
 var DURATION_TEXT = /^\d+(?::[0-5]\d)+$/;
 function findDurationText(runs) {
   var _a2;
@@ -24900,7 +24003,6 @@ var _MusicResponsiveListItem = class _MusicResponsiveListItem extends YTNode {
     __publicField(this, "subtitle");
     __publicField(this, "subscribers");
     __publicField(this, "song_count");
-    // TODO: these might be replaceable with Author class
     __publicField(this, "author");
     __publicField(this, "item_count");
     __publicField(this, "year");
@@ -24978,7 +24080,7 @@ var _MusicResponsiveListItem = class _MusicResponsiveListItem extends YTNode {
   }
 };
 _MusicResponsiveListItem_instances = new WeakSet();
-parseOther_fn = /* @__PURE__ */ __name(function() {
+parseOther_fn = __name(function() {
   this.title = this.flex_columns[0].title.toString();
   if (this.endpoint) {
     this.item_type = "endpoint";
@@ -24986,7 +24088,7 @@ parseOther_fn = /* @__PURE__ */ __name(function() {
     this.item_type = "unknown";
   }
 }, "#parseOther");
-parseVideoOrSong_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
+parseVideoOrSong_fn = __name(function(playlist_item_data) {
   var _a2, _b2, _c, _d, _e, _f, _g;
   const music_video_type = (_g = (_f = (_e = (_d = (_c = (_b2 = (_a2 = this.flex_columns.at(0)) == null ? void 0 : _a2.title.runs) == null ? void 0 : _b2.at(0)) == null ? void 0 : _c.endpoint) == null ? void 0 : _d.payload) == null ? void 0 : _e.watchEndpointMusicSupportedConfigs) == null ? void 0 : _f.watchEndpointMusicConfig) == null ? void 0 : _g.musicVideoType;
   switch (music_video_type) {
@@ -25003,7 +24105,7 @@ parseVideoOrSong_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
       __privateMethod(this, _MusicResponsiveListItem_instances, parseOther_fn).call(this);
   }
 }, "#parseVideoOrSong");
-parseSong_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
+parseSong_fn = __name(function(playlist_item_data) {
   var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m;
   this.id = playlist_item_data.video_id || ((_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.videoId);
   this.title = this.flex_columns[0].title.toString();
@@ -25034,7 +24136,7 @@ parseSong_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
     });
   }
 }, "#parseSong");
-parseVideo_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
+parseVideo_fn = __name(function(playlist_item_data) {
   var _a2, _b2, _c, _d, _e, _f;
   this.id = playlist_item_data.video_id;
   this.title = this.flex_columns[0].title.toString();
@@ -25058,30 +24160,30 @@ parseVideo_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
     };
   }
 }, "#parseVideo");
-parseArtist_fn = /* @__PURE__ */ __name(function() {
+parseArtist_fn = __name(function() {
   var _a2, _b2, _c, _d, _e, _f;
   this.id = (_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.browseId;
   this.name = this.flex_columns[0].title.toString();
   this.subtitle = (_c = this.flex_columns.at(1)) == null ? void 0 : _c.title;
   this.subscribers = ((_f = (_e = (_d = this.subtitle) == null ? void 0 : _d.runs) == null ? void 0 : _e.find((run) => /^(\d*\.)?\d+[M|K]? subscribers?$/i.test(run.text))) == null ? void 0 : _f.text) || "";
 }, "#parseArtist");
-parseLibraryArtist_fn = /* @__PURE__ */ __name(function() {
+parseLibraryArtist_fn = __name(function() {
   var _a2, _b2, _c, _d;
   this.name = this.flex_columns[0].title.toString();
   this.subtitle = (_a2 = this.flex_columns.at(1)) == null ? void 0 : _a2.title;
   this.song_count = ((_d = (_c = (_b2 = this.subtitle) == null ? void 0 : _b2.runs) == null ? void 0 : _c.find((run) => /^\d+(,\d+)? songs?$/i.test(run.text))) == null ? void 0 : _d.text) || "";
 }, "#parseLibraryArtist");
-parseNonMusicTrack_fn = /* @__PURE__ */ __name(function(playlist_item_data) {
+parseNonMusicTrack_fn = __name(function(playlist_item_data) {
   var _a2, _b2;
   this.id = playlist_item_data.video_id || ((_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.videoId);
   this.title = this.flex_columns[0].title.toString();
 }, "#parseNonMusicTrack");
-parsePodcastShow_fn = /* @__PURE__ */ __name(function() {
+parsePodcastShow_fn = __name(function() {
   var _a2, _b2;
   this.id = (_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.browseId;
   this.title = this.flex_columns[0].title.toString();
 }, "#parsePodcastShow");
-parseAlbum_fn = /* @__PURE__ */ __name(function() {
+parseAlbum_fn = __name(function() {
   var _a2, _b2, _c, _d, _e, _f, _g, _h, _i;
   this.id = (_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.browseId;
   this.title = this.flex_columns[0].title.toString();
@@ -25095,7 +24197,7 @@ parseAlbum_fn = /* @__PURE__ */ __name(function() {
   }
   this.year = (_i = (_h = (_g = this.flex_columns.at(1)) == null ? void 0 : _g.title.runs) == null ? void 0 : _h.find((run) => /^[12][0-9]{3}$/.test(run.text))) == null ? void 0 : _i.text;
 }, "#parseAlbum");
-parsePlaylist_fn = /* @__PURE__ */ __name(function() {
+parsePlaylist_fn = __name(function() {
   var _a2, _b2, _c, _d, _e, _f, _g, _h;
   this.id = (_b2 = (_a2 = this.endpoint) == null ? void 0 : _a2.payload) == null ? void 0 : _b2.browseId;
   this.title = this.flex_columns[0].title.toString();
@@ -25114,7 +24216,6 @@ __name(_MusicResponsiveListItem, "MusicResponsiveListItem");
 __publicField(_MusicResponsiveListItem, "type", "MusicResponsiveListItem");
 var MusicResponsiveListItem = _MusicResponsiveListItem;
 
-// dist/src/parser/classes/MusicTwoRowItem.js
 var _MusicTwoRowItem = class _MusicTwoRowItem extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o, _p, _q, _r, _s, _t, _u, _v;
@@ -25227,7 +24328,6 @@ __name(_MusicTwoRowItem, "MusicTwoRowItem");
 __publicField(_MusicTwoRowItem, "type", "MusicTwoRowItem");
 var MusicTwoRowItem = _MusicTwoRowItem;
 
-// dist/src/parser/classes/MusicCarouselShelf.js
 var _MusicCarouselShelf = class _MusicCarouselShelf extends YTNode {
   constructor(data) {
     super();
@@ -25245,7 +24345,6 @@ __name(_MusicCarouselShelf, "MusicCarouselShelf");
 __publicField(_MusicCarouselShelf, "type", "MusicCarouselShelf");
 var MusicCarouselShelf = _MusicCarouselShelf;
 
-// dist/src/parser/classes/MusicDescriptionShelf.js
 var _MusicDescriptionShelf = class _MusicDescriptionShelf extends YTNode {
   constructor(data) {
     super();
@@ -25267,7 +24366,6 @@ __name(_MusicDescriptionShelf, "MusicDescriptionShelf");
 __publicField(_MusicDescriptionShelf, "type", "MusicDescriptionShelf");
 var MusicDescriptionShelf = _MusicDescriptionShelf;
 
-// dist/src/parser/classes/MusicDetailHeader.js
 var _MusicDetailHeader = class _MusicDetailHeader extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i;
@@ -25310,7 +24408,6 @@ __name(_MusicDetailHeader, "MusicDetailHeader");
 __publicField(_MusicDetailHeader, "type", "MusicDetailHeader");
 var MusicDetailHeader = _MusicDetailHeader;
 
-// dist/src/parser/classes/MusicDownloadStateBadge.js
 var _MusicDownloadStateBadge = class _MusicDownloadStateBadge extends YTNode {
   constructor(data) {
     super();
@@ -25324,7 +24421,6 @@ __name(_MusicDownloadStateBadge, "MusicDownloadStateBadge");
 __publicField(_MusicDownloadStateBadge, "type", "MusicDownloadStateBadge");
 var MusicDownloadStateBadge = _MusicDownloadStateBadge;
 
-// dist/src/parser/classes/MusicEditablePlaylistDetailHeader.js
 var _MusicEditablePlaylistDetailHeader = class _MusicEditablePlaylistDetailHeader extends YTNode {
   constructor(data) {
     super();
@@ -25340,7 +24436,6 @@ __name(_MusicEditablePlaylistDetailHeader, "MusicEditablePlaylistDetailHeader");
 __publicField(_MusicEditablePlaylistDetailHeader, "type", "MusicEditablePlaylistDetailHeader");
 var MusicEditablePlaylistDetailHeader = _MusicEditablePlaylistDetailHeader;
 
-// dist/src/parser/classes/MusicElementHeader.js
 var _MusicElementHeader = class _MusicElementHeader extends YTNode {
   constructor(data) {
     super();
@@ -25352,7 +24447,6 @@ __name(_MusicElementHeader, "MusicElementHeader");
 __publicField(_MusicElementHeader, "type", "MusicElementHeader");
 var MusicElementHeader = _MusicElementHeader;
 
-// dist/src/parser/classes/MusicHeader.js
 var _MusicHeader = class _MusicHeader extends YTNode {
   constructor(data) {
     super();
@@ -25370,7 +24464,6 @@ __name(_MusicHeader, "MusicHeader");
 __publicField(_MusicHeader, "type", "MusicHeader");
 var MusicHeader = _MusicHeader;
 
-// dist/src/parser/classes/MusicImmersiveHeader.js
 var _MusicImmersiveHeader = class _MusicImmersiveHeader extends YTNode {
   constructor(data) {
     super();
@@ -25399,7 +24492,6 @@ __name(_MusicImmersiveHeader, "MusicImmersiveHeader");
 __publicField(_MusicImmersiveHeader, "type", "MusicImmersiveHeader");
 var MusicImmersiveHeader = _MusicImmersiveHeader;
 
-// dist/src/parser/classes/MusicLargeCardItemCarousel.js
 var _ActionButton = class _ActionButton {
   constructor(data) {
     __publicField(this, "icon_name");
@@ -25447,7 +24539,6 @@ __name(_MusicLargeCardItemCarousel, "MusicLargeCardItemCarousel");
 __publicField(_MusicLargeCardItemCarousel, "type", "MusicLargeCardItemCarousel");
 var MusicLargeCardItemCarousel = _MusicLargeCardItemCarousel;
 
-// dist/src/parser/classes/MusicPlaylistEditHeader.js
 var _MusicPlaylistEditHeader = class _MusicPlaylistEditHeader extends YTNode {
   constructor(data) {
     super();
@@ -25471,7 +24562,6 @@ __name(_MusicPlaylistEditHeader, "MusicPlaylistEditHeader");
 __publicField(_MusicPlaylistEditHeader, "type", "MusicPlaylistEditHeader");
 var MusicPlaylistEditHeader = _MusicPlaylistEditHeader;
 
-// dist/src/parser/classes/MusicPlaylistShelf.js
 var _MusicPlaylistShelf = class _MusicPlaylistShelf extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -25490,7 +24580,6 @@ __name(_MusicPlaylistShelf, "MusicPlaylistShelf");
 __publicField(_MusicPlaylistShelf, "type", "MusicPlaylistShelf");
 var MusicPlaylistShelf = _MusicPlaylistShelf;
 
-// dist/src/parser/classes/PlaylistPanelVideo.js
 var _PlaylistPanelVideo = class _PlaylistPanelVideo extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e;
@@ -25552,7 +24641,6 @@ __name(_PlaylistPanelVideo, "PlaylistPanelVideo");
 __publicField(_PlaylistPanelVideo, "type", "PlaylistPanelVideo");
 var PlaylistPanelVideo = _PlaylistPanelVideo;
 
-// dist/src/parser/classes/PlaylistPanelVideoWrapper.js
 var _PlaylistPanelVideoWrapper = class _PlaylistPanelVideoWrapper extends YTNode {
   constructor(data) {
     super();
@@ -25568,7 +24656,6 @@ __name(_PlaylistPanelVideoWrapper, "PlaylistPanelVideoWrapper");
 __publicField(_PlaylistPanelVideoWrapper, "type", "PlaylistPanelVideoWrapper");
 var PlaylistPanelVideoWrapper = _PlaylistPanelVideoWrapper;
 
-// dist/src/parser/classes/PlaylistPanel.js
 var _PlaylistPanel = class _PlaylistPanel extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d, _e, _f;
@@ -25597,7 +24684,6 @@ __name(_PlaylistPanel, "PlaylistPanel");
 __publicField(_PlaylistPanel, "type", "PlaylistPanel");
 var PlaylistPanel = _PlaylistPanel;
 
-// dist/src/parser/classes/MusicQueue.js
 var _MusicQueue = class _MusicQueue extends YTNode {
   constructor(data) {
     super();
@@ -25609,7 +24695,6 @@ __name(_MusicQueue, "MusicQueue");
 __publicField(_MusicQueue, "type", "MusicQueue");
 var MusicQueue = _MusicQueue;
 
-// dist/src/parser/classes/MusicResponsiveHeader.js
 var _MusicResponsiveHeader = class _MusicResponsiveHeader extends YTNode {
   constructor(data) {
     super();
@@ -25641,7 +24726,6 @@ __name(_MusicResponsiveHeader, "MusicResponsiveHeader");
 __publicField(_MusicResponsiveHeader, "type", "MusicResponsiveHeader");
 var MusicResponsiveHeader = _MusicResponsiveHeader;
 
-// dist/src/parser/classes/MusicShelf.js
 var _MusicShelf = class _MusicShelf extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d;
@@ -25676,7 +24760,6 @@ __name(_MusicShelf, "MusicShelf");
 __publicField(_MusicShelf, "type", "MusicShelf");
 var MusicShelf = _MusicShelf;
 
-// dist/src/parser/classes/MusicSideAlignedItem.js
 var _MusicSideAlignedItem = class _MusicSideAlignedItem extends YTNode {
   constructor(data) {
     super();
@@ -25694,7 +24777,6 @@ __name(_MusicSideAlignedItem, "MusicSideAlignedItem");
 __publicField(_MusicSideAlignedItem, "type", "MusicSideAlignedItem");
 var MusicSideAlignedItem = _MusicSideAlignedItem;
 
-// dist/src/parser/classes/MusicSortFilterButton.js
 var _MusicSortFilterButton = class _MusicSortFilterButton extends YTNode {
   constructor(data) {
     super();
@@ -25712,7 +24794,6 @@ __name(_MusicSortFilterButton, "MusicSortFilterButton");
 __publicField(_MusicSortFilterButton, "type", "MusicSortFilterButton");
 var MusicSortFilterButton = _MusicSortFilterButton;
 
-// dist/src/parser/classes/MusicTastebuilderShelfThumbnail.js
 var _MusicTastebuilderShelfThumbnail = class _MusicTastebuilderShelfThumbnail extends YTNode {
   constructor(data) {
     super();
@@ -25724,7 +24805,6 @@ __name(_MusicTastebuilderShelfThumbnail, "MusicTastebuilderShelfThumbnail");
 __publicField(_MusicTastebuilderShelfThumbnail, "type", "MusicTastebuilderShelfThumbnail");
 var MusicTastebuilderShelfThumbnail = _MusicTastebuilderShelfThumbnail;
 
-// dist/src/parser/classes/MusicTastebuilderShelf.js
 var _MusicTasteBuilderShelf = class _MusicTasteBuilderShelf extends YTNode {
   constructor(data) {
     super();
@@ -25744,7 +24824,6 @@ __name(_MusicTasteBuilderShelf, "MusicTasteBuilderShelf");
 __publicField(_MusicTasteBuilderShelf, "type", "MusicTasteBuilderShelf");
 var MusicTasteBuilderShelf = _MusicTasteBuilderShelf;
 
-// dist/src/parser/classes/MusicVisualHeader.js
 var _MusicVisualHeader = class _MusicVisualHeader extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -25763,7 +24842,6 @@ __name(_MusicVisualHeader, "MusicVisualHeader");
 __publicField(_MusicVisualHeader, "type", "MusicVisualHeader");
 var MusicVisualHeader = _MusicVisualHeader;
 
-// dist/src/parser/classes/mweb/MobileTopbar.js
 var _MobileTopbar = class _MobileTopbar extends YTNode {
   constructor(data) {
     super();
@@ -25780,7 +24858,6 @@ __name(_MobileTopbar, "MobileTopbar");
 __publicField(_MobileTopbar, "type", "MobileTopbar");
 var MobileTopbar = _MobileTopbar;
 
-// dist/src/parser/classes/mweb/MultiPageMenuSection.js
 var _MultiPageMenuSection = class _MultiPageMenuSection extends YTNode {
   constructor(data) {
     super();
@@ -25792,7 +24869,6 @@ __name(_MultiPageMenuSection, "MultiPageMenuSection");
 __publicField(_MultiPageMenuSection, "type", "MultiPageMenuSection");
 var MultiPageMenuSection = _MultiPageMenuSection;
 
-// dist/src/parser/classes/mweb/PivotBar.js
 var _PivotBar = class _PivotBar extends YTNode {
   constructor(data) {
     super();
@@ -25804,7 +24880,6 @@ __name(_PivotBar, "PivotBar");
 __publicField(_PivotBar, "type", "PivotBar");
 var PivotBar = _PivotBar;
 
-// dist/src/parser/classes/mweb/PivotBarItem.js
 var _PivotBarItem = class _PivotBarItem extends YTNode {
   constructor(data) {
     super();
@@ -25834,7 +24909,6 @@ __name(_PivotBarItem, "PivotBarItem");
 __publicField(_PivotBarItem, "type", "PivotBarItem");
 var PivotBarItem = _PivotBarItem;
 
-// dist/src/parser/classes/mweb/TopbarMenuButton.js
 var _TopbarMenuButton = class _TopbarMenuButton extends YTNode {
   constructor(data) {
     super();
@@ -25851,7 +24925,6 @@ __name(_TopbarMenuButton, "TopbarMenuButton");
 __publicField(_TopbarMenuButton, "type", "TopbarMenuButton");
 var TopbarMenuButton = _TopbarMenuButton;
 
-// dist/src/parser/classes/NotificationAction.js
 var _NotificationAction = class _NotificationAction extends YTNode {
   constructor(data) {
     super();
@@ -25863,7 +24936,6 @@ __name(_NotificationAction, "NotificationAction");
 __publicField(_NotificationAction, "type", "NotificationAction");
 var NotificationAction = _NotificationAction;
 
-// dist/src/parser/classes/OpenOnePickAddVideoModalCommand.js
 var _OpenOnePickAddVideoModalCommand = class _OpenOnePickAddVideoModalCommand extends YTNode {
   constructor(data) {
     super();
@@ -25879,7 +24951,6 @@ __name(_OpenOnePickAddVideoModalCommand, "OpenOnePickAddVideoModalCommand");
 __publicField(_OpenOnePickAddVideoModalCommand, "type", "OpenOnePickAddVideoModalCommand");
 var OpenOnePickAddVideoModalCommand = _OpenOnePickAddVideoModalCommand;
 
-// dist/src/parser/classes/PageHeaderView.js
 var _PageHeaderView = class _PageHeaderView extends YTNode {
   constructor(data) {
     super();
@@ -25907,7 +24978,6 @@ __name(_PageHeaderView, "PageHeaderView");
 __publicField(_PageHeaderView, "type", "PageHeaderView");
 var PageHeaderView = _PageHeaderView;
 
-// dist/src/parser/classes/PageHeader.js
 var _PageHeader = class _PageHeader extends YTNode {
   constructor(data) {
     super();
@@ -25921,7 +24991,6 @@ __name(_PageHeader, "PageHeader");
 __publicField(_PageHeader, "type", "PageHeader");
 var PageHeader = _PageHeader;
 
-// dist/src/parser/classes/PageIndicatorView.js
 var _PageIndicatorView = class _PageIndicatorView extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -25936,7 +25005,6 @@ __name(_PageIndicatorView, "PageIndicatorView");
 __publicField(_PageIndicatorView, "type", "PageIndicatorView");
 var PageIndicatorView = _PageIndicatorView;
 
-// dist/src/parser/classes/PageIntroduction.js
 var _PageIntroduction = class _PageIntroduction extends YTNode {
   constructor(data) {
     super();
@@ -25954,7 +25022,6 @@ __name(_PageIntroduction, "PageIntroduction");
 __publicField(_PageIntroduction, "type", "PageIntroduction");
 var PageIntroduction = _PageIntroduction;
 
-// dist/src/parser/classes/PivotButton.js
 var _PivotButton = class _PivotButton extends YTNode {
   constructor(data) {
     super();
@@ -25978,7 +25045,6 @@ __name(_PivotButton, "PivotButton");
 __publicField(_PivotButton, "type", "PivotButton");
 var PivotButton = _PivotButton;
 
-// dist/src/parser/classes/PlayerAnnotationsExpanded.js
 var _PlayerAnnotationsExpanded = class _PlayerAnnotationsExpanded extends YTNode {
   constructor(data) {
     super();
@@ -26003,7 +25069,6 @@ __name(_PlayerAnnotationsExpanded, "PlayerAnnotationsExpanded");
 __publicField(_PlayerAnnotationsExpanded, "type", "PlayerAnnotationsExpanded");
 var PlayerAnnotationsExpanded = _PlayerAnnotationsExpanded;
 
-// dist/src/parser/classes/PlayerCaptchaView.js
 var _PlayerCaptchaView = class _PlayerCaptchaView extends YTNode {
   constructor(data) {
     super();
@@ -26033,7 +25098,6 @@ __name(_PlayerCaptchaView, "PlayerCaptchaView");
 __publicField(_PlayerCaptchaView, "type", "PlayerCaptchaView");
 var PlayerCaptchaView = _PlayerCaptchaView;
 
-// dist/src/parser/classes/PlayerCaptionsTracklist.js
 var _PlayerCaptionsTracklist = class _PlayerCaptionsTracklist extends YTNode {
   constructor(data) {
     super();
@@ -26076,7 +25140,6 @@ __name(_PlayerCaptionsTracklist, "PlayerCaptionsTracklist");
 __publicField(_PlayerCaptionsTracklist, "type", "PlayerCaptionsTracklist");
 var PlayerCaptionsTracklist = _PlayerCaptionsTracklist;
 
-// dist/src/parser/classes/PlayerOverflow.js
 var _PlayerOverflow = class _PlayerOverflow extends YTNode {
   constructor(data) {
     super();
@@ -26090,7 +25153,6 @@ __name(_PlayerOverflow, "PlayerOverflow");
 __publicField(_PlayerOverflow, "type", "PlayerOverflow");
 var PlayerOverflow = _PlayerOverflow;
 
-// dist/src/parser/classes/PlayerControlsOverlay.js
 var _PlayerControlsOverlay = class _PlayerControlsOverlay extends YTNode {
   constructor(data) {
     super();
@@ -26102,7 +25164,6 @@ __name(_PlayerControlsOverlay, "PlayerControlsOverlay");
 __publicField(_PlayerControlsOverlay, "type", "PlayerControlsOverlay");
 var PlayerControlsOverlay = _PlayerControlsOverlay;
 
-// dist/src/parser/classes/PlayerErrorMessage.js
 var _PlayerErrorMessage = class _PlayerErrorMessage extends YTNode {
   constructor(data) {
     super();
@@ -26124,7 +25185,6 @@ __name(_PlayerErrorMessage, "PlayerErrorMessage");
 __publicField(_PlayerErrorMessage, "type", "PlayerErrorMessage");
 var PlayerErrorMessage = _PlayerErrorMessage;
 
-// dist/src/parser/classes/PlayerLegacyDesktopYpcOffer.js
 var _PlayerLegacyDesktopYpcOffer = class _PlayerLegacyDesktopYpcOffer extends YTNode {
   constructor(data) {
     super();
@@ -26142,7 +25202,6 @@ __name(_PlayerLegacyDesktopYpcOffer, "PlayerLegacyDesktopYpcOffer");
 __publicField(_PlayerLegacyDesktopYpcOffer, "type", "PlayerLegacyDesktopYpcOffer");
 var PlayerLegacyDesktopYpcOffer = _PlayerLegacyDesktopYpcOffer;
 
-// dist/src/parser/classes/YpcTrailer.js
 var _YpcTrailer = class _YpcTrailer extends YTNode {
   constructor(data) {
     super();
@@ -26156,7 +25215,6 @@ __name(_YpcTrailer, "YpcTrailer");
 __publicField(_YpcTrailer, "type", "YpcTrailer");
 var YpcTrailer = _YpcTrailer;
 
-// dist/src/parser/classes/PlayerLegacyDesktopYpcTrailer.js
 var _PlayerLegacyDesktopYpcTrailer = class _PlayerLegacyDesktopYpcTrailer extends YTNode {
   constructor(data) {
     super();
@@ -26184,7 +25242,6 @@ __name(_PlayerLegacyDesktopYpcTrailer, "PlayerLegacyDesktopYpcTrailer");
 __publicField(_PlayerLegacyDesktopYpcTrailer, "type", "PlayerLegacyDesktopYpcTrailer");
 var PlayerLegacyDesktopYpcTrailer = _PlayerLegacyDesktopYpcTrailer;
 
-// dist/src/parser/classes/PlayerLiveStoryboardSpec.js
 var _PlayerLiveStoryboardSpec = class _PlayerLiveStoryboardSpec extends YTNode {
   constructor(data) {
     super();
@@ -26204,7 +25261,6 @@ __name(_PlayerLiveStoryboardSpec, "PlayerLiveStoryboardSpec");
 __publicField(_PlayerLiveStoryboardSpec, "type", "PlayerLiveStoryboardSpec");
 var PlayerLiveStoryboardSpec = _PlayerLiveStoryboardSpec;
 
-// dist/src/parser/classes/PlayerMicroformat.js
 var _PlayerMicroformat = class _PlayerMicroformat extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -26259,7 +25315,6 @@ __name(_PlayerMicroformat, "PlayerMicroformat");
 __publicField(_PlayerMicroformat, "type", "PlayerMicroformat");
 var PlayerMicroformat = _PlayerMicroformat;
 
-// dist/src/parser/classes/PlayerOverlayAutoplay.js
 var _PlayerOverlayAutoplay = class _PlayerOverlayAutoplay extends YTNode {
   constructor(data) {
     super();
@@ -26267,7 +25322,6 @@ var _PlayerOverlayAutoplay = class _PlayerOverlayAutoplay extends YTNode {
     __publicField(this, "video_id");
     __publicField(this, "video_title");
     __publicField(this, "short_view_count");
-    // @TODO: Find out what these are.
     __publicField(this, "prefer_immediate_redirect");
     __publicField(this, "count_down_secs_for_fullscreen");
     __publicField(this, "published");
@@ -26296,7 +25350,6 @@ __name(_PlayerOverlayAutoplay, "PlayerOverlayAutoplay");
 __publicField(_PlayerOverlayAutoplay, "type", "PlayerOverlayAutoplay");
 var PlayerOverlayAutoplay = _PlayerOverlayAutoplay;
 
-// dist/src/parser/classes/PlayerOverlayVideoDetails.js
 var _PlayerOverlayVideoDetails = class _PlayerOverlayVideoDetails extends YTNode {
   constructor(data) {
     super();
@@ -26310,7 +25363,6 @@ __name(_PlayerOverlayVideoDetails, "PlayerOverlayVideoDetails");
 __publicField(_PlayerOverlayVideoDetails, "type", "PlayerOverlayVideoDetails");
 var PlayerOverlayVideoDetails = _PlayerOverlayVideoDetails;
 
-// dist/src/parser/classes/WatchNextEndScreen.js
 var _WatchNextEndScreen = class _WatchNextEndScreen extends YTNode {
   constructor(data) {
     super();
@@ -26324,7 +25376,6 @@ __name(_WatchNextEndScreen, "WatchNextEndScreen");
 __publicField(_WatchNextEndScreen, "type", "WatchNextEndScreen");
 var WatchNextEndScreen = _WatchNextEndScreen;
 
-// dist/src/parser/classes/PlayerOverlay.js
 var _PlayerOverlay = class _PlayerOverlay extends YTNode {
   constructor(data) {
     super();
@@ -26352,7 +25403,6 @@ __name(_PlayerOverlay, "PlayerOverlay");
 __publicField(_PlayerOverlay, "type", "PlayerOverlay");
 var PlayerOverlay = _PlayerOverlay;
 
-// dist/src/parser/classes/PlaylistHeader.js
 var _PlaylistHeader = class _PlaylistHeader extends YTNode {
   constructor(data) {
     super();
@@ -26396,7 +25446,6 @@ __name(_PlaylistHeader, "PlaylistHeader");
 __publicField(_PlaylistHeader, "type", "PlaylistHeader");
 var PlaylistHeader = _PlaylistHeader;
 
-// dist/src/parser/classes/PlaylistInfoCardContent.js
 var _PlaylistInfoCardContent = class _PlaylistInfoCardContent extends YTNode {
   constructor(data) {
     super();
@@ -26416,7 +25465,6 @@ __name(_PlaylistInfoCardContent, "PlaylistInfoCardContent");
 __publicField(_PlaylistInfoCardContent, "type", "PlaylistInfoCardContent");
 var PlaylistInfoCardContent = _PlaylistInfoCardContent;
 
-// dist/src/parser/classes/PlaylistMetadata.js
 var _PlaylistMetadata = class _PlaylistMetadata extends YTNode {
   constructor(data) {
     super();
@@ -26430,14 +25478,12 @@ __name(_PlaylistMetadata, "PlaylistMetadata");
 __publicField(_PlaylistMetadata, "type", "PlaylistMetadata");
 var PlaylistMetadata = _PlaylistMetadata;
 
-// dist/src/parser/classes/PlaylistSidebar.js
 var _PlaylistSidebar = class _PlaylistSidebar extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "items");
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: alias for consistency
   get contents() {
     return this.items;
   }
@@ -26446,7 +25492,6 @@ __name(_PlaylistSidebar, "PlaylistSidebar");
 __publicField(_PlaylistSidebar, "type", "PlaylistSidebar");
 var PlaylistSidebar = _PlaylistSidebar;
 
-// dist/src/parser/classes/PlaylistSidebarPrimaryInfo.js
 var _PlaylistSidebarPrimaryInfo = class _PlaylistSidebarPrimaryInfo extends YTNode {
   constructor(data) {
     super();
@@ -26468,7 +25513,6 @@ __name(_PlaylistSidebarPrimaryInfo, "PlaylistSidebarPrimaryInfo");
 __publicField(_PlaylistSidebarPrimaryInfo, "type", "PlaylistSidebarPrimaryInfo");
 var PlaylistSidebarPrimaryInfo = _PlaylistSidebarPrimaryInfo;
 
-// dist/src/parser/classes/PlaylistSidebarSecondaryInfo.js
 var _PlaylistSidebarSecondaryInfo = class _PlaylistSidebarSecondaryInfo extends YTNode {
   constructor(data) {
     super();
@@ -26482,7 +25526,6 @@ __name(_PlaylistSidebarSecondaryInfo, "PlaylistSidebarSecondaryInfo");
 __publicField(_PlaylistSidebarSecondaryInfo, "type", "PlaylistSidebarSecondaryInfo");
 var PlaylistSidebarSecondaryInfo = _PlaylistSidebarSecondaryInfo;
 
-// dist/src/parser/classes/PlaylistThumbnailOverlay.js
 var _PlaylistThumbnailOverlay = class _PlaylistThumbnailOverlay extends YTNode {
   constructor(data) {
     super();
@@ -26497,7 +25540,6 @@ __name(_PlaylistThumbnailOverlay, "PlaylistThumbnailOverlay");
 __publicField(_PlaylistThumbnailOverlay, "type", "PlaylistThumbnailOverlay");
 var PlaylistThumbnailOverlay = _PlaylistThumbnailOverlay;
 
-// dist/src/parser/classes/PlaylistVideo.js
 var _PlaylistVideo = class _PlaylistVideo extends YTNode {
   constructor(data) {
     super();
@@ -26553,7 +25595,6 @@ __name(_PlaylistVideo, "PlaylistVideo");
 __publicField(_PlaylistVideo, "type", "PlaylistVideo");
 var PlaylistVideo = _PlaylistVideo;
 
-// dist/src/parser/classes/PlaylistVideoList.js
 var _PlaylistVideoList = class _PlaylistVideoList extends YTNode {
   constructor(data) {
     super();
@@ -26571,7 +25612,6 @@ __name(_PlaylistVideoList, "PlaylistVideoList");
 __publicField(_PlaylistVideoList, "type", "PlaylistVideoList");
 var PlaylistVideoList = _PlaylistVideoList;
 
-// dist/src/parser/classes/Poll.js
 var _Poll = class _Poll extends YTNode {
   constructor(data) {
     super();
@@ -26601,7 +25641,6 @@ __name(_Poll, "Poll");
 __publicField(_Poll, "type", "Poll");
 var Poll = _Poll;
 
-// dist/src/parser/classes/Post.js
 var _Post = class _Post extends BackstagePost {
   constructor(data) {
     super(data);
@@ -26611,7 +25650,6 @@ __name(_Post, "Post");
 __publicField(_Post, "type", "Post");
 var Post = _Post;
 
-// dist/src/parser/classes/PostMultiImage.js
 var _PostMultiImage = class _PostMultiImage extends YTNode {
   constructor(data) {
     super();
@@ -26623,7 +25661,6 @@ __name(_PostMultiImage, "PostMultiImage");
 __publicField(_PostMultiImage, "type", "PostMultiImage");
 var PostMultiImage = _PostMultiImage;
 
-// dist/src/parser/classes/PremiereTrailerBadge.js
 var _PremiereTrailerBadge = class _PremiereTrailerBadge extends YTNode {
   constructor(data) {
     super();
@@ -26635,7 +25672,6 @@ __name(_PremiereTrailerBadge, "PremiereTrailerBadge");
 __publicField(_PremiereTrailerBadge, "type", "PremiereTrailerBadge");
 var PremiereTrailerBadge = _PremiereTrailerBadge;
 
-// dist/src/parser/classes/ProductListHeader.js
 var _ProductListHeader = class _ProductListHeader extends YTNode {
   constructor(data) {
     super();
@@ -26649,7 +25685,6 @@ __name(_ProductListHeader, "ProductListHeader");
 __publicField(_ProductListHeader, "type", "ProductListHeader");
 var ProductListHeader = _ProductListHeader;
 
-// dist/src/parser/classes/ProductListItem.js
 var _ProductListItem = class _ProductListItem extends YTNode {
   constructor(data) {
     super();
@@ -26675,14 +25710,12 @@ __name(_ProductListItem, "ProductListItem");
 __publicField(_ProductListItem, "type", "ProductListItem");
 var ProductListItem = _ProductListItem;
 
-// dist/src/parser/classes/ProfileColumn.js
 var _ProfileColumn = class _ProfileColumn extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "items");
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -26691,14 +25724,12 @@ __name(_ProfileColumn, "ProfileColumn");
 __publicField(_ProfileColumn, "type", "ProfileColumn");
 var ProfileColumn = _ProfileColumn;
 
-// dist/src/parser/classes/ProfileColumnStats.js
 var _ProfileColumnStats = class _ProfileColumnStats extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "items");
     this.items = parser_exports.parseArray(data.items);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -26707,7 +25738,6 @@ __name(_ProfileColumnStats, "ProfileColumnStats");
 __publicField(_ProfileColumnStats, "type", "ProfileColumnStats");
 var ProfileColumnStats = _ProfileColumnStats;
 
-// dist/src/parser/classes/ProfileColumnStatsEntry.js
 var _ProfileColumnStatsEntry = class _ProfileColumnStatsEntry extends YTNode {
   constructor(data) {
     super();
@@ -26721,7 +25751,6 @@ __name(_ProfileColumnStatsEntry, "ProfileColumnStatsEntry");
 __publicField(_ProfileColumnStatsEntry, "type", "ProfileColumnStatsEntry");
 var ProfileColumnStatsEntry = _ProfileColumnStatsEntry;
 
-// dist/src/parser/classes/ProfileColumnUserInfo.js
 var _ProfileColumnUserInfo = class _ProfileColumnUserInfo extends YTNode {
   constructor(data) {
     super();
@@ -26735,7 +25764,6 @@ __name(_ProfileColumnUserInfo, "ProfileColumnUserInfo");
 __publicField(_ProfileColumnUserInfo, "type", "ProfileColumnUserInfo");
 var ProfileColumnUserInfo = _ProfileColumnUserInfo;
 
-// dist/src/parser/classes/Quiz.js
 var _Quiz = class _Quiz extends YTNode {
   constructor(data) {
     super();
@@ -26752,7 +25780,6 @@ __name(_Quiz, "Quiz");
 __publicField(_Quiz, "type", "Quiz");
 var Quiz = _Quiz;
 
-// dist/src/parser/classes/RecognitionShelf.js
 var _RecognitionShelf = class _RecognitionShelf extends YTNode {
   constructor(data) {
     super();
@@ -26772,7 +25799,6 @@ __name(_RecognitionShelf, "RecognitionShelf");
 __publicField(_RecognitionShelf, "type", "RecognitionShelf");
 var RecognitionShelf = _RecognitionShelf;
 
-// dist/src/parser/classes/ReelItem.js
 var _ReelItem = class _ReelItem extends YTNode {
   constructor(data) {
     super();
@@ -26802,7 +25828,6 @@ __name(_ReelItem, "ReelItem");
 __publicField(_ReelItem, "type", "ReelItem");
 var ReelItem = _ReelItem;
 
-// dist/src/parser/classes/ReelPlayerHeader.js
 var _ReelPlayerHeader = class _ReelPlayerHeader extends YTNode {
   constructor(data) {
     super();
@@ -26822,7 +25847,6 @@ __name(_ReelPlayerHeader, "ReelPlayerHeader");
 __publicField(_ReelPlayerHeader, "type", "ReelPlayerHeader");
 var ReelPlayerHeader = _ReelPlayerHeader;
 
-// dist/src/parser/classes/ReelPlayerOverlay.js
 var _ReelPlayerOverlay = class _ReelPlayerOverlay extends YTNode {
   constructor(data) {
     super();
@@ -26854,7 +25878,6 @@ __name(_ReelPlayerOverlay, "ReelPlayerOverlay");
 __publicField(_ReelPlayerOverlay, "type", "ReelPlayerOverlay");
 var ReelPlayerOverlay = _ReelPlayerOverlay;
 
-// dist/src/parser/classes/RichGrid.js
 var _RichGrid = class _RichGrid extends YTNode {
   constructor(data) {
     super();
@@ -26871,7 +25894,6 @@ __name(_RichGrid, "RichGrid");
 __publicField(_RichGrid, "type", "RichGrid");
 var RichGrid = _RichGrid;
 
-// dist/src/parser/classes/RichItem.js
 var _RichItem = class _RichItem extends YTNode {
   constructor(data) {
     super();
@@ -26883,7 +25905,6 @@ __name(_RichItem, "RichItem");
 __publicField(_RichItem, "type", "RichItem");
 var RichItem = _RichItem;
 
-// dist/src/parser/classes/RichListHeader.js
 var _RichListHeader = class _RichListHeader extends YTNode {
   constructor(data) {
     super();
@@ -26905,7 +25926,6 @@ __name(_RichListHeader, "RichListHeader");
 __publicField(_RichListHeader, "type", "RichListHeader");
 var RichListHeader = _RichListHeader;
 
-// dist/src/parser/classes/RichMetadata.js
 var _RichMetadata = class _RichMetadata extends YTNode {
   constructor(data) {
     super();
@@ -26929,7 +25949,6 @@ __name(_RichMetadata, "RichMetadata");
 __publicField(_RichMetadata, "type", "RichMetadata");
 var RichMetadata = _RichMetadata;
 
-// dist/src/parser/classes/RichMetadataRow.js
 var _RichMetadataRow = class _RichMetadataRow extends YTNode {
   constructor(data) {
     super();
@@ -26941,7 +25960,6 @@ __name(_RichMetadataRow, "RichMetadataRow");
 __publicField(_RichMetadataRow, "type", "RichMetadataRow");
 var RichMetadataRow = _RichMetadataRow;
 
-// dist/src/parser/classes/RichSection.js
 var _RichSection = class _RichSection extends YTNode {
   constructor(data) {
     super();
@@ -26959,7 +25977,6 @@ __name(_RichSection, "RichSection");
 __publicField(_RichSection, "type", "RichSection");
 var RichSection = _RichSection;
 
-// dist/src/parser/classes/RichShelf.js
 var _RichShelf = class _RichShelf extends YTNode {
   constructor(data) {
     super();
@@ -27001,7 +26018,6 @@ __name(_RichShelf, "RichShelf");
 __publicField(_RichShelf, "type", "RichShelf");
 var RichShelf = _RichShelf;
 
-// dist/src/parser/classes/SearchFilter.js
 var _SearchFilter = class _SearchFilter extends YTNode {
   constructor(data) {
     super();
@@ -27027,7 +26043,6 @@ __name(_SearchFilter, "SearchFilter");
 __publicField(_SearchFilter, "type", "SearchFilter");
 var SearchFilter2 = _SearchFilter;
 
-// dist/src/parser/classes/SearchFilterGroup.js
 var _SearchFilterGroup = class _SearchFilterGroup extends YTNode {
   constructor(data) {
     super();
@@ -27041,7 +26056,6 @@ __name(_SearchFilterGroup, "SearchFilterGroup");
 __publicField(_SearchFilterGroup, "type", "SearchFilterGroup");
 var SearchFilterGroup = _SearchFilterGroup;
 
-// dist/src/parser/classes/SearchFilterOptionsDialog.js
 var _SearchFilterOptionsDialog = class _SearchFilterOptionsDialog extends YTNode {
   constructor(data) {
     super();
@@ -27055,7 +26069,6 @@ __name(_SearchFilterOptionsDialog, "SearchFilterOptionsDialog");
 __publicField(_SearchFilterOptionsDialog, "type", "SearchFilterOptionsDialog");
 var SearchFilterOptionsDialog = _SearchFilterOptionsDialog;
 
-// dist/src/parser/classes/SearchHeader.js
 var _SearchHeader = class _SearchHeader extends YTNode {
   constructor(data) {
     super();
@@ -27069,7 +26082,6 @@ __name(_SearchHeader, "SearchHeader");
 __publicField(_SearchHeader, "type", "SearchHeader");
 var SearchHeader = _SearchHeader;
 
-// dist/src/parser/classes/SearchSubMenu.js
 var _SearchSubMenu = class _SearchSubMenu extends YTNode {
   constructor(data) {
     super();
@@ -27088,7 +26100,6 @@ __name(_SearchSubMenu, "SearchSubMenu");
 __publicField(_SearchSubMenu, "type", "SearchSubMenu");
 var SearchSubMenu = _SearchSubMenu;
 
-// dist/src/parser/classes/SearchSuggestionsSection.js
 var _SearchSuggestionsSection = class _SearchSuggestionsSection extends YTNode {
   constructor(data) {
     super();
@@ -27100,7 +26111,6 @@ __name(_SearchSuggestionsSection, "SearchSuggestionsSection");
 __publicField(_SearchSuggestionsSection, "type", "SearchSuggestionsSection");
 var SearchSuggestionsSection = _SearchSuggestionsSection;
 
-// dist/src/parser/classes/UniversalWatchCard.js
 var _UniversalWatchCard = class _UniversalWatchCard extends YTNode {
   constructor(data) {
     super();
@@ -27120,7 +26130,6 @@ __name(_UniversalWatchCard, "UniversalWatchCard");
 __publicField(_UniversalWatchCard, "type", "UniversalWatchCard");
 var UniversalWatchCard = _UniversalWatchCard;
 
-// dist/src/parser/classes/SecondarySearchContainer.js
 var _SecondarySearchContainer = class _SecondarySearchContainer extends YTNode {
   constructor(data) {
     super();
@@ -27133,7 +26142,6 @@ __name(_SecondarySearchContainer, "SecondarySearchContainer");
 __publicField(_SecondarySearchContainer, "type", "SecondarySearchContainer");
 var SecondarySearchContainer = _SecondarySearchContainer;
 
-// dist/src/parser/classes/SegmentedLikeDislikeButton.js
 var _SegmentedLikeDislikeButton = class _SegmentedLikeDislikeButton extends YTNode {
   constructor(data) {
     super();
@@ -27147,7 +26155,6 @@ __name(_SegmentedLikeDislikeButton, "SegmentedLikeDislikeButton");
 __publicField(_SegmentedLikeDislikeButton, "type", "SegmentedLikeDislikeButton");
 var SegmentedLikeDislikeButton = _SegmentedLikeDislikeButton;
 
-// dist/src/parser/classes/SettingBoolean.js
 var _SettingBoolean = class _SettingBoolean extends YTNode {
   constructor(data) {
     super();
@@ -27175,7 +26182,6 @@ __name(_SettingBoolean, "SettingBoolean");
 __publicField(_SettingBoolean, "type", "SettingBoolean");
 var SettingBoolean = _SettingBoolean;
 
-// dist/src/parser/classes/SettingsCheckbox.js
 var _SettingsCheckbox = class _SettingsCheckbox extends YTNode {
   constructor(data) {
     super();
@@ -27195,7 +26201,6 @@ __name(_SettingsCheckbox, "SettingsCheckbox");
 __publicField(_SettingsCheckbox, "type", "SettingsCheckbox");
 var SettingsCheckbox = _SettingsCheckbox;
 
-// dist/src/parser/classes/SettingsSwitch.js
 var _SettingsSwitch = class _SettingsSwitch extends YTNode {
   constructor(data) {
     super();
@@ -27215,7 +26220,6 @@ __name(_SettingsSwitch, "SettingsSwitch");
 __publicField(_SettingsSwitch, "type", "SettingsSwitch");
 var SettingsSwitch = _SettingsSwitch;
 
-// dist/src/parser/classes/SettingsOptions.js
 var _SettingsOptions = class _SettingsOptions extends YTNode {
   constructor(data) {
     super();
@@ -27241,7 +26245,6 @@ __name(_SettingsOptions, "SettingsOptions");
 __publicField(_SettingsOptions, "type", "SettingsOptions");
 var SettingsOptions = _SettingsOptions;
 
-// dist/src/parser/classes/SettingsSidebar.js
 var _SettingsSidebar = class _SettingsSidebar extends YTNode {
   constructor(data) {
     super();
@@ -27250,7 +26253,6 @@ var _SettingsSidebar = class _SettingsSidebar extends YTNode {
     this.title = new Text2(data.title);
     this.items = parser_exports.parseArray(data.items, CompactLink);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -27259,7 +26261,6 @@ __name(_SettingsSidebar, "SettingsSidebar");
 __publicField(_SettingsSidebar, "type", "SettingsSidebar");
 var SettingsSidebar = _SettingsSidebar;
 
-// dist/src/parser/classes/SharedPost.js
 var _SharedPost = class _SharedPost extends YTNode {
   constructor(data) {
     super();
@@ -27287,7 +26288,6 @@ __name(_SharedPost, "SharedPost");
 __publicField(_SharedPost, "type", "SharedPost");
 var SharedPost = _SharedPost;
 
-// dist/src/parser/classes/SharePanelHeader.js
 var _SharePanelHeader = class _SharePanelHeader extends YTNode {
   constructor(data) {
     super();
@@ -27299,7 +26299,6 @@ __name(_SharePanelHeader, "SharePanelHeader");
 __publicField(_SharePanelHeader, "type", "SharePanelHeader");
 var SharePanelHeader = _SharePanelHeader;
 
-// dist/src/parser/classes/SharePanelTitleV15.js
 var _SharePanelTitleV15 = class _SharePanelTitleV15 extends YTNode {
   constructor(data) {
     super();
@@ -27311,7 +26310,6 @@ __name(_SharePanelTitleV15, "SharePanelTitleV15");
 __publicField(_SharePanelTitleV15, "type", "SharePanelTitleV15");
 var SharePanelTitleV15 = _SharePanelTitleV15;
 
-// dist/src/parser/classes/ShareTarget.js
 var _ShareTarget = class _ShareTarget extends YTNode {
   constructor(data) {
     super();
@@ -27332,7 +26330,6 @@ __name(_ShareTarget, "ShareTarget");
 __publicField(_ShareTarget, "type", "ShareTarget");
 var ShareTarget = _ShareTarget;
 
-// dist/src/parser/classes/SheetView.js
 var _SheetView = class _SheetView extends YTNode {
   constructor(data) {
     super();
@@ -27352,7 +26349,6 @@ __name(_SheetView, "SheetView");
 __publicField(_SheetView, "type", "SheetView");
 var SheetView = _SheetView;
 
-// dist/src/parser/classes/Shelf.js
 var _Shelf = class _Shelf extends YTNode {
   constructor(data) {
     super();
@@ -27386,7 +26382,6 @@ __name(_Shelf, "Shelf");
 __publicField(_Shelf, "type", "Shelf");
 var Shelf = _Shelf;
 
-// dist/src/parser/classes/ShortsLockupView.js
 var _ShortsLockupView = class _ShortsLockupView extends YTNode {
   constructor(data) {
     var _a2;
@@ -27424,7 +26419,6 @@ __name(_ShortsLockupView, "ShortsLockupView");
 __publicField(_ShortsLockupView, "type", "ShortsLockupView");
 var ShortsLockupView = _ShortsLockupView;
 
-// dist/src/parser/classes/ShowingResultsFor.js
 var _ShowingResultsFor = class _ShowingResultsFor extends YTNode {
   constructor(data) {
     super();
@@ -27446,7 +26440,6 @@ __name(_ShowingResultsFor, "ShowingResultsFor");
 __publicField(_ShowingResultsFor, "type", "ShowingResultsFor");
 var ShowingResultsFor = _ShowingResultsFor;
 
-// dist/src/parser/classes/SimpleCardContent.js
 var _SimpleCardContent = class _SimpleCardContent extends YTNode {
   constructor(data) {
     super();
@@ -27468,9 +26461,7 @@ __name(_SimpleCardContent, "SimpleCardContent");
 __publicField(_SimpleCardContent, "type", "SimpleCardContent");
 var SimpleCardContent = _SimpleCardContent;
 
-// dist/src/parser/classes/SimpleCardTeaser.js
 var _SimpleCardTeaser = class _SimpleCardTeaser extends YTNode {
-  // @TODO: or string?
   constructor(data) {
     super();
     __publicField(this, "message");
@@ -27483,7 +26474,6 @@ __name(_SimpleCardTeaser, "SimpleCardTeaser");
 __publicField(_SimpleCardTeaser, "type", "SimpleCardTeaser");
 var SimpleCardTeaser = _SimpleCardTeaser;
 
-// dist/src/parser/classes/SimpleTextSection.js
 var _SimpleTextSection = class _SimpleTextSection extends YTNode {
   constructor(data) {
     super();
@@ -27497,7 +26487,6 @@ __name(_SimpleTextSection, "SimpleTextSection");
 __publicField(_SimpleTextSection, "type", "SimpleTextSection");
 var SimpleTextSection = _SimpleTextSection;
 
-// dist/src/parser/classes/SingleActionEmergencySupport.js
 var _SingleActionEmergencySupport = class _SingleActionEmergencySupport extends YTNode {
   constructor(data) {
     super();
@@ -27517,7 +26506,6 @@ __name(_SingleActionEmergencySupport, "SingleActionEmergencySupport");
 __publicField(_SingleActionEmergencySupport, "type", "SingleActionEmergencySupport");
 var SingleActionEmergencySupport = _SingleActionEmergencySupport;
 
-// dist/src/parser/classes/Tab.js
 var _Tab = class _Tab extends YTNode {
   constructor(data) {
     super();
@@ -27535,7 +26523,6 @@ __name(_Tab, "Tab");
 __publicField(_Tab, "type", "Tab");
 var Tab = _Tab;
 
-// dist/src/parser/classes/SingleColumnBrowseResults.js
 var _SingleColumnBrowseResults = class _SingleColumnBrowseResults extends YTNode {
   constructor(data) {
     super();
@@ -27547,7 +26534,6 @@ __name(_SingleColumnBrowseResults, "SingleColumnBrowseResults");
 __publicField(_SingleColumnBrowseResults, "type", "SingleColumnBrowseResults");
 var SingleColumnBrowseResults = _SingleColumnBrowseResults;
 
-// dist/src/parser/classes/SingleColumnMusicWatchNextResults.js
 var _SingleColumnMusicWatchNextResults = class _SingleColumnMusicWatchNextResults extends YTNode {
   constructor(data) {
     super();
@@ -27559,7 +26545,6 @@ __name(_SingleColumnMusicWatchNextResults, "SingleColumnMusicWatchNextResults");
 __publicField(_SingleColumnMusicWatchNextResults, "type", "SingleColumnMusicWatchNextResults");
 var SingleColumnMusicWatchNextResults = _SingleColumnMusicWatchNextResults;
 
-// dist/src/parser/classes/SingleHeroImage.js
 var _SingleHeroImage = class _SingleHeroImage extends YTNode {
   constructor(data) {
     super();
@@ -27573,7 +26558,6 @@ __name(_SingleHeroImage, "SingleHeroImage");
 __publicField(_SingleHeroImage, "type", "SingleHeroImage");
 var SingleHeroImage = _SingleHeroImage;
 
-// dist/src/parser/classes/SlimOwner.js
 var _SlimOwner = class _SlimOwner extends YTNode {
   constructor(data) {
     super();
@@ -27591,7 +26575,6 @@ __name(_SlimOwner, "SlimOwner");
 __publicField(_SlimOwner, "type", "SlimOwner");
 var SlimOwner = _SlimOwner;
 
-// dist/src/parser/classes/SlimVideoMetadata.js
 var _SlimVideoMetadata = class _SlimVideoMetadata extends YTNode {
   constructor(data) {
     super();
@@ -27615,7 +26598,6 @@ __name(_SlimVideoMetadata, "SlimVideoMetadata");
 __publicField(_SlimVideoMetadata, "type", "SlimVideoMetadata");
 var SlimVideoMetadata = _SlimVideoMetadata;
 
-// dist/src/parser/classes/StartAt.js
 var _StartAt = class _StartAt extends YTNode {
   constructor(data) {
     super();
@@ -27627,7 +26609,6 @@ __name(_StartAt, "StartAt");
 __publicField(_StartAt, "type", "StartAt");
 var StartAt = _StartAt;
 
-// dist/src/parser/classes/Tabbed.js
 var _Tabbed = class _Tabbed extends YTNode {
   constructor(data) {
     super();
@@ -27639,7 +26620,6 @@ __name(_Tabbed, "Tabbed");
 __publicField(_Tabbed, "type", "Tabbed");
 var Tabbed = _Tabbed;
 
-// dist/src/parser/classes/TabbedSearchResults.js
 var _TabbedSearchResults = class _TabbedSearchResults extends YTNode {
   constructor(data) {
     super();
@@ -27651,7 +26631,6 @@ __name(_TabbedSearchResults, "TabbedSearchResults");
 __publicField(_TabbedSearchResults, "type", "TabbedSearchResults");
 var TabbedSearchResults = _TabbedSearchResults;
 
-// dist/src/parser/classes/TextHeader.js
 var _TextHeader = class _TextHeader extends YTNode {
   constructor(data) {
     super();
@@ -27665,7 +26644,6 @@ __name(_TextHeader, "TextHeader");
 __publicField(_TextHeader, "type", "TextHeader");
 var TextHeader = _TextHeader;
 
-// dist/src/parser/classes/ThirdPartyShareTargetSection.js
 var _ThirdPartyShareTargetSection = class _ThirdPartyShareTargetSection extends YTNode {
   constructor(data) {
     super();
@@ -27677,7 +26655,6 @@ __name(_ThirdPartyShareTargetSection, "ThirdPartyShareTargetSection");
 __publicField(_ThirdPartyShareTargetSection, "type", "ThirdPartyShareTargetSection");
 var ThirdPartyShareTargetSection = _ThirdPartyShareTargetSection;
 
-// dist/src/parser/classes/ThumbnailLandscapePortrait.js
 var _ThumbnailLandscapePortrait = class _ThumbnailLandscapePortrait extends YTNode {
   constructor(data) {
     super();
@@ -27691,7 +26668,6 @@ __name(_ThumbnailLandscapePortrait, "ThumbnailLandscapePortrait");
 __publicField(_ThumbnailLandscapePortrait, "type", "ThumbnailLandscapePortrait");
 var ThumbnailLandscapePortrait = _ThumbnailLandscapePortrait;
 
-// dist/src/parser/classes/ThumbnailOverlayAvatarStackView.js
 var _ThumbnailOverlayAvatarStackView = class _ThumbnailOverlayAvatarStackView extends YTNode {
   constructor(data) {
     super();
@@ -27703,7 +26679,6 @@ __name(_ThumbnailOverlayAvatarStackView, "ThumbnailOverlayAvatarStackView");
 __publicField(_ThumbnailOverlayAvatarStackView, "type", "ThumbnailOverlayAvatarStackView");
 var ThumbnailOverlayAvatarStackView = _ThumbnailOverlayAvatarStackView;
 
-// dist/src/parser/classes/ThumbnailOverlayEndorsement.js
 var _ThumbnailOverlayEndorsement = class _ThumbnailOverlayEndorsement extends YTNode {
   constructor(data) {
     super();
@@ -27715,7 +26690,6 @@ __name(_ThumbnailOverlayEndorsement, "ThumbnailOverlayEndorsement");
 __publicField(_ThumbnailOverlayEndorsement, "type", "ThumbnailOverlayEndorsement");
 var ThumbnailOverlayEndorsement = _ThumbnailOverlayEndorsement;
 
-// dist/src/parser/classes/ThumbnailOverlayHoverText.js
 var _ThumbnailOverlayHoverText = class _ThumbnailOverlayHoverText extends YTNode {
   constructor(data) {
     super();
@@ -27729,7 +26703,6 @@ __name(_ThumbnailOverlayHoverText, "ThumbnailOverlayHoverText");
 __publicField(_ThumbnailOverlayHoverText, "type", "ThumbnailOverlayHoverText");
 var ThumbnailOverlayHoverText = _ThumbnailOverlayHoverText;
 
-// dist/src/parser/classes/ThumbnailOverlayInlineUnplayable.js
 var _ThumbnailOverlayInlineUnplayable = class _ThumbnailOverlayInlineUnplayable extends YTNode {
   constructor(data) {
     super();
@@ -27743,7 +26716,6 @@ __name(_ThumbnailOverlayInlineUnplayable, "ThumbnailOverlayInlineUnplayable");
 __publicField(_ThumbnailOverlayInlineUnplayable, "type", "ThumbnailOverlayInlineUnplayable");
 var ThumbnailOverlayInlineUnplayable = _ThumbnailOverlayInlineUnplayable;
 
-// dist/src/parser/classes/ThumbnailOverlayLoadingPreview.js
 var _ThumbnailOverlayLoadingPreview = class _ThumbnailOverlayLoadingPreview extends YTNode {
   constructor(data) {
     super();
@@ -27755,7 +26727,6 @@ __name(_ThumbnailOverlayLoadingPreview, "ThumbnailOverlayLoadingPreview");
 __publicField(_ThumbnailOverlayLoadingPreview, "type", "ThumbnailOverlayLoadingPreview");
 var ThumbnailOverlayLoadingPreview = _ThumbnailOverlayLoadingPreview;
 
-// dist/src/parser/classes/ThumbnailOverlayNowPlaying.js
 var _ThumbnailOverlayNowPlaying = class _ThumbnailOverlayNowPlaying extends YTNode {
   constructor(data) {
     super();
@@ -27767,7 +26738,6 @@ __name(_ThumbnailOverlayNowPlaying, "ThumbnailOverlayNowPlaying");
 __publicField(_ThumbnailOverlayNowPlaying, "type", "ThumbnailOverlayNowPlaying");
 var ThumbnailOverlayNowPlaying = _ThumbnailOverlayNowPlaying;
 
-// dist/src/parser/classes/ThumbnailOverlayPinking.js
 var _ThumbnailOverlayPinking = class _ThumbnailOverlayPinking extends YTNode {
   constructor(data) {
     super();
@@ -27779,7 +26749,6 @@ __name(_ThumbnailOverlayPinking, "ThumbnailOverlayPinking");
 __publicField(_ThumbnailOverlayPinking, "type", "ThumbnailOverlayPinking");
 var ThumbnailOverlayPinking = _ThumbnailOverlayPinking;
 
-// dist/src/parser/classes/ThumbnailOverlayPlaybackStatus.js
 var _ThumbnailOverlayPlaybackStatus = class _ThumbnailOverlayPlaybackStatus extends YTNode {
   constructor(data) {
     super();
@@ -27791,7 +26760,6 @@ __name(_ThumbnailOverlayPlaybackStatus, "ThumbnailOverlayPlaybackStatus");
 __publicField(_ThumbnailOverlayPlaybackStatus, "type", "ThumbnailOverlayPlaybackStatus");
 var ThumbnailOverlayPlaybackStatus = _ThumbnailOverlayPlaybackStatus;
 
-// dist/src/parser/classes/ThumbnailOverlayResumePlayback.js
 var _ThumbnailOverlayResumePlayback = class _ThumbnailOverlayResumePlayback extends YTNode {
   constructor(data) {
     super();
@@ -27803,7 +26771,6 @@ __name(_ThumbnailOverlayResumePlayback, "ThumbnailOverlayResumePlayback");
 __publicField(_ThumbnailOverlayResumePlayback, "type", "ThumbnailOverlayResumePlayback");
 var ThumbnailOverlayResumePlayback = _ThumbnailOverlayResumePlayback;
 
-// dist/src/parser/classes/ThumbnailOverlaySidePanel.js
 var _ThumbnailOverlaySidePanel = class _ThumbnailOverlaySidePanel extends YTNode {
   constructor(data) {
     super();
@@ -27817,7 +26784,6 @@ __name(_ThumbnailOverlaySidePanel, "ThumbnailOverlaySidePanel");
 __publicField(_ThumbnailOverlaySidePanel, "type", "ThumbnailOverlaySidePanel");
 var ThumbnailOverlaySidePanel = _ThumbnailOverlaySidePanel;
 
-// dist/src/parser/classes/ThumbnailOverlayTitleView.js
 var _ThumbnailOverlayTitleView = class _ThumbnailOverlayTitleView extends YTNode {
   constructor(data) {
     var _a2, _b2, _c, _d;
@@ -27832,7 +26798,6 @@ __name(_ThumbnailOverlayTitleView, "ThumbnailOverlayTitleView");
 __publicField(_ThumbnailOverlayTitleView, "type", "ThumbnailOverlayTitleView");
 var ThumbnailOverlayTitleView = _ThumbnailOverlayTitleView;
 
-// dist/src/parser/classes/ThumbnailOverlayToggleButton.js
 var _ThumbnailOverlayToggleButton = class _ThumbnailOverlayToggleButton extends YTNode {
   constructor(data) {
     super();
@@ -27862,7 +26827,6 @@ __name(_ThumbnailOverlayToggleButton, "ThumbnailOverlayToggleButton");
 __publicField(_ThumbnailOverlayToggleButton, "type", "ThumbnailOverlayToggleButton");
 var ThumbnailOverlayToggleButton = _ThumbnailOverlayToggleButton;
 
-// dist/src/parser/classes/TicketEvent.js
 var _TicketEvent = class _TicketEvent extends YTNode {
   constructor(data) {
     super();
@@ -27898,7 +26862,6 @@ __name(_TicketEvent, "TicketEvent");
 __publicField(_TicketEvent, "type", "TicketEvent");
 var TicketEvent = _TicketEvent;
 
-// dist/src/parser/classes/TicketShelf.js
 var _TicketShelf = class _TicketShelf extends YTNode {
   constructor(data) {
     super();
@@ -27916,7 +26879,6 @@ __name(_TicketShelf, "TicketShelf");
 __publicField(_TicketShelf, "type", "TicketShelf");
 var TicketShelf = _TicketShelf;
 
-// dist/src/parser/classes/TitleAndButtonListHeader.js
 var _TitleAndButtonListHeader = class _TitleAndButtonListHeader extends YTNode {
   constructor(data) {
     super();
@@ -27928,7 +26890,6 @@ __name(_TitleAndButtonListHeader, "TitleAndButtonListHeader");
 __publicField(_TitleAndButtonListHeader, "type", "TitleAndButtonListHeader");
 var TitleAndButtonListHeader = _TitleAndButtonListHeader;
 
-// dist/src/parser/classes/ToggleMenuServiceItem.js
 var _ToggleMenuServiceItem = class _ToggleMenuServiceItem extends YTNode {
   constructor(data) {
     super();
@@ -27950,7 +26911,6 @@ __name(_ToggleMenuServiceItem, "ToggleMenuServiceItem");
 __publicField(_ToggleMenuServiceItem, "type", "ToggleMenuServiceItem");
 var ToggleMenuServiceItem = _ToggleMenuServiceItem;
 
-// dist/src/parser/classes/Tooltip.js
 var _Tooltip = class _Tooltip extends YTNode {
   constructor(data) {
     super();
@@ -27977,7 +26937,6 @@ __name(_Tooltip, "Tooltip");
 __publicField(_Tooltip, "type", "Tooltip");
 var Tooltip = _Tooltip;
 
-// dist/src/parser/classes/TopicChannelDetails.js
 var _TopicChannelDetails = class _TopicChannelDetails extends YTNode {
   constructor(data) {
     var _a2;
@@ -27998,7 +26957,6 @@ __name(_TopicChannelDetails, "TopicChannelDetails");
 __publicField(_TopicChannelDetails, "type", "TopicChannelDetails");
 var TopicChannelDetails = _TopicChannelDetails;
 
-// dist/src/parser/classes/TwoColumnBrowseResults.js
 var _TwoColumnBrowseResults = class _TwoColumnBrowseResults extends YTNode {
   constructor(data) {
     super();
@@ -28012,7 +26970,6 @@ __name(_TwoColumnBrowseResults, "TwoColumnBrowseResults");
 __publicField(_TwoColumnBrowseResults, "type", "TwoColumnBrowseResults");
 var TwoColumnBrowseResults = _TwoColumnBrowseResults;
 
-// dist/src/parser/classes/TwoColumnSearchResults.js
 var _TwoColumnSearchResults = class _TwoColumnSearchResults extends YTNode {
   constructor(data) {
     super();
@@ -28032,7 +26989,6 @@ __name(_TwoColumnSearchResults, "TwoColumnSearchResults");
 __publicField(_TwoColumnSearchResults, "type", "TwoColumnSearchResults");
 var TwoColumnSearchResults = _TwoColumnSearchResults;
 
-// dist/src/parser/classes/TwoColumnWatchNextResults.js
 var _TwoColumnWatchNextResults_instances, parseAutoplaySet_fn;
 var _TwoColumnWatchNextResults = class _TwoColumnWatchNextResults extends YTNode {
   constructor(data) {
@@ -28074,7 +27030,7 @@ var _TwoColumnWatchNextResults = class _TwoColumnWatchNextResults extends YTNode
   }
 };
 _TwoColumnWatchNextResults_instances = new WeakSet();
-parseAutoplaySet_fn = /* @__PURE__ */ __name(function(data) {
+parseAutoplaySet_fn = __name(function(data) {
   const result = {
     autoplay_video: new NavigationEndpoint(data.autoplayVideo)
   };
@@ -28087,7 +27043,6 @@ __name(_TwoColumnWatchNextResults, "TwoColumnWatchNextResults");
 __publicField(_TwoColumnWatchNextResults, "type", "TwoColumnWatchNextResults");
 var TwoColumnWatchNextResults = _TwoColumnWatchNextResults;
 
-// dist/src/parser/classes/UnifiedSharePanel.js
 var _UnifiedSharePanel = class _UnifiedSharePanel extends YTNode {
   constructor(data) {
     super();
@@ -28115,7 +27070,6 @@ __name(_UnifiedSharePanel, "UnifiedSharePanel");
 __publicField(_UnifiedSharePanel, "type", "UnifiedSharePanel");
 var UnifiedSharePanel = _UnifiedSharePanel;
 
-// dist/src/parser/classes/UpsellDialog.js
 var _UpsellDialog = class _UpsellDialog extends YTNode {
   constructor(data) {
     super();
@@ -28135,19 +27089,16 @@ __name(_UpsellDialog, "UpsellDialog");
 __publicField(_UpsellDialog, "type", "UpsellDialog");
 var UpsellDialog = _UpsellDialog;
 
-// dist/src/parser/classes/VerticalList.js
 var _VerticalList = class _VerticalList extends YTNode {
   constructor(data) {
     super();
     __publicField(this, "items");
     __publicField(this, "collapsed_item_count");
-    // Number?
     __publicField(this, "collapsed_state_button_text");
     this.items = parser_exports.parseArray(data.items);
     this.collapsed_item_count = data.collapsedItemCount;
     this.collapsed_state_button_text = new Text2(data.collapsedStateButtonText);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -28156,7 +27107,6 @@ __name(_VerticalList, "VerticalList");
 __publicField(_VerticalList, "type", "VerticalList");
 var VerticalList = _VerticalList;
 
-// dist/src/parser/classes/VerticalWatchCardList.js
 var _VerticalWatchCardList = class _VerticalWatchCardList extends YTNode {
   constructor(data) {
     super();
@@ -28167,7 +27117,6 @@ var _VerticalWatchCardList = class _VerticalWatchCardList extends YTNode {
     this.view_all_text = new Text2(data.viewAllText);
     this.view_all_endpoint = new NavigationEndpoint(data.viewAllEndpoint);
   }
-  // XXX: Alias for consistency.
   get contents() {
     return this.items;
   }
@@ -28176,7 +27125,6 @@ __name(_VerticalWatchCardList, "VerticalWatchCardList");
 __publicField(_VerticalWatchCardList, "type", "VerticalWatchCardList");
 var VerticalWatchCardList = _VerticalWatchCardList;
 
-// dist/src/parser/classes/VideoInfoCardContent.js
 var _VideoInfoCardContent = class _VideoInfoCardContent extends YTNode {
   constructor(data) {
     super();
@@ -28198,7 +27146,6 @@ __name(_VideoInfoCardContent, "VideoInfoCardContent");
 __publicField(_VideoInfoCardContent, "type", "VideoInfoCardContent");
 var VideoInfoCardContent = _VideoInfoCardContent;
 
-// dist/src/parser/classes/VideoMetadataCarouselView.js
 var _VideoMetadataCarouselView = class _VideoMetadataCarouselView extends YTNode {
   constructor(data) {
     super();
@@ -28212,7 +27159,6 @@ __name(_VideoMetadataCarouselView, "VideoMetadataCarouselView");
 __publicField(_VideoMetadataCarouselView, "type", "VideoMetadataCarouselView");
 var VideoMetadataCarouselView = _VideoMetadataCarouselView;
 
-// dist/src/parser/classes/misc/SubscriptionButton.js
 var _SubscriptionButton = class _SubscriptionButton {
   constructor(data) {
     __publicField(this, "text");
@@ -28233,7 +27179,6 @@ __name(_SubscriptionButton, "SubscriptionButton");
 __publicField(_SubscriptionButton, "type", "SubscriptionButton");
 var SubscriptionButton = _SubscriptionButton;
 
-// dist/src/parser/classes/VideoOwner.js
 var _VideoOwner = class _VideoOwner extends YTNode {
   constructor(data) {
     super();
@@ -28268,7 +27213,6 @@ __name(_VideoOwner, "VideoOwner");
 __publicField(_VideoOwner, "type", "VideoOwner");
 var VideoOwner = _VideoOwner;
 
-// dist/src/parser/classes/VideoPrimaryInfo.js
 var _VideoPrimaryInfo = class _VideoPrimaryInfo extends YTNode {
   constructor(data) {
     super();
@@ -28296,7 +27240,6 @@ __name(_VideoPrimaryInfo, "VideoPrimaryInfo");
 __publicField(_VideoPrimaryInfo, "type", "VideoPrimaryInfo");
 var VideoPrimaryInfo = _VideoPrimaryInfo;
 
-// dist/src/parser/classes/VideoSecondaryInfo.js
 var _VideoSecondaryInfo = class _VideoSecondaryInfo extends YTNode {
   constructor(data) {
     super();
@@ -28327,7 +27270,6 @@ __name(_VideoSecondaryInfo, "VideoSecondaryInfo");
 __publicField(_VideoSecondaryInfo, "type", "VideoSecondaryInfo");
 var VideoSecondaryInfo = _VideoSecondaryInfo;
 
-// dist/src/parser/classes/VideoTitleHeaderView.js
 var _VideoTitleHeaderView = class _VideoTitleHeaderView extends YTNode {
   constructor(data) {
     super();
@@ -28345,7 +27287,6 @@ __name(_VideoTitleHeaderView, "VideoTitleHeaderView");
 __publicField(_VideoTitleHeaderView, "type", "VideoTitleHeaderView");
 var VideoTitleHeaderView = _VideoTitleHeaderView;
 
-// dist/src/parser/classes/WatchCardCompactVideo.js
 var _WatchCardCompactVideo = class _WatchCardCompactVideo extends YTNode {
   constructor(data) {
     super();
@@ -28366,7 +27307,6 @@ __name(_WatchCardCompactVideo, "WatchCardCompactVideo");
 __publicField(_WatchCardCompactVideo, "type", "WatchCardCompactVideo");
 var WatchCardCompactVideo = _WatchCardCompactVideo;
 
-// dist/src/parser/classes/WatchCardHeroVideo.js
 var _WatchCardHeroVideo = class _WatchCardHeroVideo extends YTNode {
   constructor(data) {
     var _a2;
@@ -28385,7 +27325,6 @@ __name(_WatchCardHeroVideo, "WatchCardHeroVideo");
 __publicField(_WatchCardHeroVideo, "type", "WatchCardHeroVideo");
 var WatchCardHeroVideo = _WatchCardHeroVideo;
 
-// dist/src/parser/classes/WatchCardRichHeader.js
 var _WatchCardRichHeader = class _WatchCardRichHeader extends YTNode {
   constructor(data) {
     super();
@@ -28406,7 +27345,6 @@ __name(_WatchCardRichHeader, "WatchCardRichHeader");
 __publicField(_WatchCardRichHeader, "type", "WatchCardRichHeader");
 var WatchCardRichHeader = _WatchCardRichHeader;
 
-// dist/src/parser/classes/WatchCardSectionSequence.js
 var _WatchCardSectionSequence = class _WatchCardSectionSequence extends YTNode {
   constructor(data) {
     super();
@@ -28418,7 +27356,6 @@ __name(_WatchCardSectionSequence, "WatchCardSectionSequence");
 __publicField(_WatchCardSectionSequence, "type", "WatchCardSectionSequence");
 var WatchCardSectionSequence = _WatchCardSectionSequence;
 
-// dist/src/parser/classes/WatchNextTabbedResults.js
 var _WatchNextTabbedResults = class _WatchNextTabbedResults extends TwoColumnBrowseResults {
   constructor(data) {
     super(data);
@@ -28428,7 +27365,6 @@ __name(_WatchNextTabbedResults, "WatchNextTabbedResults");
 __publicField(_WatchNextTabbedResults, "type", "WatchNextTabbedResults");
 var WatchNextTabbedResults = _WatchNextTabbedResults;
 
-// dist/src/parser/classes/ytkids/AnchoredSection.js
 var _AnchoredSection = class _AnchoredSection extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -28452,7 +27388,6 @@ __name(_AnchoredSection, "AnchoredSection");
 __publicField(_AnchoredSection, "type", "AnchoredSection");
 var AnchoredSection = _AnchoredSection;
 
-// dist/src/parser/classes/ytkids/KidsBlocklistPickerItem.js
 var _actions4;
 var _KidsBlocklistPickerItem = class _KidsBlocklistPickerItem extends YTNode {
   constructor(data) {
@@ -28489,7 +27424,6 @@ __name(_KidsBlocklistPickerItem, "KidsBlocklistPickerItem");
 __publicField(_KidsBlocklistPickerItem, "type", "KidsBlocklistPickerItem");
 var KidsBlocklistPickerItem = _KidsBlocklistPickerItem;
 
-// dist/src/parser/classes/ytkids/KidsBlocklistPicker.js
 var _KidsBlocklistPicker = class _KidsBlocklistPicker extends YTNode {
   constructor(data) {
     super();
@@ -28507,7 +27441,6 @@ __name(_KidsBlocklistPicker, "KidsBlocklistPicker");
 __publicField(_KidsBlocklistPicker, "type", "KidsBlocklistPicker");
 var KidsBlocklistPicker = _KidsBlocklistPicker;
 
-// dist/src/parser/classes/ytkids/KidsCategoryTab.js
 var _KidsCategoryTab = class _KidsCategoryTab extends YTNode {
   constructor(data) {
     var _a2, _b2;
@@ -28529,7 +27462,6 @@ __name(_KidsCategoryTab, "KidsCategoryTab");
 __publicField(_KidsCategoryTab, "type", "KidsCategoryTab");
 var KidsCategoryTab = _KidsCategoryTab;
 
-// dist/src/parser/classes/ytkids/KidsCategoriesHeader.js
 var _KidsCategoriesHeader = class _KidsCategoriesHeader extends YTNode {
   constructor(data) {
     super();
@@ -28543,7 +27475,6 @@ __name(_KidsCategoriesHeader, "KidsCategoriesHeader");
 __publicField(_KidsCategoriesHeader, "type", "kidsCategoriesHeader");
 var KidsCategoriesHeader = _KidsCategoriesHeader;
 
-// dist/src/parser/classes/ytkids/KidsHomeScreen.js
 var _KidsHomeScreen = class _KidsHomeScreen extends YTNode {
   constructor(data) {
     super();
@@ -28555,7 +27486,6 @@ __name(_KidsHomeScreen, "KidsHomeScreen");
 __publicField(_KidsHomeScreen, "type", "kidsHomeScreen");
 var KidsHomeScreen = _KidsHomeScreen;
 
-// dist/src/parser/generator.js
 var generator_exports = {};
 __export(generator_exports, {
   camelToSnake: () => camelToSnake,
@@ -28574,7 +27504,7 @@ __export(generator_exports, {
   toParser: () => toParser,
   toTypeDeclaration: () => toTypeDeclaration
 });
-var IGNORED_KEYS = /* @__PURE__ */ new Set([
+var IGNORED_KEYS = new Set([
   "trackingParams",
   "accessibility",
   "accessibilityData"
@@ -28774,7 +27704,7 @@ function introspectKeysSecondPass(key_info) {
       return 0;
     return b.text.length - a.text.length;
   });
-  const excluded_keys = /* @__PURE__ */ new Set();
+  const excluded_keys = new Set();
   const canonical_channel_nave = most_probable_match[0];
   let author;
   if (canonical_channel_nave) {
@@ -28810,7 +27740,7 @@ function introspect2(classdata) {
 __name(introspect2, "introspect2");
 function introspect(classdata) {
   const key_info = introspect2(classdata);
-  const dependencies = /* @__PURE__ */ new Map();
+  const dependencies = new Map();
   for (const [, value] of key_info) {
     if (value.type === "renderer" || value.type === "array" && value.array_type === "renderer")
       for (const renderer of value.renderers) {
@@ -28867,7 +27797,7 @@ function createRuntimeClass(classname, key_info, logger) {
         Reflect.set(this, snake_key, parse2(key, value, data));
       }
     }
-  }, _key_info = new WeakMap(), __name(_a2, "node"), __publicField(_a2, "type", classname), __privateAdd(_a2, _key_info, /* @__PURE__ */ new Map()), _a2);
+  }, _key_info = new WeakMap(), __name(_a2, "node"), __publicField(_a2, "type", classname), __privateAdd(_a2, _key_info, new Map()), _a2);
   node.key_info = key_info;
   Object.defineProperty(node, "name", { value: classname, writable: false });
   return node;
@@ -29092,7 +28022,7 @@ function parse2(key, inference_type, data, key_path = ["data"]) {
 }
 __name(parse2, "parse");
 function mergeKeyInfo(key_info, new_key_info) {
-  const changed_keys = /* @__PURE__ */ new Map();
+  const changed_keys = new Map();
   const current_keys = new Set(key_info.map(([key]) => key));
   const new_keys = new Set(new_key_info.map(([key]) => key));
   const added_keys = new_key_info.filter(([key]) => !current_keys.has(key));
@@ -29246,7 +28176,7 @@ function mergeKeyInfo(key_info, new_key_info) {
                 });
                 continue;
               }
-              const key_types = /* @__PURE__ */ new Set([...new_type.items.typeof, ...type.items.typeof]);
+              const key_types = new Set([...new_type.items.typeof, ...type.items.typeof]);
               if (key_types.size > 1 && key_types.has("never"))
                 key_types.delete("never");
               const resolved_key = {
@@ -29307,7 +28237,7 @@ function mergeKeyInfo(key_info, new_key_info) {
             continue;
           const resolved_key = {
             type: "primitive",
-            typeof: Array.from(/* @__PURE__ */ new Set([...new_type.typeof, ...type.typeof])),
+            typeof: Array.from( new Set([...new_type.typeof, ...type.typeof])),
             optional: type.optional || new_type.optional
           };
           const did_change = JSON.stringify(resolved_key) !== JSON.stringify(type);
@@ -29339,7 +28269,6 @@ function mergeKeyInfo(key_info, new_key_info) {
 }
 __name(mergeKeyInfo, "mergeKeyInfo");
 
-// dist/src/parser/continuations.js
 var _ItemSectionContinuation = class _ItemSectionContinuation extends YTNode {
   constructor(data) {
     var _a2, _b2, _c;
@@ -29536,7 +28465,6 @@ __name(_ContinuationCommand2, "ContinuationCommand");
 __publicField(_ContinuationCommand2, "type", "ContinuationCommand");
 var ContinuationCommand2 = _ContinuationCommand2;
 
-// dist/protos/generated/misc/common.js
 function createBaseKeyValuePair() {
   return { key: void 0, value: void 0 };
 }
@@ -29616,7 +28544,6 @@ var FormatXTags = {
   }
 };
 
-// dist/src/parser/classes/misc/Format.js
 var _this_response_nsig_cache;
 var _Format = class _Format {
   constructor(data, this_response_nsig_cache) {
@@ -29786,11 +28713,6 @@ var _Format = class _Format {
       this.is_sr = xtags.some((tag) => tag.key === "sr" && tag.value === "1");
     }
   }
-  /**
-   * Deciphers the URL using the provided player instance.
-   * @param player - An optional instance of the Player class used to decipher the URL.
-   * @returns The deciphered URL as a string. If no player is provided, returns the original URL or an empty string.
-   */
   async decipher(player) {
     if (!player)
       return this.url || "";
@@ -29801,7 +28723,6 @@ _this_response_nsig_cache = new WeakMap();
 __name(_Format, "Format");
 var Format = _Format;
 
-// dist/src/parser/classes/misc/VideoDetails.js
 var _VideoDetails = class _VideoDetails {
   constructor(data) {
     __publicField(this, "id");
@@ -29849,9 +28770,8 @@ var _VideoDetails = class _VideoDetails {
 __name(_VideoDetails, "VideoDetails");
 var VideoDetails = _VideoDetails;
 
-// dist/src/parser/parser.js
 var TAG2 = "Parser";
-var IGNORED_LIST = /* @__PURE__ */ new Set([
+var IGNORED_LIST = new Set([
   "AdSlot",
   "DisplayAd",
   "SearchPyv",
@@ -29870,9 +28790,9 @@ var IGNORED_LIST = /* @__PURE__ */ new Set([
   "InterstitialView"
 ]);
 var RUNTIME_NODES = new Map(Object.entries(nodes_exports));
-var DYNAMIC_NODES = /* @__PURE__ */ new Map();
+var DYNAMIC_NODES = new Map();
 var MEMO = null;
-var ERROR_HANDLER = /* @__PURE__ */ __name(({ classname, ...context }) => {
+var ERROR_HANDLER = __name(({ classname, ...context }) => {
   switch (context.error_type) {
     case "parse":
       if (context.error instanceof Error) {
@@ -30116,7 +29036,7 @@ function parseResponse(data) {
     _clearMemo();
   }
   if (data.streamingData) {
-    const this_response_nsig_cache = /* @__PURE__ */ new Map();
+    const this_response_nsig_cache = new Map();
     parsed_data.streaming_data = {
       expires: new Date(Date.now() + parseInt(data.streamingData.expiresInSeconds) * 1e3),
       formats: parseFormats(data.streamingData.formats, this_response_nsig_cache),
@@ -30506,7 +29426,6 @@ function applyCommentsMutations(memo, mutations) {
 }
 __name(applyCommentsMutations, "applyCommentsMutations");
 
-// dist/src/parser/youtube/index.js
 var youtube_exports = {};
 __export(youtube_exports, {
   AccountInfo: () => AccountInfo,
@@ -30530,7 +29449,6 @@ __export(youtube_exports, {
   VideoInfo: () => VideoInfo
 });
 
-// dist/src/parser/youtube/AccountInfo.js
 var _page;
 var _AccountInfo = class _AccountInfo {
   constructor(response) {
@@ -30552,7 +29470,6 @@ _page = new WeakMap();
 __name(_AccountInfo, "AccountInfo");
 var AccountInfo = _AccountInfo;
 
-// dist/src/core/mixins/Feed.js
 var _page2, _actions5, _memo, _continuation2, _Feed_instances, isParsed_fn, getBodyContinuations_fn;
 var _Feed = class _Feed {
   constructor(actions, response, already_parsed = false) {
@@ -30580,15 +29497,9 @@ var _Feed = class _Feed {
     __privateSet(this, _memo, memo);
     __privateSet(this, _actions5, actions);
   }
-  /**
-   * Get all videos on a given page via memo
-   */
   static getVideosFromMemo(memo) {
     return observe(memo.getType(Video, GridVideo, ReelItem, ShortsLockupView, CompactVideo, LockupView, PlaylistVideo, PlaylistPanelVideo, WatchCardCompactVideo).filter((item) => !item.is(LockupView) || (item.content_type === "VIDEO" || item.content_type === "MOVIE" || item.content_type === "SHORT" || item.content_type == "STATION")));
   }
-  /**
-   * Get all playlists on a given page via memo
-   */
   static getPlaylistsFromMemo(memo) {
     const playlists = memo.getType(Playlist, GridPlaylist, GridShow);
     const lockup_views = memo.getType(LockupView).filter((lockup) => {
@@ -30599,36 +29510,21 @@ var _Feed = class _Feed {
     }
     return playlists;
   }
-  /**
-   * Get all the videos in the feed
-   */
   get videos() {
     return _Feed.getVideosFromMemo(__privateGet(this, _memo));
   }
-  /**
-   * Get all the community posts in the feed
-   */
   get posts() {
     return __privateGet(this, _memo).getType(BackstagePost, Post, SharedPost);
   }
-  /**
-   * Get all the channels in the feed
-   */
   get channels() {
     return __privateGet(this, _memo).getType(Channel, GridChannel);
   }
-  /**
-   * Get all playlists in the feed
-   */
   get playlists() {
     return _Feed.getPlaylistsFromMemo(__privateGet(this, _memo));
   }
   get memo() {
     return __privateGet(this, _memo);
   }
-  /**
-   * Returns contents from the page.
-   */
   get page_contents() {
     var _a2;
     const tab_content = (_a2 = __privateGet(this, _memo).getType(Tab)) == null ? void 0 : _a2[0].content;
@@ -30636,21 +29532,12 @@ var _Feed = class _Feed {
     const append_continuation_items = __privateGet(this, _memo).getType(AppendContinuationItemsAction)[0];
     return tab_content || reload_continuation_items || append_continuation_items;
   }
-  /**
-   * Returns all segments/sections from the page.
-   */
   get shelves() {
     return __privateGet(this, _memo).getType(Shelf, RichShelf, ReelShelf);
   }
-  /**
-   * Finds shelf by title.
-   */
   getShelf(title) {
     return this.shelves.find((shelf) => shelf.title.toString() === title);
   }
-  /**
-   * Returns secondary contents from the page.
-   */
   get secondary_contents() {
     var _a2, _b2;
     if (!((_a2 = __privateGet(this, _page2).contents) == null ? void 0 : _a2.is_node))
@@ -30663,21 +29550,12 @@ var _Feed = class _Feed {
   get actions() {
     return __privateGet(this, _actions5);
   }
-  /**
-   * Get the original page data
-   */
   get page() {
     return __privateGet(this, _page2);
   }
-  /**
-   * Checks if the feed has continuation.
-   */
   get has_continuation() {
     return __privateMethod(this, _Feed_instances, getBodyContinuations_fn).call(this).length > 0;
   }
-  /**
-   * Retrieves continuation data as it is.
-   */
   async getContinuationData() {
     if (__privateGet(this, _continuation2)) {
       if (__privateGet(this, _continuation2).length === 0)
@@ -30688,9 +29566,6 @@ var _Feed = class _Feed {
     if (__privateGet(this, _continuation2))
       return this.getContinuationData();
   }
-  /**
-   * Retrieves next batch of contents and returns a new {@link Feed} object.
-   */
   async getContinuation() {
     const continuation_data = await this.getContinuationData();
     if (!continuation_data)
@@ -30703,10 +29578,10 @@ _actions5 = new WeakMap();
 _memo = new WeakMap();
 _continuation2 = new WeakMap();
 _Feed_instances = new WeakSet();
-isParsed_fn = /* @__PURE__ */ __name(function(response) {
+isParsed_fn = __name(function(response) {
   return !("data" in response);
 }, "#isParsed");
-getBodyContinuations_fn = /* @__PURE__ */ __name(function() {
+getBodyContinuations_fn = __name(function() {
   if (__privateGet(this, _page2).header_memo) {
     const header_continuations = __privateGet(this, _page2).header_memo.getType(ContinuationItem, ContinuationItemView);
     return __privateGet(this, _memo).getType(ContinuationItem, ContinuationItemView).filter((continuation) => !header_continuations.includes(continuation));
@@ -30716,16 +29591,12 @@ getBodyContinuations_fn = /* @__PURE__ */ __name(function() {
 __name(_Feed, "Feed");
 var Feed = _Feed;
 
-// dist/src/core/mixins/FilterableFeed.js
 var _filter_nodes;
 var _FilterableFeed = class _FilterableFeed extends Feed {
   constructor(actions, data, already_parsed = false) {
     super(actions, data, already_parsed);
     __privateAdd(this, _filter_nodes);
   }
-  /**
-   * Returns the InnerTube renderer nodes representing filters.
-   */
   get filter_nodes() {
     var _a2, _b2, _c, _d;
     if (__privateGet(this, _filter_nodes))
@@ -30758,9 +29629,6 @@ var _FilterableFeed = class _FilterableFeed extends Feed {
     });
     return __privateGet(this, _filter_nodes);
   }
-  /**
-   * Returns the available primary filters as strings.
-   */
   get filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.filter_nodes) == null ? void 0 : _a2.primary_filters) == null ? void 0 : _b2.map((chip) => {
@@ -30773,9 +29641,6 @@ var _FilterableFeed = class _FilterableFeed extends Feed {
       return "";
     })) || [];
   }
-  /**
-   * Returns the available secondary filters as strings.
-   */
   get secondary_filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.filter_nodes) == null ? void 0 : _a2.secondary_filters) == null ? void 0 : _b2.map((chip) => {
@@ -30783,9 +29648,6 @@ var _FilterableFeed = class _FilterableFeed extends Feed {
       return ((_a3 = chip.text) == null ? void 0 : _a3.toString()) || "";
     })) || [];
   }
-  /**
-   * Applies given filter and returns a new {@link Feed} object.
-   */
   async getFilteredFeed(filter, secondaryFilter) {
     var _a2, _b2, _c, _d, _e, _f, _g;
     let filterEndpoint;
@@ -30850,7 +29712,6 @@ _filter_nodes = new WeakMap();
 __name(_FilterableFeed, "FilterableFeed");
 var FilterableFeed = _FilterableFeed;
 
-// dist/src/core/mixins/index.js
 var mixins_exports = {};
 __export(mixins_exports, {
   Feed: () => Feed,
@@ -30859,7 +29720,6 @@ __export(mixins_exports, {
   TabbedFeed: () => TabbedFeed
 });
 
-// dist/src/core/mixins/MediaInfo.js
 var _page3, _actions6, _cpn, _playback_tracking;
 var _MediaInfo = class _MediaInfo {
   constructor(data, actions, cpn) {
@@ -30888,10 +29748,6 @@ var _MediaInfo = class _MediaInfo {
       throw new InnertubeError("Unsupported microformat", info2.microformat);
     this.basic_info = {
       ...info2.video_details,
-      /**
-       * Microformat is a bit redundant, so only
-       * a few things there are interesting to us.
-       */
       ...{
         embed: ((_d = info2.microformat) == null ? void 0 : _d.is(PlayerMicroformat)) ? (_e = info2.microformat) == null ? void 0 : _e.embed : null,
         channel: ((_f = info2.microformat) == null ? void 0 : _f.is(PlayerMicroformat)) ? (_g = info2.microformat) == null ? void 0 : _g.channel : null,
@@ -30919,11 +29775,6 @@ var _MediaInfo = class _MediaInfo {
     this.player_config = info2.player_config;
     __privateSet(this, _playback_tracking, info2.playback_tracking);
   }
-  /**
-   * Generates a DASH manifest from the streaming data.
-   * @param options
-   * @returns DASH manifest
-   */
   async toDash(options = {}) {
     var _a2, _b2;
     const player_response = __privateGet(this, _page3)[0];
@@ -30941,24 +29792,13 @@ var _MediaInfo = class _MediaInfo {
     }
     return FormatUtils_exports.toDash(this.streaming_data, (_b2 = this.page[0].video_details) == null ? void 0 : _b2.is_post_live_dvr, options.url_transformer, options.format_filter, __privateGet(this, _cpn), __privateGet(this, _actions6).session.player, __privateGet(this, _actions6), storyboards, captions, manifest_options);
   }
-  /**
-   * Get a cleaned up representation of the adaptive_formats
-   */
   getStreamingInfo(url_transformer, format_filter) {
     var _a2;
     return getStreamingInfo(this.streaming_data, (_a2 = this.page[0].video_details) == null ? void 0 : _a2.is_post_live_dvr, url_transformer, format_filter, this.cpn, __privateGet(this, _actions6).session.player, __privateGet(this, _actions6), __privateGet(this, _page3)[0].storyboards ? __privateGet(this, _page3)[0].storyboards : void 0);
   }
-  /**
-   * Selects the format that best matches the given options.
-   * @param options - Options
-   */
   chooseFormat(options) {
     return FormatUtils_exports.chooseFormat(options, this.streaming_data);
   }
-  /**
-   * Downloads the video.
-   * @param options - Download options.
-   */
   async download(options = {}) {
     const player_response = __privateGet(this, _page3)[0];
     if (player_response.video_details && (player_response.video_details.is_live || player_response.video_details.is_post_live_dvr)) {
@@ -30966,9 +29806,6 @@ var _MediaInfo = class _MediaInfo {
     }
     return FormatUtils_exports.download(options, __privateGet(this, _actions6), this.playability_status, this.streaming_data, __privateGet(this, _actions6).session.player, this.cpn);
   }
-  /**
-   * Retrieves the video's transcript.
-   */
   async getTranscript() {
     var _a2;
     const next_response = this.page[1];
@@ -31021,15 +29858,9 @@ var _MediaInfo = class _MediaInfo {
   get actions() {
     return __privateGet(this, _actions6);
   }
-  /**
-   * Content Playback Nonce.
-   */
   get cpn() {
     return __privateGet(this, _cpn);
   }
-  /**
-   * Parsed InnerTube response.
-   */
   get page() {
     return __privateGet(this, _page3);
   }
@@ -31041,7 +29872,6 @@ _playback_tracking = new WeakMap();
 __name(_MediaInfo, "MediaInfo");
 var MediaInfo = _MediaInfo;
 
-// dist/src/core/mixins/TabbedFeed.js
 var _actions7, _tabs;
 var _TabbedFeed = class _TabbedFeed extends Feed {
   constructor(actions, data, already_parsed = false) {
@@ -31096,7 +29926,6 @@ _tabs = new WeakMap();
 __name(_TabbedFeed, "TabbedFeed");
 var TabbedFeed = _TabbedFeed;
 
-// dist/src/parser/youtube/Channel.js
 var _filter_nodes2;
 var _Channel2 = class _Channel2 extends TabbedFeed {
   constructor(actions, data, already_parsed = false) {
@@ -31123,27 +29952,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     if (this.page.contents)
       this.current_tab = this.page.contents.item().as(TwoColumnBrowseResults).tabs.find((tab) => tab.selected);
   }
-  /**
-   * Applies a filter to the channel list. {@link filters}, {@link secondary_filters}, and {@link filter_nodes} can be used to get available filters.
-   *
-   * @param primaryFilter - The primary filter to apply. Can be a string representing the filter name,
-   * a {@link ChipView} instance, or a {@link ListItemView} instance.
-   * @param secondaryFilter - An optional secondary filter to apply after the primary filter.
-   * Can be a string representing the filter name or a {@link ChipView} instance.
-   *
-   * @example
-   * ```ts
-   * // Apply a primary filter by name.
-   * const filtered = await videos.applyFilter('Oldest');
-   *
-   * // Apply a primary and secondary filter by name.
-   * const filtered = await videos.applyFilter('Oldest', 'Members only');
-   *
-   * // Since we're using `filtered`, the following will return the latest members-only videos,
-   * // unless the secondary filter is explicitly changed.
-   * const latestMembersOnly = await filtered.applyFilter('Latest');
-   * ```
-   */
   async applyFilter(primaryFilter, secondaryFilter) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j;
     const chipBarView = this.memo.getType(ChipBarView)[0];
@@ -31184,10 +29992,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     }
     return filteredChannelList;
   }
-  /**
-   * Applies a sort filter to the list. Use {@link sort_filters} to get available filters.
-   * @param sortFilter - The sort filter to apply
-   */
   async applySort(sortFilter) {
     const sort_filter_sub_menu = this.memo.getType(SortFilterSubMenu)[0];
     if (!sort_filter_sub_menu || !sort_filter_sub_menu.sub_menu_items)
@@ -31200,10 +30004,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     const page = await target_sort.endpoint.call(this.actions, { parse: true });
     return new _Channel2(this.actions, page, true);
   }
-  /**
-   * Applies given content type filter to the list. Use {@link content_type_filters} to get available filters.
-   * @param content_type_filter - The content type filter to apply
-   */
   async applyContentTypeFilter(content_type_filter) {
     var _a2, _b2, _c;
     const sub_menu = (_c = (_b2 = (_a2 = this.current_tab) == null ? void 0 : _a2.content) == null ? void 0 : _b2.as(SectionList).sub_menu) == null ? void 0 : _c.as(ChannelSubMenu);
@@ -31217,9 +30017,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     const page = await item.endpoint.call(this.actions, { parse: true });
     return new _Channel2(this.actions, page, true);
   }
-  /**
-   * Returns the InnerTube renderer nodes representing filters.
-   */
   get filter_nodes() {
     var _a2, _b2, _c, _d;
     if (__privateGet(this, _filter_nodes2))
@@ -31252,9 +30049,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     });
     return __privateGet(this, _filter_nodes2);
   }
-  /**
-   * Returns the available primary filters as strings.
-   */
   get filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.filter_nodes) == null ? void 0 : _a2.primary_filters) == null ? void 0 : _b2.map((chip) => {
@@ -31267,14 +30061,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
       return "";
     })) || [];
   }
-  /**
-   * Returns the available secondary filters as strings.
-   *
-   * ---
-   *
-   * NOTE:
-   * Not all channels have secondary filters!
-   */
   get secondary_filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.filter_nodes) == null ? void 0 : _a2.secondary_filters) == null ? void 0 : _b2.map((chip) => {
@@ -31332,10 +30118,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     const tab = await this.getTabByURL("posts");
     return new _Channel2(this.actions, tab.page, true);
   }
-  /**
-   * Retrieves the about page.
-   * Note that this does not return a new {@link Channel} object.
-   */
   async getAbout() {
     var _a2, _b2, _c, _d, _e;
     if (this.hasTabWithURL("about")) {
@@ -31361,9 +30143,6 @@ var _Channel2 = class _Channel2 extends TabbedFeed {
     }
     throw new InnertubeError("About not found");
   }
-  /**
-   * Searches within the channel.
-   */
   async search(query) {
     var _a2;
     const tab = (_a2 = this.memo.getType(ExpandableTab)) == null ? void 0 : _a2[0];
@@ -31462,10 +30241,6 @@ var _FilteredChannelList = class _FilteredChannelList extends FilterableFeed {
     }
     this.contents = (_d = this.page.on_response_received_actions) == null ? void 0 : _d[0];
   }
-  /**
-   * Applies given filter to the list.
-   * @param filter - The filter to apply
-   */
   async applyFilter(filter, secondaryFilter) {
     const feed = await super.getFilteredFeed(filter, secondaryFilter);
     return new _FilteredChannelList(this.actions, feed.page, true);
@@ -31492,7 +30267,6 @@ var _FilteredChannelList = class _FilteredChannelList extends FilterableFeed {
 __name(_FilteredChannelList, "FilteredChannelList");
 var FilteredChannelList = _FilteredChannelList;
 
-// dist/src/parser/youtube/Comments.js
 var _page4, _actions8, _continuation3;
 var _Comments = class _Comments {
   constructor(actions, data, already_parsed = false) {
@@ -31520,10 +30294,6 @@ var _Comments = class _Comments {
     }));
     __privateSet(this, _continuation3, (_e = body_node == null ? void 0 : body_node.contents) == null ? void 0 : _e.firstOfType(ContinuationItem));
   }
-  /**
-   * Applies given sort option to the comments.
-   * @param sort - Sort type.
-   */
   async applySort(sort) {
     var _a2, _b2, _c, _d;
     if (!this.header)
@@ -31541,10 +30311,6 @@ var _Comments = class _Comments {
     const response = await button.endpoint.call(__privateGet(this, _actions8), { parse: true });
     return new _Comments(__privateGet(this, _actions8), response, true);
   }
-  /**
-   * Creates a top-level comment.
-   * @param text - Comment text.
-   */
   async createComment(text) {
     var _a2;
     if (!this.header)
@@ -31556,9 +30322,6 @@ var _Comments = class _Comments {
       throw new InnertubeError("Comment could not be created because the comment button does not have an endpoint");
     return await button.endpoint.call(__privateGet(this, _actions8), { commentText: text });
   }
-  /**
-   * Retrieves next batch of comments.
-   */
   async getContinuation() {
     if (!__privateGet(this, _continuation3))
       throw new InnertubeError("No continuation item found");
@@ -31583,7 +30346,6 @@ _continuation3 = new WeakMap();
 __name(_Comments, "Comments");
 var Comments = _Comments;
 
-// dist/src/parser/youtube/Guide.js
 var _page5;
 var _Guide = class _Guide {
   constructor(data) {
@@ -31601,7 +30363,6 @@ _page5 = new WeakMap();
 __name(_Guide, "Guide");
 var Guide = _Guide;
 
-// dist/src/parser/youtube/History.js
 var _History = class _History extends Feed {
   constructor(actions, data, already_parsed = false) {
     super(actions, data, already_parsed);
@@ -31610,18 +30371,12 @@ var _History = class _History extends Feed {
     this.sections = this.memo.getType(ItemSection);
     this.feed_actions = this.memo.getType(BrowseFeedActions)[0];
   }
-  /**
-   * Retrieves next batch of contents.
-   */
   async getContinuation() {
     const response = await this.getContinuationData();
     if (!response)
       throw new Error("No continuation data found");
     return new _History(this.actions, response, true);
   }
-  /**
-   * Removes a video from watch history.
-   */
   async removeVideo(video_id, pages_to_load = 1) {
     var _a2, _b2, _c;
     let pagesToLoad = pages_to_load;
@@ -31675,7 +30430,6 @@ var _History = class _History extends Feed {
 __name(_History, "History");
 var History = _History;
 
-// dist/src/parser/youtube/HomeFeed.js
 var _HomeFeed = class _HomeFeed extends FilterableFeed {
   constructor(actions, data, already_parsed = false) {
     var _a2;
@@ -31685,17 +30439,10 @@ var _HomeFeed = class _HomeFeed extends FilterableFeed {
     this.header = this.memo.getType(FeedTabbedHeader)[0];
     this.contents = this.memo.getType(RichGrid)[0] || ((_a2 = this.page.on_response_received_actions) == null ? void 0 : _a2[0]);
   }
-  /**
-   * Applies given filter to the feed. Use {@link filters} to get available filters.
-   * @param filter - Filter to apply.
-   */
   async applyFilter(filter) {
     const feed = await super.getFilteredFeed(filter);
     return new _HomeFeed(this.actions, feed.page, true);
   }
-  /**
-   * Retrieves next batch of contents.
-   */
   async getContinuation() {
     var _a2;
     const feed = await super.getContinuation();
@@ -31708,7 +30455,6 @@ var _HomeFeed = class _HomeFeed extends FilterableFeed {
 __name(_HomeFeed, "HomeFeed");
 var HomeFeed = _HomeFeed;
 
-// dist/src/parser/youtube/HashtagFeed.js
 var _HashtagFeed = class _HashtagFeed extends FilterableFeed {
   constructor(actions, response) {
     super(actions, response);
@@ -31724,10 +30470,6 @@ var _HashtagFeed = class _HashtagFeed extends FilterableFeed {
     }
     this.contents = tab.content.as(RichGrid);
   }
-  /**
-   * Applies given filter and returns a new {@link HashtagFeed} object. Use {@link HashtagFeed.filters} to get available filters.
-   * @param filter - Filter to apply.
-   */
   async applyFilter(filter) {
     const response = await super.getFilteredFeed(filter);
     return new _HashtagFeed(this.actions, response.page);
@@ -31736,7 +30478,6 @@ var _HashtagFeed = class _HashtagFeed extends FilterableFeed {
 __name(_HashtagFeed, "HashtagFeed");
 var HashtagFeed = _HashtagFeed;
 
-// dist/src/parser/youtube/ItemMenu.js
 var _page6, _actions9, _items;
 var _ItemMenu = class _ItemMenu {
   constructor(data, actions) {
@@ -31785,7 +30526,6 @@ _items = new WeakMap();
 __name(_ItemMenu, "ItemMenu");
 var ItemMenu = _ItemMenu;
 
-// dist/src/parser/youtube/Playlist.js
 var _Playlist_instances, getStat_fn;
 var _Playlist2 = class _Playlist2 extends Feed {
   constructor(actions, data, already_parsed = false) {
@@ -31864,7 +30604,7 @@ var _Playlist2 = class _Playlist2 extends Feed {
   }
 };
 _Playlist_instances = new WeakSet();
-getStat_fn = /* @__PURE__ */ __name(function(index, primary_info) {
+getStat_fn = __name(function(index, primary_info) {
   var _a2;
   if (!primary_info || !primary_info.stats)
     return "N/A";
@@ -31873,7 +30613,6 @@ getStat_fn = /* @__PURE__ */ __name(function(index, primary_info) {
 __name(_Playlist2, "Playlist");
 var Playlist2 = _Playlist2;
 
-// dist/src/parser/youtube/Library.js
 var _Library_instances, getAll_fn;
 var _Library = class _Library extends Feed {
   constructor(actions, data) {
@@ -31891,7 +30630,7 @@ var _Library = class _Library extends Feed {
         type: shelf.icon_type,
         title: shelf.title,
         contents: ((_a2 = shelf.content) == null ? void 0 : _a2.key("items").array()) || [],
-        getAll: /* @__PURE__ */ __name(() => __privateMethod(this, _Library_instances, getAll_fn).call(this, shelf), "getAll")
+        getAll: __name(() => __privateMethod(this, _Library_instances, getAll_fn).call(this, shelf), "getAll")
       };
     });
   }
@@ -31912,7 +30651,7 @@ var _Library = class _Library extends Feed {
   }
 };
 _Library_instances = new WeakSet();
-getAll_fn = /* @__PURE__ */ __name(async function(shelf) {
+getAll_fn = __name(async function(shelf) {
   var _a2;
   if (!((_a2 = shelf.menu) == null ? void 0 : _a2.as(Menu).top_level_buttons))
     throw new InnertubeError(`The ${shelf.title.text} shelf doesn't have more items`);
@@ -31935,7 +30674,6 @@ getAll_fn = /* @__PURE__ */ __name(async function(shelf) {
 __name(_Library, "Library");
 var Library = _Library;
 
-// dist/src/parser/youtube/SmoothedQueue.js
 function flattenQueue(queue) {
   const nodes = [];
   for (const group of queue) {
@@ -32069,7 +30807,6 @@ _poll_response_delay_queue = new WeakMap();
 __name(_SmoothedQueue, "SmoothedQueue");
 var SmoothedQueue = _SmoothedQueue;
 
-// dist/src/parser/youtube/LiveChat.js
 var _actions10, _video_id, _channel_id, _continuation4, _mcontinuation, _retry_count, _LiveChat_instances, pollLivechat_fn, emitSmoothedActions_fn, pollMetadata_fn, wait_fn;
 var _LiveChat2 = class _LiveChat2 extends EventEmitterLike {
   constructor(video_info) {
@@ -32120,10 +30857,6 @@ var _LiveChat2 = class _LiveChat2 extends EventEmitterLike {
     this.smoothed_queue.clear();
     this.running = false;
   }
-  /**
-   * Sends a message.
-   * @param text - Text to send.
-   */
   async sendMessage(text) {
     const writer = LiveMessageParams.encode({
       params: {
@@ -32147,10 +30880,6 @@ var _LiveChat2 = class _LiveChat2 extends EventEmitterLike {
       throw new InnertubeError("Unexpected response from send_message", response);
     return response.actions.array().as(AddChatItemAction, RunAttestationCommand);
   }
-  /**
-   * Applies given filter to the live chat.
-   * @param filter - Filter to apply.
-   */
   applyFilter(filter) {
     var _a2, _b2, _c, _d, _e, _f, _g;
     if (!this.initial_info)
@@ -32166,9 +30895,6 @@ var _LiveChat2 = class _LiveChat2 extends EventEmitterLike {
       __privateSet(this, _continuation4, (_g = menu_items == null ? void 0 : menu_items.at(1)) == null ? void 0 : _g.continuation);
     }
   }
-  /**
-   * Retrieves given chat item's menu.
-   */
   async getItemMenu(item) {
     if (!item.hasKey("menu_endpoint") || !item.key("menu_endpoint").isInstanceof(NavigationEndpoint))
       throw new InnertubeError("This item does not have a menu.", item);
@@ -32177,9 +30903,6 @@ var _LiveChat2 = class _LiveChat2 extends EventEmitterLike {
       throw new InnertubeError("Could not retrieve item menu.", item);
     return new ItemMenu(response, __privateGet(this, _actions10));
   }
-  /**
-   * Equivalent to "clicking" a button.
-   */
   async selectButton(button) {
     return await button.endpoint.call(__privateGet(this, _actions10), { parse: true });
   }
@@ -32191,7 +30914,7 @@ _continuation4 = new WeakMap();
 _mcontinuation = new WeakMap();
 _retry_count = new WeakMap();
 _LiveChat_instances = new WeakSet();
-pollLivechat_fn = /* @__PURE__ */ __name(function() {
+pollLivechat_fn = __name(function() {
   (async () => {
     try {
       const response = await __privateGet(this, _actions10).execute(this.is_replay ? "live_chat/get_live_chat_replay" : "live_chat/get_live_chat", { continuation: __privateGet(this, _continuation4), parse: true });
@@ -32229,7 +30952,7 @@ pollLivechat_fn = /* @__PURE__ */ __name(function() {
     }
   })();
 }, "#pollLivechat");
-emitSmoothedActions_fn = /* @__PURE__ */ __name(async function(action_queue) {
+emitSmoothedActions_fn = __name(async function(action_queue) {
   const base = 1e4;
   let delay = action_queue.length < base / 80 ? 1 : Math.ceil(action_queue.length / (base / 80));
   const emit_delay_ms = delay == 1 ? (delay = base / action_queue.length, delay *= Math.random() + 0.5, delay = Math.min(1e3, delay), delay = Math.max(80, delay)) : delay = 80;
@@ -32238,7 +30961,7 @@ emitSmoothedActions_fn = /* @__PURE__ */ __name(async function(action_queue) {
     this.emit("chat-update", action);
   }
 }, "#emitSmoothedActions");
-pollMetadata_fn = /* @__PURE__ */ __name(function() {
+pollMetadata_fn = __name(function() {
   (async () => {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k;
     try {
@@ -32267,13 +30990,12 @@ pollMetadata_fn = /* @__PURE__ */ __name(function() {
     }
   })();
 }, "#pollMetadata");
-wait_fn = /* @__PURE__ */ __name(async function(ms) {
+wait_fn = __name(async function(ms) {
   return new Promise((resolve) => setTimeout(() => resolve(), ms));
 }, "#wait");
 __name(_LiveChat2, "LiveChat");
 var LiveChat2 = _LiveChat2;
 
-// dist/src/parser/youtube/NotificationsMenu.js
 var _page7, _actions11;
 var _NotificationsMenu = class _NotificationsMenu {
   constructor(actions, response) {
@@ -32305,7 +31027,6 @@ _actions11 = new WeakMap();
 __name(_NotificationsMenu, "NotificationsMenu");
 var NotificationsMenu = _NotificationsMenu;
 
-// dist/src/parser/youtube/Search.js
 var _Search = class _Search extends Feed {
   constructor(actions, data, already_parsed = false) {
     var _a2, _b2, _c, _d, _e, _f;
@@ -32333,19 +31054,6 @@ var _Search = class _Search extends Feed {
       this.watch_card = this.page.contents_memo.getType(UniversalWatchCard)[0];
     }
   }
-  /**
-   * Applies a refinement filter to the search results.
-   *
-   * Use {@link Search.refinement_filters} to get a list of available refinements.
-   *
-   * @example
-   * ```ts
-   * const results = await yt.search('PilotRedSun');
-   * // Narrow down to only YouTube Shorts
-   * const shortsOnly = await results.applyRefinement('Shorts');
-   * ```
-   * @param refinementFilter - The text label of the chip or the {@link ChipCloudChip} node itself.
-   */
   async applyRefinement(refinementFilter) {
     var _a2;
     let endpoint;
@@ -32371,16 +31079,10 @@ var _Search = class _Search extends Feed {
     const page = await endpoint.call(this.actions, { parse: true });
     return new _Search(this.actions, page, true);
   }
-  /**
-   * Returns a list of available refinement filters. Use {@link Search.applyRefinement} to apply a filter.
-   */
   get refinement_filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.header) == null ? void 0 : _a2.chip_bar) == null ? void 0 : _b2.chips.map((chip) => chip.text)) || [];
   }
-  /**
-   * Retrieves next batch of search results.
-   */
   async getContinuation() {
     const response = await this.getContinuationData();
     if (!response)
@@ -32391,7 +31093,6 @@ var _Search = class _Search extends Feed {
 __name(_Search, "Search");
 var Search = _Search;
 
-// dist/src/parser/youtube/Settings.js
 var _page8, _actions12;
 var _Settings = class _Settings {
   constructor(actions, response) {
@@ -32419,9 +31120,6 @@ var _Settings = class _Settings {
       };
     });
   }
-  /**
-   * Selects an item from the sidebar menu. Use {@link sidebar_items} to see available items.
-   */
   async selectSidebarItem(target_item) {
     if (!this.sidebar)
       throw new InnertubeError("Sidebar not available");
@@ -32438,9 +31136,6 @@ var _Settings = class _Settings {
     const response = await item.endpoint.call(__privateGet(this, _actions12), { parse: false });
     return new _Settings(__privateGet(this, _actions12), response);
   }
-  /**
-   * Finds a setting by name and returns it. Use {@link setting_options} to see available options.
-   */
   getSettingOption(name) {
     var _a2;
     if (!this.sections)
@@ -32460,9 +31155,6 @@ var _Settings = class _Settings {
     }
     throw new InnertubeError(`Option "${name}" not found`, { available_options: this.setting_options });
   }
-  /**
-   * Returns settings available in the page.
-   */
   get setting_options() {
     if (!this.sections)
       throw new InnertubeError("Sections not available");
@@ -32480,9 +31172,6 @@ var _Settings = class _Settings {
       return (_a2 = opt.title) == null ? void 0 : _a2.toString();
     }).filter((el) => el);
   }
-  /**
-   * Returns options available in the sidebar.
-   */
   get sidebar_items() {
     if (!this.sidebar)
       throw new InnertubeError("Sidebar not available");
@@ -32497,7 +31186,6 @@ _actions12 = new WeakMap();
 __name(_Settings, "Settings");
 var Settings = _Settings;
 
-// dist/src/parser/youtube/VideoInfo.js
 var _watch_next_continuation;
 var _VideoInfo = class _VideoInfo extends MediaInfo {
   constructor(data, actions, cpn) {
@@ -32596,10 +31284,6 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
       this.heat_map = calculated_heat_map;
     }
   }
-  /**
-   * Applies given filter to the watch next feed. Use {@link filters} to get available filters.
-   * @param target_filter - Filter to apply.
-   */
   async selectFilter(target_filter) {
     var _a2, _b2, _c, _d;
     if (!this.related_chip_cloud)
@@ -32624,21 +31308,12 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
     this.watch_next_feed = data == null ? void 0 : data.contents;
     return this;
   }
-  /**
-   * Adds video to the watch history.
-   */
   async addToWatchHistory() {
     return super.addToWatchHistory();
   }
-  /**
-   * Updates watch time for the video.
-   */
   async updateWatchTime(startTime) {
     return super.updateWatchTime(startTime);
   }
-  /**
-   * Retrieves watch next feed continuation.
-   */
   async getWatchNextContinuation() {
     var _a2, _b2, _c, _d, _e;
     if (!__privateGet(this, _watch_next_continuation))
@@ -32655,9 +31330,6 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
     }
     return this;
   }
-  /**
-   * Likes the video.
-   */
   async like() {
     var _a2, _b2, _c, _d, _e;
     const segmented_like_dislike_button_view = (_b2 = (_a2 = this.primary_info) == null ? void 0 : _a2.menu) == null ? void 0 : _b2.top_level_buttons.firstOfType(SegmentedLikeDislikeButtonView);
@@ -32683,9 +31355,6 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
       throw new InnertubeError("This video is already liked", { video_id: this.basic_info.id });
     return await button.endpoint.call(this.actions);
   }
-  /**
-   * Dislikes the video.
-   */
   async dislike() {
     var _a2, _b2, _c, _d, _e;
     const segmented_like_dislike_button_view = (_b2 = (_a2 = this.primary_info) == null ? void 0 : _a2.menu) == null ? void 0 : _b2.top_level_buttons.firstOfType(SegmentedLikeDislikeButtonView);
@@ -32711,9 +31380,6 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
       throw new InnertubeError("This video is already disliked", { video_id: this.basic_info.id });
     return await button.endpoint.call(this.actions);
   }
-  /**
-   * Removes like/dislike.
-   */
   async removeRating() {
     var _a2, _b2, _c, _d, _e, _f, _g;
     let button;
@@ -32751,18 +31417,11 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
       throw new InnertubeError("This video is not liked/disliked", { video_id: this.basic_info.id });
     return await button.toggled_endpoint.call(this.actions);
   }
-  /**
-   * Retrieves Live Chat if available.
-   */
   getLiveChat() {
     if (!this.livechat)
       throw new InnertubeError("Live Chat is not available", { video_id: this.basic_info.id });
     return new LiveChat2(this);
   }
-  /**
-   * Retrieves trailer info if available (typically for non-purchased movies or films).
-   * @returns `VideoInfo` for the trailer, or `null` if none.
-   */
   getTrailerInfo() {
     var _a2, _b2;
     if (this.has_trailer && ((_a2 = this.playability_status) == null ? void 0 : _a2.error_screen)) {
@@ -32778,9 +31437,6 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
     }
     return null;
   }
-  /**
-   * Watch next feed filters.
-   */
   get filters() {
     var _a2, _b2;
     return ((_b2 = (_a2 = this.related_chip_cloud) == null ? void 0 : _a2.chips) == null ? void 0 : _b2.map((chip) => {
@@ -32788,29 +31444,17 @@ var _VideoInfo = class _VideoInfo extends MediaInfo {
       return (_a3 = chip.text) == null ? void 0 : _a3.toString();
     })) || [];
   }
-  /**
-   * Checks if continuation is available for the watch next feed.
-   */
   get wn_has_continuation() {
     return !!__privateGet(this, _watch_next_continuation);
   }
-  /**
-   * Gets the endpoint of the autoplay video
-   */
   get autoplay_video_endpoint() {
     var _a2, _b2, _c;
     return ((_c = (_b2 = (_a2 = this.autoplay) == null ? void 0 : _a2.sets) == null ? void 0 : _b2[0]) == null ? void 0 : _c.autoplay_video) || null;
   }
-  /**
-   * Checks if trailer is available.
-   */
   get has_trailer() {
     var _a2, _b2;
     return !!((_b2 = (_a2 = this.playability_status) == null ? void 0 : _a2.error_screen) == null ? void 0 : _b2.is(PlayerLegacyDesktopYpcTrailer, YpcTrailer));
   }
-  /**
-   * Get songs used in the video.
-   */
   get music_tracks() {
     var _a2, _b2, _c, _d, _e, _f;
     const description_content = (_b2 = (_a2 = this.page[1]) == null ? void 0 : _a2.engagement_panels) == null ? void 0 : _b2.filter((panel) => {
@@ -32866,7 +31510,6 @@ _watch_next_continuation = new WeakMap();
 __name(_VideoInfo, "VideoInfo");
 var VideoInfo = _VideoInfo;
 
-// dist/src/parser/youtube/TranscriptInfo.js
 var _page9, _actions13;
 var _TranscriptInfo = class _TranscriptInfo {
   constructor(actions, response) {
@@ -32879,10 +31522,6 @@ var _TranscriptInfo = class _TranscriptInfo {
       throw new Error("Page actions not found");
     this.transcript = __privateGet(this, _page9).actions_memo.getType(Transcript)[0];
   }
-  /**
-   * Selects a language from the language menu and returns the updated transcript.
-   * @param language - Language to select.
-   */
   async selectLanguage(language) {
     var _a2, _b2, _c, _d;
     const target_menu_item = (_d = (_c = (_b2 = (_a2 = this.transcript.content) == null ? void 0 : _a2.footer) == null ? void 0 : _b2.language_menu) == null ? void 0 : _c.sub_menu_items) == null ? void 0 : _d.find((item) => item.title.toString() === language);
@@ -32895,16 +31534,10 @@ var _TranscriptInfo = class _TranscriptInfo {
     });
     return new _TranscriptInfo(__privateGet(this, _actions13), response);
   }
-  /**
-   * Returns available languages.
-   */
   get languages() {
     var _a2, _b2, _c, _d;
     return ((_d = (_c = (_b2 = (_a2 = this.transcript.content) == null ? void 0 : _a2.footer) == null ? void 0 : _b2.language_menu) == null ? void 0 : _c.sub_menu_items) == null ? void 0 : _d.map((item) => item.title.toString())) || [];
   }
-  /**
-   * Returns the currently selected language.
-   */
   get selectedLanguage() {
     var _a2, _b2, _c, _d, _e;
     return ((_e = (_d = (_c = (_b2 = (_a2 = this.transcript.content) == null ? void 0 : _a2.footer) == null ? void 0 : _b2.language_menu) == null ? void 0 : _c.sub_menu_items) == null ? void 0 : _d.find((item) => item.selected)) == null ? void 0 : _e.title.toString()) || "";
@@ -32918,7 +31551,6 @@ _actions13 = new WeakMap();
 __name(_TranscriptInfo, "TranscriptInfo");
 var TranscriptInfo = _TranscriptInfo;
 
-// dist/src/parser/ytmusic/index.js
 var ytmusic_exports = {};
 __export(ytmusic_exports, {
   Album: () => Album,
@@ -32933,7 +31565,6 @@ __export(ytmusic_exports, {
   TrackInfo: () => TrackInfo_default
 });
 
-// dist/src/parser/ytmusic/Album.js
 var _page10;
 var _Album = class _Album {
   constructor(response) {
@@ -32961,7 +31592,6 @@ _page10 = new WeakMap();
 __name(_Album, "Album");
 var Album = _Album;
 
-// dist/src/parser/ytmusic/Artist.js
 var _page11, _actions14;
 var _Artist = class _Artist {
   constructor(response, actions) {
@@ -33002,7 +31632,6 @@ _actions14 = new WeakMap();
 __name(_Artist, "Artist");
 var Artist = _Artist;
 
-// dist/src/parser/ytmusic/Explore.js
 var _page12;
 var _Explore = class _Explore {
   constructor(response) {
@@ -33028,7 +31657,6 @@ _page12 = new WeakMap();
 __name(_Explore, "Explore");
 var Explore = _Explore;
 
-// dist/src/parser/ytmusic/HomeFeed.js
 var _page13, _actions15, _continuation5;
 var _HomeFeed2 = class _HomeFeed2 {
   constructor(response, actions) {
@@ -33054,9 +31682,6 @@ var _HomeFeed2 = class _HomeFeed2 {
     __privateSet(this, _continuation5, (_e = tab.content) == null ? void 0 : _e.as(SectionList).continuation);
     this.sections = (_f = tab.content) == null ? void 0 : _f.as(SectionList).contents.as(MusicCarouselShelf, MusicTasteBuilderShelf);
   }
-  /**
-   * Retrieves home feed continuation.
-   */
   async getContinuation() {
     if (!__privateGet(this, _continuation5))
       throw new InnertubeError("Continuation not found.");
@@ -33102,7 +31727,6 @@ _continuation5 = new WeakMap();
 __name(_HomeFeed2, "HomeFeed");
 var HomeFeed2 = _HomeFeed2;
 
-// dist/src/parser/ytmusic/Library.js
 var _page14, _actions16, _continuation6;
 var _Library2 = class _Library2 {
   constructor(response, actions) {
@@ -33119,9 +31743,6 @@ var _Library2 = class _Library2 {
     this.contents = (_c = section_list == null ? void 0 : section_list.contents) == null ? void 0 : _c.as(Grid, MusicShelf);
     __privateSet(this, _continuation6, (_e = (_d = this.contents) == null ? void 0 : _d.find((list) => list.continuation)) == null ? void 0 : _e.continuation);
   }
-  /**
-   * Applies given sort option to the library items.
-   */
   async applySort(sort_by) {
     var _a2, _b2, _c, _d, _e, _f, _g, _h, _i;
     let target_item;
@@ -33153,9 +31774,6 @@ var _Library2 = class _Library2 {
     this.contents = (_i = (_h = response.continuation_contents) == null ? void 0 : _h.as(SectionListContinuation).contents) == null ? void 0 : _i.as(Grid, MusicShelf);
     return this;
   }
-  /**
-   * Applies given filter to the library.
-   */
   async applyFilter(filter) {
     var _a2, _b2, _c;
     let target_chip;
@@ -33173,9 +31791,6 @@ var _Library2 = class _Library2 {
     const response = await target_cmd.call(__privateGet(this, _actions16), { client: "YTMUSIC" });
     return new _Library2(response, __privateGet(this, _actions16));
   }
-  /**
-   * Retrieves continuation of the library items.
-   */
   async getContinuation() {
     if (!__privateGet(this, _continuation6))
       throw new InnertubeError("No continuation available");
@@ -33243,7 +31858,6 @@ _continuation7 = new WeakMap();
 __name(_LibraryContinuation, "LibraryContinuation");
 var LibraryContinuation = _LibraryContinuation;
 
-// dist/src/parser/ytmusic/Playlist.js
 var _page16, _actions18, _continuation8, _last_fetched_suggestions, _suggestions_continuation, _Playlist_instances2, fetchSuggestions_fn;
 var _Playlist3 = class _Playlist3 {
   constructor(response, actions) {
@@ -33280,9 +31894,6 @@ var _Playlist3 = class _Playlist3 {
       __privateSet(this, _continuation8, (_h = this.contents) == null ? void 0 : _h.firstOfType(ContinuationItem));
     }
   }
-  /**
-   * Retrieves playlist items continuation.
-   */
   async getContinuation() {
     if (!__privateGet(this, _continuation8))
       throw new InnertubeError("Continuation not found.");
@@ -33297,9 +31908,6 @@ var _Playlist3 = class _Playlist3 {
     }
     return new _Playlist3(response, __privateGet(this, _actions18));
   }
-  /**
-   * Retrieves related playlists
-   */
   async getRelated() {
     var _a2, _b2, _c, _d;
     const target_section_list = (_a2 = __privateGet(this, _page16).contents_memo) == null ? void 0 : _a2.getType(SectionList).find((section_list) => section_list.continuation);
@@ -33347,7 +31955,7 @@ _continuation8 = new WeakMap();
 _last_fetched_suggestions = new WeakMap();
 _suggestions_continuation = new WeakMap();
 _Playlist_instances2 = new WeakSet();
-fetchSuggestions_fn = /* @__PURE__ */ __name(async function() {
+fetchSuggestions_fn = __name(async function() {
   var _a2, _b2, _c, _d;
   const target_section_list = (_a2 = __privateGet(this, _page16).contents_memo) == null ? void 0 : _a2.getType(SectionList).find((section_list) => section_list.continuation);
   const continuation = __privateGet(this, _suggestions_continuation) || (target_section_list == null ? void 0 : target_section_list.continuation);
@@ -33373,7 +31981,6 @@ fetchSuggestions_fn = /* @__PURE__ */ __name(async function() {
 __name(_Playlist3, "Playlist");
 var Playlist3 = _Playlist3;
 
-// dist/src/parser/ytmusic/Recap.js
 var _page17, _actions19;
 var _Recap = class _Recap {
   constructor(response, actions) {
@@ -33391,9 +31998,6 @@ var _Recap = class _Recap {
       throw new InnertubeError("Target tab not found");
     this.sections = (_g = tab.content) == null ? void 0 : _g.as(SectionList).contents.as(ItemSection, MusicCarouselShelf, Message);
   }
-  /**
-   * Retrieves recap playlist.
-   */
   async getPlaylist() {
     if (!this.header)
       throw new InnertubeError("Header not found");
@@ -33412,7 +32016,6 @@ _actions19 = new WeakMap();
 __name(_Recap, "Recap");
 var Recap = _Recap;
 
-// dist/src/parser/ytmusic/Search.js
 var _page18, _actions20, _continuation9;
 var _Search2 = class _Search2 {
   constructor(response, actions, is_filtered) {
@@ -33438,9 +32041,6 @@ var _Search2 = class _Search2 {
       __privateSet(this, _continuation9, (_c = this.contents.firstOfType(MusicShelf)) == null ? void 0 : _c.continuation);
     }
   }
-  /**
-   * Loads more items for the given shelf.
-   */
   async getMore(shelf) {
     if (!shelf || !shelf.endpoint)
       throw new InnertubeError("Cannot retrieve more items for this shelf because it does not have an endpoint.");
@@ -33449,9 +32049,6 @@ var _Search2 = class _Search2 {
       throw new InnertubeError("Endpoint did not return any data");
     return new _Search2(response, __privateGet(this, _actions20), true);
   }
-  /**
-   * Retrieves search continuation. Only available for filtered searches and shelf continuations.
-   */
   async getContinuation() {
     if (!__privateGet(this, _continuation9))
       throw new InnertubeError("Continuation not found.");
@@ -33461,9 +32058,6 @@ var _Search2 = class _Search2 {
     });
     return new SearchContinuation(__privateGet(this, _actions20), response);
   }
-  /**
-   * Applies given filter to the search.
-   */
   async applyFilter(target_filter) {
     var _a2, _b2;
     let cloud_chip;
@@ -33567,7 +32161,6 @@ _page19 = new WeakMap();
 __name(_SearchContinuation, "SearchContinuation");
 var SearchContinuation = _SearchContinuation;
 
-// dist/src/parser/ytmusic/TrackInfo.js
 var _TrackInfo = class _TrackInfo extends MediaInfo {
   constructor(data, actions, cpn) {
     var _a2, _b2, _c;
@@ -33583,9 +32176,6 @@ var _TrackInfo = class _TrackInfo extends MediaInfo {
       this.player_overlays = (_c = next.player_overlays) == null ? void 0 : _c.item().as(PlayerOverlay);
     }
   }
-  /**
-   * Retrieves contents of the given tab.
-   */
   async getTab(title_or_page_type) {
     var _a2, _b2;
     if (!this.tabs)
@@ -33605,9 +32195,6 @@ var _TrackInfo = class _TrackInfo extends MediaInfo {
       throw new InnertubeError("Page contents was empty", page);
     return page.contents.item().as(SectionList).contents;
   }
-  /**
-   * Retrieves up next.
-   */
   async getUpNext(automix = true) {
     var _a2, _b2;
     const music_queue = await this.getTab("Up next");
@@ -33629,9 +32216,6 @@ var _TrackInfo = class _TrackInfo extends MediaInfo {
     }
     return playlist_panel;
   }
-  /**
-   * Retrieves up next continuation relative to current TrackInfo.
-   */
   async getUpNextContinuation(playlistPanel) {
     var _a2;
     if (!this.current_video_endpoint)
@@ -33646,28 +32230,16 @@ var _TrackInfo = class _TrackInfo extends MediaInfo {
       throw new InnertubeError("No PlaylistPanel Continuation available.", response);
     return playlistCont;
   }
-  /**
-   * Retrieves related content.
-   */
   async getRelated() {
     return await this.getTab("MUSIC_PAGE_TYPE_TRACK_RELATED");
   }
-  /**
-   * Retrieves lyrics.
-   */
   async getLyrics() {
     const tab = await this.getTab("MUSIC_PAGE_TYPE_TRACK_LYRICS");
     return tab.firstOfType(MusicDescriptionShelf);
   }
-  /**
-   * Adds the song to the watch history.
-   */
   async addToWatchHistory() {
     return super.addToWatchHistory(Constants_exports.CLIENTS.YTMUSIC.NAME, Constants_exports.CLIENTS.YTMUSIC.VERSION, "https://music.");
   }
-  /**
-   * Updates the watch time of the song.
-   */
   async updateWatchTime(startTime) {
     return super.updateWatchTime(startTime, Constants_exports.CLIENTS.YTMUSIC.NAME, Constants_exports.CLIENTS.YTMUSIC.VERSION, "https://music.");
   }
@@ -33679,7 +32251,6 @@ __name(_TrackInfo, "TrackInfo");
 var TrackInfo = _TrackInfo;
 var TrackInfo_default = TrackInfo;
 
-// dist/src/parser/ytkids/index.js
 var ytkids_exports = {};
 __export(ytkids_exports, {
   Channel: () => Channel3,
@@ -33688,7 +32259,6 @@ __export(ytkids_exports, {
   VideoInfo: () => VideoInfo2
 });
 
-// dist/src/parser/ytkids/Channel.js
 var _Channel3 = class _Channel3 extends Feed {
   constructor(actions, data, already_parsed = false) {
     var _a2, _b2;
@@ -33698,9 +32268,6 @@ var _Channel3 = class _Channel3 extends Feed {
     this.header = (_a2 = this.page.header) == null ? void 0 : _a2.item().as(C4TabbedHeader);
     this.contents = this.memo.getType(ItemSection)[0] || ((_b2 = this.page.continuation_contents) == null ? void 0 : _b2.as(ItemSectionContinuation));
   }
-  /**
-   * Retrieves next batch of content.
-   */
   async getContinuation() {
     if (!this.contents)
       throw new Error("No continuation available.");
@@ -33721,7 +32288,6 @@ var _Channel3 = class _Channel3 extends Feed {
 __name(_Channel3, "Channel");
 var Channel3 = _Channel3;
 
-// dist/src/parser/ytkids/HomeFeed.js
 var _HomeFeed3 = class _HomeFeed3 extends Feed {
   constructor(actions, data, already_parsed = false) {
     var _a2, _b2;
@@ -33731,10 +32297,6 @@ var _HomeFeed3 = class _HomeFeed3 extends Feed {
     this.header = (_a2 = this.page.header) == null ? void 0 : _a2.item().as(KidsCategoriesHeader);
     this.contents = (_b2 = this.page.contents) == null ? void 0 : _b2.item().as(KidsHomeScreen);
   }
-  /**
-   * Retrieves the contents of the given category tab. Use {@link HomeFeed.categories} to get a list of available categories.
-   * @param tab - The tab to select
-   */
   async selectCategoryTab(tab) {
     var _a2;
     let target_tab;
@@ -33758,7 +32320,6 @@ var _HomeFeed3 = class _HomeFeed3 extends Feed {
 __name(_HomeFeed3, "HomeFeed");
 var HomeFeed3 = _HomeFeed3;
 
-// dist/src/parser/ytkids/Search.js
 var _Search3 = class _Search3 extends Feed {
   constructor(actions, data) {
     super(actions, data);
@@ -33774,7 +32335,6 @@ var _Search3 = class _Search3 extends Feed {
 __name(_Search3, "Search");
 var Search3 = _Search3;
 
-// dist/src/parser/ytkids/VideoInfo.js
 var _VideoInfo2 = class _VideoInfo2 extends MediaInfo {
   constructor(data, actions, cpn) {
     var _a2, _b2, _c, _d, _e;
@@ -33798,13 +32358,11 @@ var _VideoInfo2 = class _VideoInfo2 extends MediaInfo {
 __name(_VideoInfo2, "VideoInfo");
 var VideoInfo2 = _VideoInfo2;
 
-// dist/src/parser/ytshorts/index.js
 var ytshorts_exports = {};
 __export(ytshorts_exports, {
   ShortFormVideoInfo: () => ShortFormVideoInfo
 });
 
-// dist/src/parser/ytshorts/ShortFormVideoInfo.js
 var _watch_next_continuation2;
 var _ShortFormVideoInfo = class _ShortFormVideoInfo extends MediaInfo {
   constructor(data, actions, cpn, reel_watch_sequence_response) {
@@ -33835,9 +32393,6 @@ var _ShortFormVideoInfo = class _ShortFormVideoInfo extends MediaInfo {
     __privateSet(this, _watch_next_continuation2, (_a2 = response.continuation_endpoint) == null ? void 0 : _a2.as(ContinuationCommand2));
     return this;
   }
-  /**
-   * Checks if continuation is available for the watch next feed.
-   */
   get wn_has_continuation() {
     return !!__privateGet(this, _watch_next_continuation2);
   }
@@ -33846,7 +32401,6 @@ _watch_next_continuation2 = new WeakMap();
 __name(_ShortFormVideoInfo, "ShortFormVideoInfo");
 var ShortFormVideoInfo = _ShortFormVideoInfo;
 
-// dist/src/parser/classes/misc/Author.js
 var _Author = class _Author {
   constructor(item, badges, thumbs, id) {
     __publicField(this, "id");
@@ -33929,7 +32483,6 @@ var _Author = class _Author {
 __name(_Author, "Author");
 var Author = _Author;
 
-// dist/src/utils/user-agents.js
 var user_agents_default = {
   "desktop": [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.0.0",
@@ -33989,7 +32542,6 @@ var user_agents_default = {
   ]
 };
 
-// dist/src/utils/Utils.js
 var TAG_2 = "Utils";
 var shim;
 var _Platform = class _Platform {
@@ -34014,7 +32566,7 @@ var _InnertubeError = class _InnertubeError extends Error {
     if (info2) {
       this.info = info2;
     }
-    this.date = /* @__PURE__ */ new Date();
+    this.date = new Date();
     this.version = package_default.version;
   }
 };
@@ -34073,7 +32625,7 @@ function getRandomUserAgent(type) {
 __name(getRandomUserAgent, "getRandomUserAgent");
 async function generateSidAuth(sid) {
   const youtube = "https://www.youtube.com";
-  const timestamp = Math.floor((/* @__PURE__ */ new Date()).getTime() / 1e3);
+  const timestamp = Math.floor(( new Date()).getTime() / 1e3);
   const input = [timestamp, sid, youtube].join(" ");
   const gen_hash = await Platform.shim.sha1Hash(input);
   return ["SAPISIDHASH", [timestamp, gen_hash].join("_")].join(" ");
@@ -34149,18 +32701,15 @@ async function* streamToIterable(stream) {
   }
 }
 __name(streamToIterable, "streamToIterable");
-var debugFetch = /* @__PURE__ */ __name((input, init) => {
+var debugFetch = __name((input, init) => {
   const url = typeof input === "string" ? new URL(input) : input instanceof URL ? input : new URL(input.url);
   const headers = (init == null ? void 0 : init.headers) ? new Headers(init.headers) : input instanceof Request ? input.headers : new Headers();
   const arr_headers = [...headers];
   const body_contents = (init == null ? void 0 : init.body) ? typeof init.body === "string" ? headers.get("content-type") === "application/json" ? JSON.stringify(JSON.parse(init.body), null, 2) : (
-    // Body is string and json
     init.body
   ) : (
-    // Body is string
     "    <binary>"
   ) : (
-    // Body is not string
     "    (none)"
   );
   const headers_serialized = arr_headers.length > 0 ? `${arr_headers.map(([key, value]) => `    ${key}: ${value}`).join("\n")}` : "    (none)";
@@ -34229,7 +32778,6 @@ return process("${n || ""}", "${sp || ""}", "${s || ""}");`;
 }
 __name(getNsigProcessorFn, "getNsigProcessorFn");
 
-// dist/src/platform/polyfills/web-crypto.js
 async function sha1Hash(str) {
   const byteToHex = [
     "00",
@@ -34501,13 +33049,11 @@ async function sha1Hash(str) {
 }
 __name(sha1Hash, "sha1Hash");
 
-// dist/src/platform/jsruntime/default.js
 function evaluate(_data24, _env) {
   throw new Error("To decipher URLs, you must provide your own JavaScript evaluator. See https://ytjs.dev/guide/getting-started.html#providing-a-custom-javascript-interpreter for more details.");
 }
 __name(evaluate, "evaluate");
 
-// dist/src/core/Actions.js
 var _Actions_instances, isBrowse_fn, needsLogin_fn;
 var _Actions = class _Actions {
   constructor(session) {
@@ -34515,12 +33061,6 @@ var _Actions = class _Actions {
     __publicField(this, "session");
     this.session = session;
   }
-  /**
-   * Makes calls to the playback tracking API.
-   * @param url - The URL to call.
-   * @param client - The client to use.
-   * @param params - Call parameters.
-   */
   async stats(url, client, params) {
     const s_url = new URL(url);
     s_url.searchParams.set("ver", "2");
@@ -34597,10 +33137,10 @@ var _Actions = class _Actions {
   }
 };
 _Actions_instances = new WeakSet();
-isBrowse_fn = /* @__PURE__ */ __name(function(response) {
+isBrowse_fn = __name(function(response) {
   return "on_response_received_actions" in response;
 }, "#isBrowse");
-needsLogin_fn = /* @__PURE__ */ __name(function(id) {
+needsLogin_fn = __name(function(id) {
   return [
     "FElibrary",
     "FEhistory",
@@ -34618,7 +33158,6 @@ needsLogin_fn = /* @__PURE__ */ __name(function(id) {
 __name(_Actions, "Actions");
 var Actions = _Actions;
 
-// dist/src/core/OAuth2.js
 var TAG3 = "OAuth2";
 var _session2, _OAuth2_instances, loadFromCache_fn, http_get;
 var _OAuth2 = class _OAuth2 {
@@ -34829,7 +33368,7 @@ var _OAuth2 = class _OAuth2 {
 };
 _session2 = new WeakMap();
 _OAuth2_instances = new WeakSet();
-loadFromCache_fn = /* @__PURE__ */ __name(async function() {
+loadFromCache_fn = __name(async function() {
   var _a2;
   const data = await ((_a2 = __privateGet(this, _session2).cache) == null ? void 0 : _a2.get("youtubei_oauth_credentials"));
   if (!data)
@@ -34840,13 +33379,12 @@ loadFromCache_fn = /* @__PURE__ */ __name(async function() {
   __privateGet(this, _session2).emit("auth", { credentials });
   return true;
 }, "#loadFromCache");
-http_get = /* @__PURE__ */ __name(function() {
+http_get = __name(function() {
   return __privateGet(this, _session2).http;
 }, "#http");
 __name(_OAuth2, "OAuth2");
 var OAuth2 = _OAuth2;
 
-// dist/src/core/Player.js
 var TAG4 = "Player";
 var _Player = class _Player {
   constructor(player_id, signature_timestamp, data) {
@@ -35049,7 +33587,6 @@ ${getNsigProcessorFn(eval_args.n, eval_args.sp, eval_args.sig)}`;
 __name(_Player, "Player");
 var Player = _Player;
 
-// dist/src/core/Session.js
 var ClientType = {
   WEB: "WEB",
   MWEB: "MWEB",
@@ -35105,11 +33642,6 @@ var _Session = class _Session extends EventEmitterLike {
     const { context, api_key, api_version, account_index, config_data } = await _Session.getSessionData(options.lang, options.location, options.account_index, options.visitor_data, options.user_agent, options.enable_safety_mode, options.generate_session_locally, options.fail_fast, options.device_category, options.client_type, options.timezone, options.fetch, options.on_behalf_of_user, options.cache, options.enable_session_cache, options.po_token, options.retrieve_innertube_config);
     return new _Session(context, api_key, api_version, account_index, config_data, options.retrieve_player === false ? void 0 : await Player.create(options.cache, options.fetch, options.po_token, options.player_id), options.cookie, options.fetch, options.cache, options.po_token);
   }
-  /**
-   * Retrieves session data from cache.
-   * @param cache - A valid cache implementation.
-   * @param session_args - User provided session arguments.
-   */
   static async fromCache(cache, session_args) {
     const buffer = await cache.get("innertube_session_data");
     if (!buffer)
@@ -35255,7 +33787,7 @@ var _Session = class _Session extends EventEmitterLike {
   }
   async signIn(credentials) {
     return new Promise(async (resolve, reject) => {
-      const error_handler = /* @__PURE__ */ __name((err2) => reject(err2), "error_handler");
+      const error_handler = __name((err2) => reject(err2), "error_handler");
       this.once("auth-error", error_handler);
       this.once("auth", () => {
         this.off("auth-error", error_handler);
@@ -35269,9 +33801,6 @@ var _Session = class _Session extends EventEmitterLike {
       }
     });
   }
-  /**
-   * Signs out of the current account and revokes the credentials.
-   */
   async signOut() {
     if (!this.logged_in)
       throw new InnertubeError("You must be signed in to perform this operation.");
@@ -35290,7 +33819,7 @@ var _Session = class _Session extends EventEmitterLike {
   }
 };
 _Session_static = new WeakSet();
-storeSession_fn = /* @__PURE__ */ __name(async function(session_data, cache) {
+storeSession_fn = __name(async function(session_data, cache) {
   if (!cache)
     return;
   Log_exports.info(TAG5, "Compressing and caching session data.");
@@ -35300,7 +33829,7 @@ storeSession_fn = /* @__PURE__ */ __name(async function(session_data, cache) {
   });
   await cache.set("innertube_session_data", buffer);
 }, "#storeSession");
-getSessionData_fn = /* @__PURE__ */ __name(async function(options, fetch = Platform.shim.fetch) {
+getSessionData_fn = __name(async function(options, fetch = Platform.shim.fetch) {
   var _a2;
   let visitor_id = generateRandomString(11);
   if (options.visitor_data)
@@ -35349,7 +33878,7 @@ getSessionData_fn = /* @__PURE__ */ __name(async function(options, fetch = Platf
   };
   return { context_data: context_info, api_key, api_version };
 }, "#getSessionData");
-buildContext_fn = /* @__PURE__ */ __name(function(args) {
+buildContext_fn = __name(function(args) {
   const context = {
     client: {
       hl: args.hl || "en",
@@ -35374,7 +33903,7 @@ buildContext_fn = /* @__PURE__ */ __name(function(args) {
       deviceModel: args.device_model,
       browserName: args.browser_name,
       browserVersion: args.browser_version,
-      utcOffsetMinutes: -Math.floor((/* @__PURE__ */ new Date()).getTimezoneOffset()),
+      utcOffsetMinutes: -Math.floor(( new Date()).getTimezoneOffset()),
       memoryTotalKbytes: "8000000",
       rolloutToken: args.rollout_token,
       deviceExperimentId: args.device_experiment_id,
@@ -35400,7 +33929,7 @@ buildContext_fn = /* @__PURE__ */ __name(function(args) {
     context.user.onBehalfOfUser = args.on_behalf_of_user;
   return context;
 }, "#buildContext");
-getVisitorID_fn = /* @__PURE__ */ __name(function(visitor_data) {
+getVisitorID_fn = __name(function(visitor_data) {
   const decoded_visitor_data = ProtoUtils_exports.decodeVisitorData(visitor_data);
   return decoded_visitor_data.id;
 }, "#getVisitorID");
@@ -35408,7 +33937,6 @@ __privateAdd(_Session, _Session_static);
 __name(_Session, "Session");
 var Session = _Session;
 
-// dist/src/core/clients/index.js
 var clients_exports = {};
 __export(clients_exports, {
   Kids: () => Kids,
@@ -35416,7 +33944,6 @@ __export(clients_exports, {
   Studio: () => Studio
 });
 
-// dist/src/core/clients/Kids.js
 var _session3;
 var _Kids = class _Kids {
   constructor(session) {
@@ -35470,12 +33997,6 @@ var _Kids = class _Kids {
     const response = await browse_endpoint.call(__privateGet(this, _session3).actions, { client: "YTKIDS" });
     return new HomeFeed3(__privateGet(this, _session3).actions, response);
   }
-  /**
-   * Retrieves the list of supervised accounts that the signed-in user has
-   * access to, and blocks the given channel for each of them.
-   * @param channel_id - The channel id to block.
-   * @returns A list of API responses.
-   */
   async blockChannel(channel_id) {
     var _a2, _b2;
     const session = __privateGet(this, _session3);
@@ -35509,7 +34030,6 @@ _session3 = new WeakMap();
 __name(_Kids, "Kids");
 var Kids = _Kids;
 
-// dist/src/core/clients/Music.js
 var _session4, _actions22, _Music_instances, fetchInfoFromVideoId_fn, fetchInfoFromEndpoint_fn;
 var _Music = class _Music {
   constructor(session) {
@@ -35519,11 +34039,6 @@ var _Music = class _Music {
     __privateSet(this, _session4, session);
     __privateSet(this, _actions22, session.actions);
   }
-  /**
-   * Retrieves track info. Passing a list item of type MusicTwoRowItem automatically starts a radio.
-   * @param target - Video id or a list item.
-   * @param options - Options for fetching video info.
-   */
   getInfo(target, options) {
     var _a2, _b2, _c;
     if (target instanceof MusicTwoRowItem) {
@@ -35672,7 +34187,7 @@ var _Music = class _Music {
 _session4 = new WeakMap();
 _actions22 = new WeakMap();
 _Music_instances = new WeakSet();
-fetchInfoFromVideoId_fn = /* @__PURE__ */ __name(async function(video_id, options) {
+fetchInfoFromVideoId_fn = __name(async function(video_id, options) {
   var _a2;
   const payload = { videoId: video_id, racyCheckOk: true, contentCheckOk: true };
   const watch_endpoint = new NavigationEndpoint({ watchEndpoint: payload });
@@ -35703,7 +34218,7 @@ fetchInfoFromVideoId_fn = /* @__PURE__ */ __name(async function(video_id, option
   const cpn = generateRandomString(16);
   return new TrackInfo_default(response, __privateGet(this, _actions22), cpn);
 }, "#fetchInfoFromVideoId");
-fetchInfoFromEndpoint_fn = /* @__PURE__ */ __name(async function(endpoint, options) {
+fetchInfoFromEndpoint_fn = __name(async function(endpoint, options) {
   var _a2;
   if (!endpoint)
     throw new Error("This item does not have an endpoint.");
@@ -35740,7 +34255,6 @@ fetchInfoFromEndpoint_fn = /* @__PURE__ */ __name(async function(endpoint, optio
 __name(_Music, "Music");
 var Music = _Music;
 
-// dist/protos/generated/youtube/api/pfiinnertube/capability_info.js
 function createBaseCapabilityInfo() {
   return { profile: void 0, supportedCapabilities: [], disabledCapabilities: [], snapshot: void 0 };
 }
@@ -35860,7 +34374,6 @@ var InnerTubeCapability = {
   }
 };
 
-// dist/protos/generated/youtube/api/pfiinnertube/client_info.js
 function createBaseClientInfo() {
   return {
     hl: void 0,
@@ -38135,7 +36648,6 @@ function longToNumber(int64) {
 }
 __name(longToNumber, "longToNumber");
 
-// dist/protos/generated/youtube/api/pfiinnertube/attestation_response_data.js
 function createBaseAttestationResponseData() {
   return {
     challenge: void 0,
@@ -38283,7 +36795,6 @@ function longToNumber2(int64) {
 }
 __name(longToNumber2, "longToNumber");
 
-// dist/protos/generated/youtube/api/pfiinnertube/request_info.js
 function createBaseRequestInfo() {
   return {
     thirdPartyDigest: void 0,
@@ -38621,7 +37132,6 @@ var RequestInfo_ReauthRequestInfo = {
   }
 };
 
-// dist/protos/generated/youtube/api/pfiinnertube/third_party_info.js
 function createBaseThirdPartyInfo() {
   return {
     developerKey: void 0,
@@ -38768,7 +37278,6 @@ var ThirdPartyInfo_EmbeddedPlayerContext = {
   }
 };
 
-// dist/protos/generated/youtube/api/pfiinnertube/user_info.js
 function createBaseUserInfo() {
   return {
     onBehalfOfUser: void 0,
@@ -38990,7 +37499,6 @@ var UserInfo_CredentialTransferToken = {
   }
 };
 
-// dist/protos/generated/youtube/api/pfiinnertube/innertube_context.js
 function createBaseInnerTubeContext() {
   return {
     client: void 0,
@@ -39342,7 +37850,6 @@ var InnerTubeContext_AdSignalsInfo = {
   }
 };
 
-// dist/protos/generated/youtube/api/pfiinnertube/metadata_update_request.js
 function createBaseMetadataUpdateRequest() {
   return {
     context: void 0,
@@ -40020,7 +38527,6 @@ function longToNumber3(int64) {
 }
 __name(longToNumber3, "longToNumber");
 
-// dist/src/core/clients/Studio.js
 var _session5, _Studio_instances, getInitialUploadData_fn, uploadVideo_fn, setVideoMetadata_fn;
 var _Studio = class _Studio {
   constructor(session) {
@@ -40028,24 +38534,6 @@ var _Studio = class _Studio {
     __privateAdd(this, _session5);
     __privateSet(this, _session5, session);
   }
-  /**
-   * Updates the metadata of a video.
-   * @example
-   * ```ts
-   * const videoId = 'abcdefg';
-   * const thumbnail = fs.readFileSync('./my_awesome_thumbnail.jpg');
-   *
-   * const response = await yt.studio.updateVideoMetadata(videoId, {
-   *   tags: [ 'astronomy', 'NASA', 'APOD' ],
-   *   title: 'Artemis Mission',
-   *   description: 'A nicely written description...',
-   *   category: 27,
-   *   license: 'creative_commons',
-   *   thumbnail,
-   *   // ...
-   * });
-   * ```
-   */
   async updateVideoMetadata(video_id, metadata) {
     var _a2;
     const session = __privateGet(this, _session5);
@@ -40128,14 +38616,6 @@ var _Studio = class _Studio {
       serialized_data: writer.finish()
     });
   }
-  /**
-   * Uploads a video to YouTube.
-   * @example
-   * ```ts
-   * const file = fs.readFileSync('./my_awesome_video.mp4');
-   * const response = await yt.studio.upload(file.buffer, { title: 'Wow!' });
-   * ```
-   */
   async upload(file, metadata = {}) {
     if (!__privateGet(this, _session5).logged_in)
       throw new InnertubeError("You must be signed in to perform this operation.");
@@ -40148,7 +38628,7 @@ var _Studio = class _Studio {
 };
 _session5 = new WeakMap();
 _Studio_instances = new WeakSet();
-getInitialUploadData_fn = /* @__PURE__ */ __name(async function() {
+getInitialUploadData_fn = __name(async function() {
   const frontend_upload_id = `innertube_android:${Platform.shim.uuidv4()}:0:v=3,api=1,cf=3`;
   const payload = {
     frontendUploadId: frontend_upload_id,
@@ -40178,7 +38658,7 @@ getInitialUploadData_fn = /* @__PURE__ */ __name(async function() {
     chunk_granularity: response.headers.get("x-goog-upload-chunk-granularity")
   };
 }, "#getInitialUploadData");
-uploadVideo_fn = /* @__PURE__ */ __name(async function(upload_url, file) {
+uploadVideo_fn = __name(async function(upload_url, file) {
   const response = await __privateGet(this, _session5).http.fetch_function(upload_url, {
     method: "POST",
     headers: {
@@ -40193,7 +38673,7 @@ uploadVideo_fn = /* @__PURE__ */ __name(async function(upload_url, file) {
     throw new InnertubeError("Could not upload video");
   return await response.json();
 }, "#uploadVideo");
-setVideoMetadata_fn = /* @__PURE__ */ __name(async function(initial_data, upload_result, metadata) {
+setVideoMetadata_fn = __name(async function(initial_data, upload_result, metadata) {
   return await __privateGet(this, _session5).actions.execute("/upload/createvideo", {
     resourceId: {
       scottyResourceId: {
@@ -40221,7 +38701,6 @@ setVideoMetadata_fn = /* @__PURE__ */ __name(async function(initial_data, upload
 __name(_Studio, "Studio");
 var Studio = _Studio;
 
-// dist/src/core/managers/index.js
 var managers_exports = {};
 __export(managers_exports, {
   AccountManager: () => AccountManager,
@@ -40229,7 +38708,6 @@ __export(managers_exports, {
   PlaylistManager: () => PlaylistManager
 });
 
-// dist/src/core/managers/AccountManager.js
 var _actions23;
 var _AccountManager = class _AccountManager {
   constructor(actions) {
@@ -40255,9 +38733,6 @@ var _AccountManager = class _AccountManager {
     const response = await get_accounts_list_endpoint.call(__privateGet(this, _actions23), { client: "TV" });
     return new AccountInfo(response);
   }
-  /**
-   * Gets YouTube settings.
-   */
   async getSettings() {
     const browse_endpoint = new NavigationEndpoint({ browseEndpoint: { browseId: "SPaccount_overview" } });
     const response = await browse_endpoint.call(__privateGet(this, _actions23));
@@ -40268,7 +38743,6 @@ _actions23 = new WeakMap();
 __name(_AccountManager, "AccountManager");
 var AccountManager = _AccountManager;
 
-// dist/src/core/managers/PlaylistManager.js
 var _actions24, _PlaylistManager_instances, getPlaylist_fn;
 var _PlaylistManager = class _PlaylistManager {
   constructor(actions) {
@@ -40276,11 +38750,6 @@ var _PlaylistManager = class _PlaylistManager {
     __privateAdd(this, _actions24);
     __privateSet(this, _actions24, actions);
   }
-  /**
-   * Creates a playlist.
-   * @param title - The title of the playlist.
-   * @param video_ids - An array of video IDs to add to the playlist.
-   */
   async create(title, video_ids) {
     throwIfMissing({ title, video_ids });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40299,10 +38768,6 @@ var _PlaylistManager = class _PlaylistManager {
       data: response.data
     };
   }
-  /**
-   * Deletes a given playlist.
-   * @param playlist_id - The playlist ID.
-   */
   async delete(playlist_id) {
     throwIfMissing({ playlist_id });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40320,10 +38785,6 @@ var _PlaylistManager = class _PlaylistManager {
       data: response.data
     };
   }
-  /**
-   * Adds a given playlist to the library of a user.
-   * @param playlist_id - The playlist ID.
-   */
   async addToLibrary(playlist_id) {
     throwIfMissing({ playlist_id });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40336,10 +38797,6 @@ var _PlaylistManager = class _PlaylistManager {
     });
     return await like_playlist_endpoint.call(__privateGet(this, _actions24));
   }
-  /**
-   * Remove a given playlist to the library of a user.
-   * @param playlist_id - The playlist ID.
-   */
   async removeFromLibrary(playlist_id) {
     throwIfMissing({ playlist_id });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40352,11 +38809,6 @@ var _PlaylistManager = class _PlaylistManager {
     });
     return await remove_like_playlist_endpoint.call(__privateGet(this, _actions24));
   }
-  /**
-   * Adds videos to a given playlist.
-   * @param playlist_id - The playlist ID.
-   * @param video_ids - An array of video IDs to add to the playlist.
-   */
   async addVideos(playlist_id, video_ids) {
     throwIfMissing({ playlist_id, video_ids });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40374,15 +38826,8 @@ var _PlaylistManager = class _PlaylistManager {
     return {
       playlist_id,
       action_result: response.data.actions
-      // TODO: implement actions in the parser
     };
   }
-  /**
-   * Removes videos from a given playlist.
-   * @param playlist_id - The playlist ID.
-   * @param video_ids - An array of video IDs to remove from the playlist.
-   * @param use_set_video_ids - Option to remove videos using set video IDs.
-   */
   async removeVideos(playlist_id, video_ids, use_set_video_ids = false) {
     throwIfMissing({ playlist_id, video_ids });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40391,7 +38836,7 @@ var _PlaylistManager = class _PlaylistManager {
     if (!playlist.info.is_editable)
       throw new InnertubeError("This playlist cannot be edited.", playlist_id);
     const payload = { playlistId: playlist_id, actions: [] };
-    const getSetVideoIds = /* @__PURE__ */ __name(async (pl) => {
+    const getSetVideoIds = __name(async (pl) => {
       const key_id = use_set_video_ids ? "set_video_id" : "id";
       const videos = pl.videos.filter((video) => video_ids.includes(video.key(key_id).string()));
       videos.forEach((video) => payload.actions.push({
@@ -40411,15 +38856,8 @@ var _PlaylistManager = class _PlaylistManager {
     return {
       playlist_id,
       action_result: response.data.actions
-      // TODO: implement actions in the parser
     };
   }
-  /**
-   * Moves a video to a new position within a given playlist.
-   * @param playlist_id - The playlist ID.
-   * @param moved_video_id - The video ID to move.
-   * @param predecessor_video_id - The video ID to move the moved video before.
-   */
   async moveVideo(playlist_id, moved_video_id, predecessor_video_id) {
     throwIfMissing({ playlist_id, moved_video_id, predecessor_video_id });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40429,7 +38867,7 @@ var _PlaylistManager = class _PlaylistManager {
       throw new InnertubeError("This playlist cannot be edited.", playlist_id);
     const payload = { playlistId: playlist_id, actions: [] };
     let set_video_id_0, set_video_id_1;
-    const getSetVideoIds = /* @__PURE__ */ __name(async (pl) => {
+    const getSetVideoIds = __name(async (pl) => {
       const video_0 = pl.videos.find((video) => moved_video_id === video.key("id").string());
       const video_1 = pl.videos.find((video) => predecessor_video_id === video.key("id").string());
       set_video_id_0 = set_video_id_0 || (video_0 == null ? void 0 : video_0.key("set_video_id").string());
@@ -40450,14 +38888,8 @@ var _PlaylistManager = class _PlaylistManager {
     return {
       playlist_id,
       action_result: response.data.actions
-      // TODO: implement actions in the parser
     };
   }
-  /**
-   * Sets the name for the given playlist.
-   * @param playlist_id - The playlist ID.
-   * @param name - The name / title to use for the playlist.
-   */
   async setName(playlist_id, name) {
     throwIfMissing({ playlist_id, name });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40474,11 +38906,6 @@ var _PlaylistManager = class _PlaylistManager {
       action_result: response.data.actions
     };
   }
-  /**
-   * Sets the description for the given playlist.
-   * @param playlist_id - The playlist ID.
-   * @param description - The description to use for the playlist.
-   */
   async setDescription(playlist_id, description) {
     throwIfMissing({ playlist_id, description });
     if (!__privateGet(this, _actions24).session.logged_in)
@@ -40498,7 +38925,7 @@ var _PlaylistManager = class _PlaylistManager {
 };
 _actions24 = new WeakMap();
 _PlaylistManager_instances = new WeakSet();
-getPlaylist_fn = /* @__PURE__ */ __name(async function(playlist_id) {
+getPlaylist_fn = __name(async function(playlist_id) {
   if (!playlist_id.startsWith("VL")) {
     playlist_id = `VL${playlist_id}`;
   }
@@ -40509,17 +38936,12 @@ getPlaylist_fn = /* @__PURE__ */ __name(async function(playlist_id) {
 __name(_PlaylistManager, "PlaylistManager");
 var PlaylistManager = _PlaylistManager;
 
-// dist/src/core/managers/InteractionManager.js
 var _actions25;
 var _InteractionManager = class _InteractionManager {
   constructor(actions) {
     __privateAdd(this, _actions25);
     __privateSet(this, _actions25, actions);
   }
-  /**
-   * Likes a given video.
-   * @param video_id - The video ID
-   */
   async like(video_id) {
     throwIfMissing({ video_id });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40532,10 +38954,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return like_endpoint.call(__privateGet(this, _actions25), { client: "TV" });
   }
-  /**
-   * Dislikes a given video.
-   * @param video_id - The video ID
-   */
   async dislike(video_id) {
     throwIfMissing({ video_id });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40548,10 +38966,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return dislike_endpoint.call(__privateGet(this, _actions25), { client: "TV" });
   }
-  /**
-   * Removes a like/dislike.
-   * @param video_id - The video ID
-   */
   async removeRating(video_id) {
     throwIfMissing({ video_id });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40564,10 +38978,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return remove_like_endpoint.call(__privateGet(this, _actions25), { client: "TV" });
   }
-  /**
-   * Subscribes to the given channel.
-   * @param channel_id - The channel ID
-   */
   async subscribe(channel_id) {
     throwIfMissing({ channel_id });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40580,10 +38990,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return subscribe_endpoint.call(__privateGet(this, _actions25));
   }
-  /**
-   * Unsubscribes from the given channel.
-   * @param channel_id - The channel ID
-   */
   async unsubscribe(channel_id) {
     throwIfMissing({ channel_id });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40596,11 +39002,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return unsubscribe_endpoint.call(__privateGet(this, _actions25));
   }
-  /**
-   * Posts a comment on a given video.
-   * @param video_id - The video ID
-   * @param text - The comment text
-   */
   async comment(video_id, text) {
     throwIfMissing({ video_id, text });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40621,12 +39022,6 @@ var _InteractionManager = class _InteractionManager {
     });
     return create_comment_endpoint.call(__privateGet(this, _actions25));
   }
-  /**
-   * Translates a given text using YouTube's comment translation feature.
-   * @param text - The text to translate
-   * @param target_language - an ISO language code
-   * @param args - optional arguments
-   */
   async translate(text, target_language, args = {}) {
     throwIfMissing({ text, target_language });
     const action = encodeCommentActionParams(22, { text, target_language, ...args });
@@ -40640,12 +39035,6 @@ var _InteractionManager = class _InteractionManager {
       data: response.data
     };
   }
-  /**
-   * Changes notification preferences for a given channel.
-   * Only works with channels you are subscribed to.
-   * @param channel_id - The channel ID.
-   * @param type - The notification type.
-   */
   async setNotificationPreferences(channel_id, type) {
     throwIfMissing({ channel_id, type });
     if (!__privateGet(this, _actions25).session.logged_in)
@@ -40674,7 +39063,6 @@ _actions25 = new WeakMap();
 __name(_InteractionManager, "InteractionManager");
 var InteractionManager = _InteractionManager;
 
-// dist/src/Innertube.js
 var _session6;
 var _Innertube = class _Innertube {
   constructor(session) {
@@ -40957,9 +39345,6 @@ var _Innertube = class _Innertube {
     const response = await this.actions.execute("/notification/get_unseen_count");
     return ((_a2 = response.data) == null ? void 0 : _a2.unseenCount) || ((_d = (_c = (_b2 = response.data) == null ? void 0 : _b2.actions) == null ? void 0 : _c[0].updateNotificationsUnseenCountAction) == null ? void 0 : _d.unseenCount) || 0;
   }
-  /**
-   * Retrieves the user's playlists.
-   */
   async getPlaylists() {
     const browse_endpoint = new NavigationEndpoint({ browseEndpoint: { browseId: "FEplaylist_aggregation" } });
     const response = await browse_endpoint.call(__privateGet(this, _session6).actions, { parse: true });
@@ -40987,42 +39372,22 @@ var _Innertube = class _Innertube {
     const response = await browse_endpoint.call(__privateGet(this, _session6).actions);
     return new HashtagFeed(this.actions, response);
   }
-  /**
-   * An alternative to {@link download}.
-   * Returns deciphered streaming data.
-   *
-   * If you wish to retrieve the video info too, have a look at {@link getBasicInfo} or {@link getInfo}.
-   * @param video_id - The video id.
-   * @param options - Format options.
-   */
   async getStreamingData(video_id, options = {}) {
     const info2 = await this.getBasicInfo(video_id, options);
     const format = info2.chooseFormat(options);
     format.url = await format.decipher(__privateGet(this, _session6).player);
     return format;
   }
-  /**
-   * Downloads a given video. If all you need the direct download link, see {@link getStreamingData}.
-   * If you wish to retrieve the video info too, have a look at {@link getBasicInfo} or {@link getInfo}.
-   * @param video_id - The video id.
-   * @param options - Download options.
-   */
   async download(video_id, options) {
     const info2 = await this.getBasicInfo(video_id, options);
     return info2.download(options);
   }
-  /**
-   * Resolves the given URL.
-   */
   async resolveURL(url) {
     const response = await this.actions.execute("/navigation/resolve_url", { url, parse: true });
     if (!response.endpoint)
       throw new InnertubeError("Failed to resolve URL. Expected a NavigationEndpoint but got undefined", response);
     return response.endpoint;
   }
-  /**
-   * Gets a post page given a post id and the channel id
-   */
   async getPost(post_id, channel_id) {
     throwIfMissing({ post_id, channel_id });
     const writer = CommunityPostParams.encode({
@@ -41037,9 +39402,6 @@ var _Innertube = class _Innertube {
     const response = await browse_endpoint.call(__privateGet(this, _session6).actions, { parse: true });
     return new Feed(this.actions, response);
   }
-  /**
-   * Gets the comments of a post.
-   */
   async getPostComments(post_id, channel_id, sort_by) {
     throwIfMissing({ post_id, channel_id });
     const SORT_OPTIONS = {
@@ -41076,9 +39438,6 @@ var _Innertube = class _Innertube {
     const response = await continuation_command.call(__privateGet(this, _session6).actions);
     return new Comments(this.actions, response.data);
   }
-  /**
-   * Fetches an attestation challenge.
-   */
   async getAttestationChallenge(engagement_type, ids) {
     const payload = {
       engagementType: engagement_type
@@ -41090,51 +39449,27 @@ var _Innertube = class _Innertube {
   call(endpoint, args) {
     return endpoint.call(this.actions, args);
   }
-  /**
-   * An interface for interacting with YouTube Music.
-   */
   get music() {
     return new Music(__privateGet(this, _session6));
   }
-  /**
-   * An interface for interacting with YouTube Studio.
-   */
   get studio() {
     return new Studio(__privateGet(this, _session6));
   }
-  /**
-   * An interface for interacting with YouTube Kids.
-   */
   get kids() {
     return new Kids(__privateGet(this, _session6));
   }
-  /**
-   * An interface for managing and retrieving account information.
-   */
   get account() {
     return new AccountManager(__privateGet(this, _session6).actions);
   }
-  /**
-   * An interface for managing playlists.
-   */
   get playlist() {
     return new PlaylistManager(__privateGet(this, _session6).actions);
   }
-  /**
-   * An interface for directly interacting with certain YouTube features.
-   */
   get interact() {
     return new InteractionManager(__privateGet(this, _session6).actions);
   }
-  /**
-   * An internal class used to dispatch requests.
-   */
   get actions() {
     return __privateGet(this, _session6).actions;
   }
-  /**
-   * The session used by this instance.
-   */
   get session() {
     return __privateGet(this, _session6);
   }
@@ -41143,10 +39478,8 @@ _session6 = new WeakMap();
 __name(_Innertube, "Innertube");
 var Innertube = _Innertube;
 
-// dist/src/platform/lib.js
 var lib_default = Innertube;
 
-// dist/src/platform/web.js
 var CACHE_TAG = "Cache";
 var _persistent_directory, _persistent, _Cache_instances, getBrowserDB_fn;
 var _Cache = class _Cache {
@@ -41204,7 +39537,7 @@ var _Cache = class _Cache {
 _persistent_directory = new WeakMap();
 _persistent = new WeakMap();
 _Cache_instances = new WeakSet();
-getBrowserDB_fn = /* @__PURE__ */ __name(function() {
+getBrowserDB_fn = __name(function() {
   const indexedDB = Reflect.get(globalThis, "indexedDB") || Reflect.get(globalThis, "webkitIndexedDB") || Reflect.get(globalThis, "mozIndexedDB") || Reflect.get(globalThis, "msIndexedDB");
   if (!indexedDB)
     return warn(CACHE_TAG, "IndexedDB is not supported. No cache will be used.");
@@ -41303,4 +39636,3 @@ export {
   ytshorts_exports as YTShorts,
   web_default as default
 };
-//# sourceMappingURL=browser.js.map

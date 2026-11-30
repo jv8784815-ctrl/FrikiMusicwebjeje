@@ -1,16 +1,6 @@
 
-// Vídeo por tramos acotados.
-//
-// googlevideo frena cualquier respuesta abierta (la que pide un <video src> con "Range: bytes=N-")
-// hasta más o menos la velocidad de reproducción: no queda ancho de banda de sobra para construir
-// colchón, y a 1080p cualquier bache se convierte en parón. Pedido en tramos acotados
-// (&range=inicio-fin, como hace la web de YouTube) cada tramo se sirve a toda velocidad.
-//
-// Esto hace lo mismo que un reproductor DASH, sin librería: lee el índice (sidx) del mp4, baja los
-// segmentos por tramos de ~1 MB (varios a la vez) y los mete en un MediaSource. Si el formato no lo
-// permite (webm, sin índice, sin MSE) attachChunked lanza y quien llama vuelve al <video src> normal.
 
-const CHUNK = 1024 * 1024, NARROW = 512 * 1024;   // ANDROID_VR y TVHTML5_SIMPLY solo aguantan tramos más cortos
+const CHUNK = 1024 * 1024, NARROW = 512 * 1024;
 const AHEAD = 30, BEHIND = 20, PARALLEL = 4, TIMEOUT = 20000, EDGE = .5;
 
 const mimeOf = f => String(f?.mime_type || "").replace(/;\s*/, "; ");
@@ -22,7 +12,6 @@ export const chunkFor = url => {
   return /googlevideo\.com$/.test(u.hostname) && (c === "ANDROID_VR" || c.startsWith("TVHTML5_SIMPLY")) ? NARROW : CHUNK;
 };
 
-// fetch con tiempo máximo y reintentos; un abort de fuera no se reintenta
 async function fetchRange(url, a, b, signal) {
   const u = new URL(url); u.searchParams.set("range", `${a}-${b}`);
   let err;
@@ -43,7 +32,6 @@ async function fetchRange(url, a, b, signal) {
   throw err;
 }
 
-// Bytes a..b en tramos paralelos, unidos en orden
 export async function fetchSpan(url, a, b, step, signal, stat) {
   const parts = []; for (let p = a; p <= b; p += step) parts.push([p, Math.min(p + step - 1, b)]);
   const out = new Array(parts.length); let next = 0;
@@ -58,11 +46,10 @@ export async function fetchSpan(url, a, b, step, signal, stat) {
   return all.buffer;
 }
 
-// sidx → segmentos {t0, t1, a, b}; base = byte que sigue a la caja sidx
 export function parseSidx(buf, base) {
   const v = new DataView(buf);
   if (buf.byteLength < 32 || String.fromCharCode(...new Uint8Array(buf, 4, 4)) !== "sidx") throw new Error("sin sidx");
-  let o = 8; const ver = v.getUint8(o); o += 8;                       // versión+flags, reference_ID
+  let o = 8; const ver = v.getUint8(o); o += 8;
   const ts = v.getUint32(o); o += 4;
   let t, first;
   if (ver === 0) { t = v.getUint32(o); first = v.getUint32(o + 4); o += 8; }
@@ -78,7 +65,6 @@ export function parseSidx(buf, base) {
   return segs;
 }
 
-// start(): segundo desde el que arrancar antes de que el <video> tenga metadatos. onError(e): fallo sin remedio a mitad.
 export async function attachChunked(el, { url, fmt, start = () => 0, onError = null }) {
   const ac = new AbortController(), step = chunkFor(url), stat = { bps: 0 };
   const ms = new MediaSource(), objUrl = URL.createObjectURL(ms);
@@ -112,7 +98,7 @@ export async function attachChunked(el, { url, fmt, start = () => 0, onError = n
       for (const i of [...loaded]) if (segs[i].t0 < cut) loaded.delete(i);
     };
     const nudge = () => {
-      if (inflight && Math.abs(el.currentTime - inflight.seg.t0) > AHEAD) inflight.ctl.abort();   // salto lejos: no sigas bajando lo viejo
+      if (inflight && Math.abs(el.currentTime - inflight.seg.t0) > AHEAD) inflight.ctl.abort();
       wake?.();
     };
     el.addEventListener("seeking", nudge); el.addEventListener("waiting", nudge);
@@ -139,7 +125,7 @@ export async function attachChunked(el, { url, fmt, start = () => 0, onError = n
           try { await op(() => sb.appendBuffer(data)); loaded.add(want); quota = 0; }
           catch (e) {
             if (e?.name !== "QuotaExceededError" || quota++ > 1) throw e;
-            await op(() => sb.remove(0, Math.max(0, pos() - 2)));           // sin sitio: suelta lo de atrás y reintenta
+            await op(() => sb.remove(0, Math.max(0, pos() - 2)));
             loaded.clear();
           }
         } catch (e) {

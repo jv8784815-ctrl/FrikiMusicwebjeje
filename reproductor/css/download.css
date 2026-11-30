@@ -1,4 +1,3 @@
-/* Diálogo de descarga */
 .dl-ov{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:12px;background:#000a;backdrop-filter:blur(6px);animation:dlin .18s var(--ease,ease)}
 @keyframes dlin{from{opacity:0}}
 .dl-card{width:min(480px,100%);max-height:min(86dvh,700px);display:flex;flex-direction:column;background:var(--s2);color:var(--tx);border-radius:calc(28px*var(--rk));box-shadow:0 24px 70px #000a,0 0 0 1px color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden}
@@ -32,7 +31,6 @@
 @keyframes dlind{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .dl-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 18px 18px}
 .dl-foot .chip[disabled]{opacity:.45;pointer-events:none}.dl-foot [hidden]{display:none}
-/* botón en filas: una columna más */
 .row{grid-template-columns:56px minmax(0,1fr) auto auto auto}
 .row .dlb{opacity:.7}.row:hover .dlb,.row .dlb:focus-visible{opacity:1}
 @media (hover:hover){.row .dlb{opacity:0}.row:hover .dlb,.row.now .dlb,.row .dlb:focus-visible{opacity:1}}

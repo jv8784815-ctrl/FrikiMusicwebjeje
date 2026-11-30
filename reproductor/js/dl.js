@@ -1,6 +1,3 @@
-// Descargar la canción o el vídeo eligiendo calidad. Diálogo propio: Audio / Vídeo + lista de calidades reales.
-// Se baja desde googlevideo por tramos (igual que el reproductor). El vídeo (solo imagen) se une con el audio AAC en el
-// navegador (mp4mux.js); las calidades que solo existen en WebM/VP9 no se ofrecen porque no se pueden unir sin ffmpeg.
 
 import { icon } from "./icons.js";
 import { downloadFormats } from "./yt.js";
@@ -12,10 +9,9 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const mb = b => !b ? "" : b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1048576 >= 100 ? (b / 1048576).toFixed(0) : (b / 1048576).toFixed(1)) + " MB";
 const CODEC = c => /^avc1/.test(c) ? "H.264" : /^av01/.test(c) ? "AV1" : /^vp0?9/.test(c) ? "VP9" : /^mp4a/.test(c) ? "AAC" : /^opus/.test(c) ? "Opus" : c || "";
 const hName = h => h >= 4320 ? "8K" : h >= 2160 ? "4K" : h >= 1440 ? "2K" : h >= 1080 ? "Full HD" : h >= 720 ? "HD" : "";
-const MAX_BYTES = 1.5e9;                    // un solo ArrayBuffer en memoria
-const cache = new Map();                    // videoId -> { at, data }
+const MAX_BYTES = 1.5e9;
+const cache = new Map();
 
-// ---------- opciones ----------
 const tenBit = f => /vp09\.0[23]|av01\.0\.\d+M\.(10|12)/.test(f.mime);
 const rank = f => /^avc1/.test(f.codec) ? 0 : /^av01/.test(f.codec) ? 1 : 2;
 
@@ -26,7 +22,6 @@ export function buildOptions(formats) {
     return { id: "a" + f.itag, kind: "audio", parts: [f], ext, mime: m4a ? "audio/mp4" : "audio/webm", title: `${Math.round(f.bitrate / 1000)} kbps`, sub: `${CODEC(f.codec)} · .${ext}`, size: f.size };
   });
 
-  // vídeo: por cada altura, el mejor MP4 (H.264 > AV1) unido con el mejor audio AAC
   const aac = audio.filter(f => /^audio\/mp4/.test(f.mime)).sort((a, b) => b.bitrate - a.bitrate)[0];
   const byH = new Map();
   for (const f of formats) {
@@ -37,7 +32,6 @@ export function buildOptions(formats) {
   const videoOpts = [];
   if (aac) for (const [h, f] of byH) videoOpts.push({ id: "v" + f.itag, kind: "video", parts: [f, aac], ext: "mp4", mime: "video/mp4", h, merge: true,
     title: `${h}p${f.fps > 30 ? f.fps : ""}`, tag: hName(h), sub: `${CODEC(f.codec)} + AAC · .mp4${/^av01/.test(f.codec) ? " · AV1: el Reproductor de Windows necesita el códec AV1 (usa VLC)" : ""}`, size: f.size && aac.size ? f.size + aac.size : 0 });
-  // formatos ya con audio (360p/720p), solo para alturas que no tengamos
   for (const f of formats) {
     if (!(f.hasVideo && f.hasAudio) || !f.height || !/^video\/mp4/.test(f.mime) || videoOpts.some(o => o.h === f.height)) continue;
     videoOpts.push({ id: "v" + f.itag, kind: "video", parts: [f], ext: "mp4", mime: "video/mp4", h: f.height, merge: false, title: `${f.height}p`, tag: hName(f.height), sub: `${CODEC(f.codec)} · .mp4`, size: f.size });
@@ -46,7 +40,6 @@ export function buildOptions(formats) {
   return { audio: audioOpts, video: videoOpts };
 }
 
-// ---------- descarga ----------
 async function grab(f, url, signal, onBytes) {
   const size = Number(new URL(url).searchParams.get("clen")) || f.size;
   if (!size) throw new Error("YouTube no indicó el tamaño de este archivo. Prueba otra calidad.");
@@ -87,7 +80,6 @@ export async function downloadOption(song, o, { signal, onProgress, onStage }) {
   const name = fileName(song, o); onStage("Guardando…"); await save(blob, name); return name;
 }
 
-// ---------- diálogo ----------
 let ov = null, S = null;
 const $ = s => ov.querySelector(s);
 export function closeDownload() { if (!ov) return; S?.ctl?.abort(); document.removeEventListener("keydown", onKey, true); ov.remove(); ov = S = null; }
