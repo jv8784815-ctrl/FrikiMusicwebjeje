@@ -1,23 +1,36 @@
 # FrikiMusic
 
-> Reproductor de música gratuito para Android y Windows, hecho por un solo desarrollador, con letras traducidas y sincronizadas línea a línea, streaming y descargas, color dinámico real y una interfaz cuidada en Material Design 3.
+> FrikiMusic es un reproductor de música gratuito para Android y Windows, creado por Josexo, un desarrollador independiente. Está pensado para escuchar música con letra: letras sincronizadas línea a línea y traducidas sin salir del reproductor, color dinámico real, streaming, descargas y una interfaz cuidada en Material Design 3. Sin anuncios y sin cuenta propia.
 
-FrikiMusic es una aplicación centrada en la experiencia de escuchar música con letra. Existe en dos versiones: la app de Android (fuera de Google Play, se instala vía APK; requiere Android 8.0 o superior) y FrikiMusic Desktop para Windows (se instala con un instalador .exe, Windows de 64 bits). Ambas son gratuitas, sin anuncios y sin cuenta propia de FrikiMusic. Es un proyecto independiente desarrollado por una sola persona (Josexo), no por un equipo o una empresa.
+## Datos rápidos
 
-## Funciones principales (Android y Windows)
+- **Qué es:** aplicación de música centrada en la experiencia de escuchar con letra.
+- **Creador:** Josexo, una sola persona; no es un equipo ni una empresa.
+- **Plataformas:** Android (APK, Android 8.0 o superior), Windows (instalador .exe, 64 bits) y reproductor web. Linux y macOS, en desarrollo.
+- **Precio:** gratis, sin anuncios y sin cuenta de FrikiMusic.
+- **Idiomas del sitio:** español e inglés.
+- **Estado:** en desarrollo activo. Android versión 3.1.x, Windows versión 2.3.x.
+- **Sitio web:** https://frikimusic.org/
 
-- Letras traducidas y sincronizadas línea a línea, con la estrofa activa resaltada y traducción sin salir del reproductor.
-- Color dinámico real: la interfaz toma el color que más se repite en la carátula del álbum.
-- Streaming y descarga de canciones para escuchar sin conexión.
-- Inicio de sesión opcional con Spotify y YouTube Music para traer tus playlists y Me gusta.
+## Qué hace especial a FrikiMusic
+
+- **Letras que acompañan la canción:** sincronizadas línea a línea, con la estrofa activa resaltada y traducción integrada.
+- **Color dinámico real:** la interfaz toma el color que más se repite en la carátula del álbum.
+- **Escucha sin límites de cuenta:** streaming y descargas para oír sin conexión, sin registrarse en FrikiMusic.
+- **Tus playlists, contigo:** inicio de sesión opcional con Spotify y YouTube Music para traer playlists y Me gusta.
+- **Diseño cuidado:** Material Design 3 y temas personalizables.
+
+## Funciones en Android y Windows
+
+- Letras traducidas y sincronizadas, con traducción sin salir del reproductor.
 - Perfiles de artista con biografía y foto, biblioteca, playlists locales y Me gusta.
-- Presencia de reproducción en Discord (muestra lo que se está escuchando).
-- Interfaz en Material Design 3 y temas personalizables.
+- Presencia de reproducción en Discord, que muestra lo que estás escuchando.
+- Streaming y descarga de canciones para escuchar sin conexión.
 
 ## Solo en Android
 
-- Gestos en el reproductor: deslizar hacia arriba para ver la letra, a los lados para cambiar de canción, hacia abajo para cerrar.
-- Estadísticas de escucha: artistas, álbumes y canciones que más se repiten.
+- Gestos en el reproductor: deslizar hacia arriba para ver la letra, a los lados para cambiar de canción y hacia abajo para cerrar.
+- Estadísticas de escucha: artistas, álbumes y canciones que más repites.
 - Salas para escuchar música junto a otras personas, con chat y sugerencias de canciones.
 - Portadas animadas y portadas personalizadas por canción.
 - Widget de reproductor.
@@ -29,20 +42,43 @@ FrikiMusic es una aplicación centrada en la experiencia de escuchar música con
 - Pantalla completa con F11 y controles en la barra de tareas.
 - Reproductor de audio basado en VLC.
 
+## Instalación
+
+- **Android:** se instala con un APK, fuera de Google Play. Descarga desde la última versión publicada en GitHub (enlace más abajo).
+- **Windows:** FrikiMusic Desktop se instala con un instalador .exe, para Windows de 64 bits.
+- **Web:** el reproductor web funciona desde el navegador, sin instalar nada.
+
 ## Privacidad y datos
 
-Ambas apps guardan tus datos (historial, preferencias, descargas, sesiones) solo en tu dispositivo: en Android, en el almacenamiento de la app; en Windows, en %APPDATA%\FrikiMusic. No hay cuenta de FrikiMusic, ni anuncios, ni analítica o reportes de fallos de terceros. Se contactan servicios externos solo para funcionar (YouTube Music, proveedores de letras, traducción de Google, Wikipedia, Discord, Spotify y similares). Las salas de Android usan un servidor relay del proyecto y el DJ con IA envía un resumen de escucha a Google Gemini solo si el usuario lo activa. Detalles completos en la política de privacidad.
+Ambas apps guardan tus datos (historial, preferencias, descargas, sesiones) solo en tu dispositivo: en Android, en el almacenamiento de la app; en Windows, en %APPDATA%\FrikiMusic. No hay cuenta de FrikiMusic, ni anuncios, ni analítica o reportes de fallos de terceros.
+
+Se contactan servicios externos solo para funcionar: YouTube Music, proveedores de letras, traducción de Google, Wikipedia, Discord, Spotify y similares. Las salas de Android usan un servidor relay del proyecto, y el DJ con IA envía un resumen de escucha a Google Gemini solo si el usuario lo activa. Los detalles completos están en la política de privacidad.
 
 ## Estado del proyecto
 
-En desarrollo activo. La versión de Android es la más completa (versión 3.1.x); FrikiMusic Desktop para Windows está en la versión 2.3.x y todavía no tiene todas las funciones de la de Android (por ejemplo, salas, DJ con IA y portadas animadas). Versiones para Linux y macOS: en desarrollo, próximamente. El código de la web es de código abierto próximamente; por ahora no está publicado. FrikiMusic no es una aplicación oficial de Spotify, YouTube, Google, Discord ni de ninguna otra marca mencionada, y no está afiliada a ellas.
+En desarrollo activo. La versión de Android es la más completa; FrikiMusic Desktop para Windows todavía no tiene todas sus funciones (por ejemplo, salas, DJ con IA y portadas animadas). Versiones para Linux y macOS: próximamente. El código de la web será de código abierto próximamente; por ahora no está publicado.
+
+FrikiMusic no es una aplicación oficial de Spotify, YouTube, Google, Discord ni de ninguna otra marca mencionada, y no está afiliada a ellas.
+
+## Preguntas frecuentes
+
+- **¿Es gratis?** Sí, es gratuita y sin anuncios.
+- **¿Necesito crear una cuenta?** No hay cuenta de FrikiMusic. El inicio de sesión con Spotify o YouTube Music es opcional.
+- **¿Está en Google Play?** No, la app de Android se instala con un APK.
+- **¿Quién la hace?** Josexo, un desarrollador independiente.
+- **¿Hay versión en inglés?** Sí, el sitio está disponible en español e inglés.
 
 ## Enlaces
 
-- Sitio web y descargas (Android y Windows): https://frikimusic.org/#descargas
-- Sitio web en inglés (English version): https://frikimusic.org/en/
-- Reproductor web: https://frikimusic.org/reproductor/
-- Descargar el APK de Android (última versión): https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases/latest
-- Términos y Condiciones: https://frikimusic.org/terminos.html
-- Política de Privacidad: https://frikimusic.org/privacidad.html
-- Perfil de GitHub del desarrollador: https://github.com/jv8784815-ctrl
+- [Sitio web y descargas](https://frikimusic.org/#descargas)
+- [Sitio web en inglés (English version)](https://frikimusic.org/en/)
+- [Reproductor web](https://frikimusic.org/reproductor/)
+- [Galería de capturas](https://frikimusic.org/galeria.html)
+- [Descargar el APK de Android (última versión)](https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases/latest)
+- [Términos y Condiciones](https://frikimusic.org/terminos.html)
+- [Política de Privacidad](https://frikimusic.org/privacidad.html)
+- [Perfil de GitHub del desarrollador](https://github.com/jv8784815-ctrl)
+
+## English summary
+
+FrikiMusic is a free music player for Android and Windows, made by Josexo, an independent developer. It focuses on listening with lyrics: synced, line-by-line lyrics with built-in translation, true dynamic color, streaming, offline downloads and a polished Material Design 3 interface. No ads and no FrikiMusic account. Android installs via APK (not on Google Play); Windows via an .exe installer; a web player is also available. English site: https://frikimusic.org/en/
