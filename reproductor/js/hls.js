@@ -27,8 +27,10 @@ export async function attachHls(el, url, { audio = null, height = "auto", onLeve
   let ready = false, media = 0, net = 0;
   const stop = () => { try { h.destroy(); } catch {} };
   stop.heights = [];
-  stop.setHeight = q => { h.currentLevel = heightLevel(levelsOf(h), q); };
-  stop.setAudio = q => { h.currentLevel = audioLevel(levelsOf(h), q); };
+  let applied = null;
+  const apply = lvl => { if (lvl === applied) return; applied = lvl; h.currentLevel = lvl; };
+  stop.setHeight = q => apply(heightLevel(levelsOf(h), q));
+  stop.setAudio = q => apply(audioLevel(levelsOf(h), q));
   stop.current = () => h.levels[h.currentLevel >= 0 ? h.currentLevel : h.loadLevel]?.height || 0;
   await new Promise((ok, no) => {
     const fail = e => { stop(); no(e); };

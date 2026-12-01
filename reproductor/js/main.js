@@ -7,7 +7,7 @@ import { fetchTop } from "./stats.js";
 import { S, save, applyTheme, toggleLike, isLiked, pushRecent, topArtist, artistNames } from "./store.js";
 import { P, au, playList, playAt, toggle, next, prev, toggleShuffle, shuffleLeft, updateSession } from "./player.js";
 import { searchArtistCard, fetchCountryChart, fetchHomeFeed, fetchArtistPage, fetchPlaylistPage, fetchAlbumPage, fetchAlbumTracks, fetchArtistAvatar } from "./yt.js";
-import { V, shufPill, lists, home, search, artist, album, queue, likes, settings, topGlobal, topCountry, countryName } from "./views.js";
+import { section, V, shufPill, lists, home, search, artist, album, queue, likes, settings, topGlobal, topCountry, countryName } from "./views.js";
 import { wavy } from "./wavy.js";
 import { playShapes } from "./shapes.js";
 import { ambient, coverColor } from "./ambient.js";
@@ -19,7 +19,7 @@ import { winButton } from "./download.js";
 import { openDownload } from "./dl.js";
 import { searchBarHTML, bindSearch, setBusy, closeSug } from "./search.js";
 const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const routes = { home, search, artist, album, queue, likes, settings, top: topGlobal, toppais: topCountry };
+const routes = { home, seccion: section, search, artist, album, queue, likes, settings, top: topGlobal, toppais: topCountry };
 const topPages = { top: "ALL", toppais: "country" };
 const nav = [["home", "Inicio"], ["search", "Buscar"], ["queue", "Cola"], ["likes", "Me gusta"], ["settings", "Ajustes"], ["top", "Top FrikiMusic"], ["toppais", "Top de tu país"]];
 const icons = { home: "home", search: "search", queue: "queue", likes: "heart", settings: "settings", top: "trophy", toppais: "globe" };
@@ -30,7 +30,7 @@ const groups = [[null, ["search", "home"]], ["Descubrir", ["top", "toppais"]], [
 const label = k => k === "toppais" ? (V.top.country ? "Top de " + countryName(V.top.country) : names[k]) : names[k];
 function drawRail() {
   const r = $("#rail"), open = S.rail; r.classList.toggle("open", open);
-  const item = k => `<a class="item${cur() === k ? " on" : ""}" href="#/${k}" title="${esc(label(k))}">${oicon(icons[k])}${open ? `<span>${esc(label(k))}</span>` : ""}</a>`;
+  const item = k => `<a class="item${cur() === k || (k === "home" && cur() === "seccion") ? " on" : ""}" href="#/${k}" title="${esc(label(k))}">${oicon(icons[k])}${open ? `<span>${esc(label(k))}</span>` : ""}</a>`;
   const brand = open
     ? `<div class="brand">${brandMark(30)}<span>FrikiMusic</span><button class="rbtn" data-rail aria-label="Contraer menú" title="Contraer menú">${oicon("left", 18)}</button></div>`
     : `<div class="brand"><button class="rbtn logo" data-rail aria-label="Expandir menú" title="Expandir menú">${brandMark(30)}</button></div>`;
@@ -61,7 +61,19 @@ function enhanceScrollers() {
       w.append(b); return b;
     };
     const prev = mk("prev", "‹", -1), next = mk("next", "›", 1);
-    const upd = () => { prev.hidden = el.scrollLeft < 8; next.hidden = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8; };
+    // Botones fijos junto al título de la sección (siempre visibles, como en YT Music)
+    const head = w.previousElementSibling?.classList.contains("sec") ? w.previousElementSibling : null;
+    let nav = null, hp = null, hn = null;
+    if (head) {
+      nav = document.createElement("div"); nav.className = "sec-nav";
+      const hb = (txt, dir, label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", label); b.addEventListener("click", e => { e.stopPropagation(); el.scrollBy({ left: dir * el.clientWidth * .85, behavior: "smooth" }); }); nav.append(b); return b; };
+      hp = hb("‹", -1, "Anterior"); hn = hb("›", 1, "Siguiente"); head.append(nav);
+    }
+    const upd = () => {
+      const atStart = el.scrollLeft < 8, atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      prev.hidden = atStart; next.hidden = atEnd;
+      if (nav) { nav.hidden = atStart && atEnd; hp.disabled = atStart; hn.disabled = atEnd; }
+    };
     el.addEventListener("scroll", upd, { passive: true });
     if (window.ResizeObserver) new ResizeObserver(upd).observe(el);
     upd();
@@ -155,7 +167,7 @@ function drawBar() {
 }
 au.addEventListener("timeupdate", () => document.querySelectorAll("[data-cur]").forEach(e => e.textContent = fmt(au.currentTime)));
 au.addEventListener("loadedmetadata", () => document.querySelectorAll("[data-dur]").forEach(e => e.textContent = fmt(au.duration)));
-let lastErr = ""; P.on(() => { drawBar(); if (cur() === "queue" || cur() === "home" || cur() === "artist" || cur() === "album" || topPages[cur()]) drawView(); if (P.error && P.error !== lastErr) toast(P.error); lastErr = P.error; });
+let lastErr = ""; P.on(() => { drawBar(); if (cur() === "queue" || cur() === "home" || cur() === "seccion" || cur() === "artist" || cur() === "album" || topPages[cur()]) drawView(); if (P.error && P.error !== lastErr) toast(P.error); lastErr = P.error; });
 
 const cache = new Map(), artCache = new Map(); let tok = 0;
 async function runSearch(q, force) {
@@ -199,6 +211,7 @@ document.addEventListener("click", e => {
   else if (d.act === "full") { if (P.song) toggleFull(); }
   else if (d.act === "mini") { if (t.closest("#full")) closeFull(); toggleMini(); }
   else if (d.act === "back") { location.hash = artistFrom; }
+  else if (d.act === "sec-back") { location.hash = "#/home"; }
   else if (d.act === "album-back") { location.hash = albumFrom; }
   else if (d.act === "album-shuffle") albumShuffle();
   else if (d.act === "queue-more") { V.qMax = (V.qMax || 100) + 200; drawView(); updateFull(); }
@@ -230,7 +243,7 @@ async function loadHome() {
     try { const h = await attempt(); if (h?.length) { V.home = h; V.homeErr = ""; break; } }
     catch (e) { V.homeErr = e.message; }
   }
-  if (cur() === "home") drawView();
+  if (cur() === "home" || cur() === "seccion") drawView();
 }
 async function loadTopArtist() {
   const name = topArtist();
@@ -246,7 +259,7 @@ async function loadTopArtist() {
   const songs = uniq(page?.topSongs?.length ? page.topSongs : found.filter(same)).slice(0, 15).map(x => ({ ...x, kind: "track" }));
   const collabs = uniq([...S.history, ...S.likes, ...extra, ...found, ...(page?.topSongs || [])].filter(collab)).slice(0, 15).map(x => ({ ...x, kind: "track" }));
   V.topArtist = { name: page?.name || name, id: page?.id || "", heroImage: page?.heroImage || "", songs, collabs };
-  if (cur() === "home") drawView();
+  if (cur() === "home" || cur() === "seccion") drawView();
 }
 const topCache = new Map();
 async function loadTop() {

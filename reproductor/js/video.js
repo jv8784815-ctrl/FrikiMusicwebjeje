@@ -41,7 +41,7 @@ export async function refresh() {
   if (key === loadedKey && offer === loadedOffer) return;
   if (offer !== loadedOffer && !offer.weak) useMuxed.delete(song.id);
   if (offer.hls && VS.ready && VS.id === song.id && detachVid.setHeight) {
-    loadedKey = key; detachVid.setHeight(VS.quality); VS.height = detachVid.current() || VS.height; emit(); return;
+    loadedKey = key; loadedOffer = offer; detachVid.setHeight(VS.quality); VS.height = detachVid.current() || VS.height; emit(); return;
   }
   const run = ++gen;
   const resumeAt = au.currentTime;
@@ -67,14 +67,14 @@ export async function refresh() {
     } else vid.src = url;
     if (run !== gen) { try { detachVid(); } catch {} return; }
 
-    const lead = .6;
+    const lead = .6, need = hls ? 2 : PREBUFFER;
     await new Promise((ok, no) => {
       const off = () => ["loadedmetadata", "canplay", "progress", "error"].forEach(e => vid.removeEventListener(e, on[e]));
       const on = {
 
         loadedmetadata: () => { vid.currentTime = Math.max(0, au.currentTime + lead); },
-        canplay: () => { if (vid.readyState >= 3 && aheadOf() >= PREBUFFER) { off(); ok(); } },
-        progress: () => { if (vid.readyState >= 3 && aheadOf() >= PREBUFFER) { off(); ok(); } },
+        canplay: () => { if (vid.readyState >= 3 && aheadOf() >= need) { off(); ok(); } },
+        progress: () => { if (vid.readyState >= 3 && aheadOf() >= need) { off(); ok(); } },
         error: () => { off(); no(vid.error || new Error("vídeo")); },
       };
       for (const e in on) vid.addEventListener(e, on[e]);
@@ -122,7 +122,7 @@ function sync() {
   const drift = vid.currentTime - au.currentTime, now = performance.now();
   if (Math.abs(drift) > SEEK_DRIFT) {
     const target = au.currentTime + (drift < 0 ? .15 : 0);
-    if (now - lastSeek > 2500 && (bufferedAt(target) || Math.abs(drift) > 5)) { vid.currentTime = target; lastSeek = now; }
+    if (now - lastSeek > 2500 && (bufferedAt(target) || (!detachVid.setHeight && Math.abs(drift) > 5))) { vid.currentTime = target; lastSeek = now; }
     vid.playbackRate = au.playbackRate;
   } else {
     const nudge = Math.abs(drift) > IGNORE_DRIFT ? Math.max(-.05, Math.min(.05, -drift * .5)) : 0;

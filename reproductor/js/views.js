@@ -38,9 +38,10 @@ const pcard = x => {
   const go = x.kind === "album" ? `data-release="${esc(x.id)}"` : x.kind === "artist" ? `data-artist="${esc(x.title)}" data-artist-id="${esc(x.id)}"` : `data-playlist="${esc(x.id)}"`;
   return `<div class="card pcard ${x.kind}" tabindex="0" ${go}><div class="art">${pic(x.cover, 400, 'loading="lazy"')}${x.kind === "artist" ? "" : `<div class="pl">${icon("play")}</div>`}</div><b>${esc(x.title)}</b><span>${esc(x.subtitle)}</span></div>`;
 };
-const secHead = sc => {
+const secLink = (t, k) => `<a class="sec-link" href="#/seccion?k=${encodeURIComponent(k)}">${t}<i class="chev">›</i></a>`;
+const secHead = (sc, k) => {
   const t = esc(secTitle(sc.title)), strap = sc.strap ? `<small class="strap">${esc(sc.strap)}</small>` : "";
-  const inner = sc.link && sc.link.startsWith("UC") ? `<button class="sec-link" data-artist="${esc(sc.title)}" data-artist-id="${esc(sc.link)}">${t}<i class="chev">›</i></button>` : `${t}<i class="chev">›</i>`;
+  const inner = sc.link && sc.link.startsWith("UC") ? `<button class="sec-link" data-artist="${esc(sc.title)}" data-artist-id="${esc(sc.link)}">${t}<i class="chev">›</i></button>` : secLink(t, "feed-" + k);
   return `<div class="sec"><div class="sech">${strap}<h2>${inner}</h2></div></div>`;
 };
 const PERIODS = [["day", "Hoy"], ["week", "Esta semana"], ["month", "Este mes"]];
@@ -81,13 +82,13 @@ const artistBlock = () => {
   if (!H.artist || !t || (!t.songs.length && !t.collabs.length)) return "";
   const shelf = (items, key) => `<div class="shelf ${items.filter(x => x.video).length > items.length / 2 ? "vid" : "xl"} hs">${items.map((s, i) => card(s, key, i)).join("")}</div>`;
   const head = `<div class="sec"><div class="sech ta-head">${t.heroImage ? `<span class="ta-av">${pic(t.heroImage, 56)}</span>` : ""}<div><small class="strap">Tu artista más escuchado</small><h2><button class="sec-link" data-artist="${esc(t.name)}" data-artist-id="${esc(t.id || "")}">${esc(t.name)}<i class="chev">›</i></button></h2></div></div></div>`;
-  return head + (t.songs.length ? shelf(t.songs, "ta") : "") + (t.collabs.length ? `<div class="sec"><h2>Colaboraciones de ${esc(t.name)}</h2></div>` + shelf(t.collabs, "tc") : "");
+  return head + (t.songs.length ? shelf(t.songs, "ta") : "") + (t.collabs.length ? `<div class="sec"><h2>${secLink("Colaboraciones de " + esc(t.name), "collabs")}</h2></div>` + shelf(t.collabs, "tc") : "");
 };
 const feedShelf = (sc, k) => {
   let ti = 0;
   const tracks = sc.items.filter(isTrack), vids = tracks.filter(x => x.video).length > sc.items.length / 2;
   const kind = sc.items.every(x => x.kind === "artist") ? "rnd" : vids ? "vid" : "xl";
-  return secHead(sc) + `<div class="shelf ${kind} hs">${sc.items.map(x => isTrack(x) ? card(x, "h" + k, ti++) : pcard(x)).join("")}</div>`;
+  return secHead(sc, k) + `<div class="shelf ${kind} hs">${sc.items.map(x => isTrack(x) ? card(x, "h" + k, ti++) : pcard(x)).join("")}</div>`;
 };
 const mini = (s, l, i) => `<div class="mini${P.song?.id === s.id ? " now" : ""}" tabindex="0" data-play="${l}:${i}">${pic(s.cover, 120, 'loading="lazy"')}<div><b>${esc(s.title)}</b><span>${esc(s.artist)}</span></div></div>`;
 const empty = (t, d, btn = "") => `<div class="empty"><h2>${t}</h2><p>${d}</p>${btn}</div>`;
@@ -98,17 +99,40 @@ export function home() {
   const h = S.history, H = S.cfg.home;
   if (!h.length && !V.home.length) return `<h1>Inicio</h1>` + extBanner() + promo() + topBlock() + empty("Tu música aparecerá aquí", "Tus reproducciones recientes y tus favoritos se guardan en este navegador.", `<button class="chip fill" data-focus="q">Explorar música</button>`)
     + (V.ext === false ? extNote() : "");
-  const sec = t => `<div class="sec"><h2>${t}<i class="chev">›</i></h2></div>`;
-  const body = (H.recent && h.length ? sec("Reproducido recientemente") + `<div class="cols r3">${h.slice(0, 20).map((s, i) => mini(s, "history", i)).join("")}</div>` : "")
+  const sec = (t, k) => `<div class="sec"><h2>${secLink(t, k)}</h2></div>`;
+  const body = (H.recent && h.length ? sec("Reproducido recientemente", "recent") + `<div class="cols r3">${h.slice(0, 20).map((s, i) => mini(s, "history", i)).join("")}</div>` : "")
     + artistBlock()
     + topBlock()
     + (H.feed ? V.home.map(feedShelf).join("") : "")
-    + (H.again && h.length ? sec("Volver a escuchar") + `<div class="shelf xl hs">${h.slice(0, 15).map((s, i) => card(s, "history", i)).join("")}</div>` : "")
-    + (H.mixes && mixes().length ? sec("Tus mixes") + `<div class="shelf big hs">${mixes().map(mixCard).join("")}</div>` : "")
-    + (H.likes && S.likes.length ? sec("Tus favoritos") + `<div class="shelf xl hs">${S.likes.slice(0, 15).map((s, i) => card(s, "likes", i)).join("")}</div>` : "");
+    + (H.again && h.length ? sec("Volver a escuchar", "again") + `<div class="shelf xl hs">${h.slice(0, 15).map((s, i) => card(s, "history", i)).join("")}</div>` : "")
+    + (H.mixes && mixes().length ? sec("Tus mixes", "mixes") + `<div class="shelf big hs">${mixes().map(mixCard).join("")}</div>` : "")
+    + (H.likes && S.likes.length ? sec("Tus favoritos", "likes") + `<div class="shelf xl hs">${S.likes.slice(0, 15).map((s, i) => card(s, "likes", i)).join("")}</div>` : "");
   return `<h1 class="ht">Inicio</h1>` + extBanner() + promo() + (body || empty("Inicio vacío", "Has ocultado todas las secciones. Vuelve a activarlas en Ajustes → Inicio.", `<a class="chip fill" href="#/settings" style="text-decoration:none">Abrir ajustes</a>`));
 }
 const extNote = () => ``;
+
+// Página "ver todo" de una sección del inicio (la flecha › junto al título)
+const secInfo = k => {
+  if (k.startsWith("feed-")) { const i = +k.slice(5), sc = V.home[i]; return sc && { title: secTitle(sc.title), strap: sc.strap, items: sc.items, key: "h" + i }; }
+  if (k === "recent") return { title: "Reproducido recientemente", rows: S.history, key: "history" };
+  if (k === "again") return { title: "Volver a escuchar", items: S.history, key: "history" };
+  if (k === "likes") return { title: "Tus favoritos", items: S.likes, key: "likes" };
+  if (k === "mixes") return { title: "Tus mixes", mixes: mixes() };
+  if (k === "collabs") return V.topArtist && { title: "Colaboraciones de " + V.topArtist.name, items: V.topArtist.collabs, key: "tc" };
+  return null;
+};
+export function section() {
+  const k = new URLSearchParams(location.hash.split("?")[1] || "").get("k") || "";
+  const back = `<button class="lnk back-link" data-act="sec-back">‹ Volver</button>`;
+  const info = secInfo(k);
+  if (!info) return back + `<h1>Cargando…</h1>` + (V.home.length || S.history.length ? empty("Esta sección ya no está disponible", "Vuelve al inicio para ver tus secciones actualizadas.", `<a class="chip fill" href="#/home" style="text-decoration:none">Ir al inicio</a>`) : "");
+  const head = `${back}<div class="sech sechp">${info.strap ? `<small class="strap">${esc(info.strap)}</small>` : ""}<h1>${esc(info.title)}</h1></div><div style="height:14px"></div>`;
+  if (info.rows) return head + `<div class="toplist">${rows(info.rows, info.key)}</div>`;
+  if (info.mixes) return head + `<div class="sgrid">${info.mixes.map(mixCard).join("")}</div>`;
+  let ti = 0;
+  const items = info.items || [], vid = items.filter(x => x.video).length > items.length / 2;
+  return head + `<div class="sgrid${vid ? " vid" : ""}">${items.map(x => isTrack(x) ? card(x, info.key, ti++) : pcard(x)).join("")}</div>`;
+}
 
 const GENRES = [["Pop", "pop hits"], ["Rock", "rock clásico"], ["Reguetón", "reggaeton hits"], ["Hip hop", "hip hop hits"], ["Electrónica", "electronic music"], ["Lo-fi", "lofi beats"],
   ["Metal", "metal"], ["Indie", "indie"], ["K-pop", "k-pop"], ["Anime openings", "anime openings"], ["Videojuegos", "video game soundtrack"]];
