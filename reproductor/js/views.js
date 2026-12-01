@@ -172,7 +172,15 @@ export function album() {
     <section class="album-tracks">${V.albumTracks.map(albumRow).join("")}</section>
     <footer class="album-foot"><span>${esc(meta.slice(0, 2).join(" • "))}</span><span>${esc(meta.slice(2).join(" • "))}</span><span>${esc(data.artist)}</span>${data.description ? `<p>${esc(data.description)}</p>` : ""}</footer></div>`;
 }
-export const queueRows = () => rows(P.queue, "queue");
-export const queue = () => `<h1>Cola</h1><div style="height:14px"></div>` + (P.queue.length ? rows(P.queue, "queue") : empty("La cola está vacía", "Reproduce una canción y el resto de la lista aparecerá aquí."));
+export const shufPill = () => { const on = !!S.cfg.shuffle; return `<button class="shufpill${on ? " on" : ""}" data-act="shuffle" aria-pressed="${on}" title="Aleatorio">${icon("shuffle", 20)}<span>Aleatorio</span></button>`; };
+const qWindow = () => {
+  const n = P.queue.length, lim = (V.qMax ||= 100), a = Math.max(0, P.idx - 5), b = Math.min(n, Math.max(P.idx, 0) + 1 + lim);
+  const body = P.queue.slice(a, b).map((s, k) => row(s, "queue", a + k)).join("");
+  const hidden = a ? `<p class="muted qnote">${a} ${a === 1 ? "canción anterior oculta" : "canciones anteriores ocultas"}</p>` : "";
+  const more = b < n ? `<div class="qmore"><button class="chip" data-act="queue-more">Mostrar más (${n - b} restantes)</button></div>` : "";
+  return hidden + body + more;
+};
+export const queueRows = qWindow;
+export const queue = () => `<div class="qhead"><div><h1>Cola</h1>${P.queue.length ? `<span class="muted qcount" aria-live="polite">${P.queue.length} canciones${S.cfg.infinite === false ? "" : " · cola infinita"}${P.extending ? " · buscando más…" : ""}</span>` : ""}</div>${shufPill()}</div><div style="height:14px"></div>` + (P.queue.length ? qWindow() : empty("La cola está vacía", "Reproduce una canción y el resto de la lista aparecerá aquí."));
 export const likes = () => `<h1>Me gusta</h1><div style="height:14px"></div>` + (S.likes.length ? rows(S.likes, "likes") : empty("Aún no tienes favoritos", "Toca el corazón de una canción para guardarla."));
 export { settings } from "./settings.js";

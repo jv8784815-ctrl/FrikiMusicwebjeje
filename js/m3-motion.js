@@ -4,6 +4,7 @@
   var doc = document, root = doc.documentElement;
   function $(s, c) { return (c || doc).querySelector(s); }
   function $$(s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); }
+  var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   var RIPPLE = '.btn, .m3-chip, .m3-seg-btn, .m3-iconbtn, .theme-toggle, .nav-toggle, .m3-fab';
@@ -66,7 +67,7 @@
   }
   var themeBtn = $('#themeToggle');
   if (themeBtn) themeBtn.addEventListener('click', function () {
-    setTimeout(function () { showSnack(themeBtn.getAttribute('aria-label') || 'Tema cambiado'); }, 0);
+    setTimeout(function () { showSnack(themeBtn.getAttribute('aria-label') || FM.t('Tema cambiado')); }, 0);
   });
 
   var targets = $$('.section-head, .feature-card, .download-card, .community-panel, .help-card, .pcshots-hero, .m3-seg, .winlab-head, .m3-chips, .m3car-foot, .pcs-lockup');
@@ -109,7 +110,7 @@
     function setZoom(on, fx, fy) {
       zoomed = on;
       stage.classList.toggle('is-zoomed', on);
-      bZoom.setAttribute('aria-label', on ? 'Ajustar a la pantalla' : 'Ampliar imagen');
+      bZoom.setAttribute('aria-label', on ? FM.t('Ajustar a la pantalla') : FM.t('Ampliar imagen'));
       bZoom.firstElementChild.textContent = on ? 'zoom_out' : 'zoom_in';
       if (!on) { img.style.width = ''; stage.scrollLeft = 0; stage.scrollTop = 0; return; }
       var fit = img.getBoundingClientRect().width || 300, nat = img.naturalWidth || fit * 2;
@@ -188,7 +189,7 @@
 
   function zoomBtn(label) {
     var b = doc.createElement('button');
-    b.type = 'button'; b.className = 'm3car-zoom'; b.setAttribute('aria-label', label || 'Ampliar imagen');
+    b.type = 'button'; b.className = 'm3car-zoom'; b.setAttribute('aria-label', label || FM.t('Ampliar imagen'));
     b.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">zoom_in</span>';
     return b;
   }
@@ -206,12 +207,12 @@
     var titleEl = $(o.title), descEl = $(o.desc), numEl = $(o.num), barEl = $(o.bar);
     var prev = $(o.prev), next = $(o.next);
     var cur = -1, raf = 0, dragEnd = 0;
-    items.forEach(function (it) { it.appendChild(zoomBtn('Ampliar: ' + (it.getAttribute('data-title') || 'imagen'))); });
+    items.forEach(function (it) { it.appendChild(zoomBtn(FM.t('Ampliar: ') + (it.getAttribute('data-title') || FM.t('imagen')))); });
 
     function centerScroll(i) { var it = items[i]; return it.offsetLeft + it.offsetWidth / 2 - car.clientWidth / 2; }
     function goTo(i, instant) {
       i = clamp(i, 0, items.length - 1);
-      car.scrollTo({ left: centerScroll(i), behavior: instant ? 'auto' : 'smooth' });
+      car.scrollTo({ left: centerScroll(i), behavior: (instant || REDUCED) ? 'auto' : 'smooth' });
     }
     function setActive(i) {
       var dir = i > cur ? 24 : -24;
@@ -224,7 +225,7 @@
         c.setAttribute('aria-selected', String(on));
         if (on && c.parentElement && c.parentElement.scrollWidth > c.parentElement.clientWidth) {
           var row = c.parentElement;
-          row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+          row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: REDUCED ? 'auto' : 'smooth' });
         }
       });
       if (copy) {
@@ -323,7 +324,7 @@
     var seg = $('#pcSeg'), hero = $('#pcHero');
     if (!seg || !hero) return;
     var btns = $$('.m3-seg-btn', seg), imgs = $$('img', hero);
-    var zb = zoomBtn('Ampliar imagen'); hero.appendChild(zb);
+    var zb = zoomBtn(FM.t('Ampliar imagen')); hero.appendChild(zb);
     function heroOpen() {
       var cur = 0; imgs.forEach(function (im, i) { if (im.classList.contains('is-on')) cur = i; });
       LB.open(imgs.map(function (im, i) {

@@ -1,5 +1,5 @@
-import { resolveStream } from "./yt.js";
-import { S, pushHistory, countPlay } from "./store.js";
+import { resolveStream, fetchRadio } from "./yt.js";
+import { S, pushHistory, countPlay, save } from "./store.js";
 import { hq } from "./img.js";
 import { attachHls } from "./hls.js";
 export const au = new Audio();
@@ -13,14 +13,55 @@ let reloadGen = 0, resumeAt = 0;
 const wantHeight = () => { try { return Number(localStorage.getItem("fm.vq")) || 1080; } catch { return 1080; } };
 export const P = { queue: [], idx: -1, loading: false, error: "", media: null, get song() { return this.queue[this.idx]; }, on: f => subs.add(f) };
 const emit = () => subs.forEach(f => f());
-export async function playList(list, i) { P.queue = [...list]; return playAt(i); }
-export async function playAt(i) {
+export async function playList(list, i) { P.queue = [...list]; shHist = []; shDone = new Set(); return playAt(i); }
+
+let shHist = [], shDone = new Set();
+const shReset = () => { shHist = P.idx >= 0 ? [P.idx] : []; shDone = new Set(shHist); };
+export const shuffleOn = () => !!S.cfg.shuffle;
+export function setShuffle(on) { S.cfg.shuffle = !!on; save("cfg"); shReset(); emit(); extendQueue(); }
+export const toggleShuffle = () => setShuffle(!S.cfg.shuffle);
+function shuffleNext() {
+  const n = P.queue.length, left = [];
+  for (let i = 0; i < n; i++) if (!shDone.has(i)) left.push(i);
+  return left.length ? left[Math.floor(Math.random() * left.length)] : -1;
+}
+export const shuffleLeft = () => P.queue.length - shDone.size;
+
+const REFILL = 8;
+let extP = null, extWait = 0;
+const remaining = () => S.cfg.shuffle ? P.queue.length - shDone.size : P.queue.length - P.idx - 1;
+export function extendQueue(force) {
+  if (extP) return extP;
+  if (S.cfg.infinite === false || !P.song || !P.queue.length) return Promise.resolve();
+  if (!force && (remaining() >= REFILL || Date.now() < extWait)) return Promise.resolve();
+  const q = P.queue;
+  P.extending = true;
+  extP = (async () => {
+    try {
+      const seen = new Set(q.map(x => x.id));
+      const seeds = S.cfg.shuffle ? [P.song, q[Math.floor(Math.random() * q.length)]] : [q[q.length - 1], P.song];
+      let fresh = [];
+      for (const seed of seeds) {
+        if (!seed?.id) continue;
+        fresh = (await fetchRadio(seed.id)).filter(x => !seen.has(x.id));
+        if (fresh.length) break;
+      }
+      if (P.queue !== q) return;
+      if (fresh.length) { q.push(...fresh); extWait = 0; } else extWait = Date.now() + 30000;
+    } catch (e) { console.warn("FrikiMusic: cola infinita", e?.message || e); extWait = Date.now() + 30000; }
+  })().finally(() => { extP = null; P.extending = false; emit(); });
+  emit();
+  return extP;
+}
+export async function playAt(i, back) {
   if (i < 0 || i >= P.queue.length) return;
+  if (S.cfg.shuffle) { if (!back && shHist[shHist.length - 1] !== i) shHist.push(i); shDone.add(i); }
   reloadGen++; resumeAt = 0;
   P.idx = i; P.loading = true; P.error = ""; P.media = null; resetAudio();
   if (!P.song.cover && P.song.id) P.song.cover = `https://i.ytimg.com/vi/${encodeURIComponent(P.song.id)}/hqdefault.jpg`;
   emit();
   const s = P.song; pushHistory(s); countPlay(s);
+  extendQueue();
   try {
     const st = await resolveStream(s.id, AQ.quality);
     if (P.song !== s) return;
@@ -120,8 +161,20 @@ export function setAudioQuality(q) {
   if (P.song && P.media && !P.loading) reloadAudio(); else emit();
 }
 export const toggle = () => au.src && (au.paused ? au.play() : au.pause());
-export const next = () => playAt(P.idx + 1);
-export const prev = () => au.currentTime > 4 ? (au.currentTime = 0) : playAt(P.idx - 1);
+export async function next() {
+  const pick = () => S.cfg.shuffle ? shuffleNext() : P.idx + 1;
+  let i = pick();
+  if ((i < 0 || i >= P.queue.length) && S.cfg.infinite !== false) { await extendQueue(true); i = pick(); }
+  return playAt(i);
+}
+export const prev = () => {
+  if (au.currentTime > 4) return au.currentTime = 0;
+  if (S.cfg.shuffle) {
+    if (shHist.length > 1) { shHist.pop(); return playAt(shHist[shHist.length - 1], true); }
+    return au.currentTime = 0;
+  }
+  return playAt(P.idx - 1);
+};
 export const seekTo = f => au.duration && (au.currentTime = f * au.duration);
 au.addEventListener("ended", () => S.cfg.autonext && next());
 ["play", "pause", "loadedmetadata"].forEach(e => au.addEventListener(e, emit));

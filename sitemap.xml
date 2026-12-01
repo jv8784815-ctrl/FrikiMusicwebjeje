@@ -1,13 +1,109 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://frikimusic.org/</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frikimusic.org/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frikimusic.org/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frikimusic.org/"/>
+  </url>
+  <url>
+    <loc>https://frikimusic.org/en/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="es" href="https://frikimusic.org/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://frikimusic.org/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://frikimusic.org/"/>
   </url>
   <url>
     <loc>https://frikimusic.org/reproductor/</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://frikimusic.org/galeria.html</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/img/frikimusic-reproductor-android-windows-web.jpg</image:loc>
+      <image:caption>FrikiMusic, reproductor de música gratuito con letras sincronizadas, en PC, portátil y móvil</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/img/frikimusic-app-pc-portatil-movil.webp</image:loc>
+      <image:caption>La app FrikiMusic en un monitor, un portátil y un teléfono Android</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-banner-letras-sincronizadas.webp</image:loc>
+      <image:caption>FrikiMusic con letras sincronizadas y traducidas en un móvil Android</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-reproductor-windows-ventanas.webp</image:loc>
+      <image:caption>Ventanas de FrikiMusic en Windows con la biblioteca y el reproductor de letras sincronizadas sobre un fondo degradado</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-inicio-y-artista-windows.webp</image:loc>
+      <image:caption>FrikiMusic en Windows mostrando el inicio y la página de un artista con sus canciones más populares</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-inicio-pc.webp</image:loc>
+      <image:caption>Pantalla de inicio de FrikiMusic en PC con acceso rápido, mixes para ti y recomendaciones</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-biblioteca-pc.webp</image:loc>
+      <image:caption>Biblioteca de FrikiMusic en PC con listas de reproducción y canciones favoritas</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-letras-sincronizadas-pc.webp</image:loc>
+      <image:caption>Reproductor de FrikiMusic en PC con la letra de la canción sincronizada y resaltada línea a línea</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-pagina-artista-pc.webp</image:loc>
+      <image:caption>Página de artista de FrikiMusic en PC con sus canciones más populares y botones de reproducir</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-inicio-android.webp</image:loc>
+      <image:caption>Pantalla de inicio de FrikiMusic en Android con acceso rápido, DJ con IA y selecciones rápidas</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-letras-sincronizadas-android.webp</image:loc>
+      <image:caption>Letras sincronizadas en FrikiMusic para Android con los controles de reproducción</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-reproductor-android.webp</image:loc>
+      <image:caption>Reproductor de FrikiMusic en Android con la portada, la barra de progreso y los botones de cola y letras</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-busqueda-android.webp</image:loc>
+      <image:caption>Búsqueda de FrikiMusic en Android con resultados de artistas, álbumes y canciones</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-ajustes-android.webp</image:loc>
+      <image:caption>Ajustes de FrikiMusic en Android con apariencia, reproductor y audio, DJ con IA y Modo Sala</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/galeria/frikimusic-estadisticas-android.webp</image:loc>
+      <image:caption>Estadísticas de FrikiMusic en Android con el tiempo escuchado, reproducciones, canciones, artistas y álbumes</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://frikimusic.org/assets/img/frikimusic-logo.png</image:loc>
+      <image:caption>Logo de FrikiMusic</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://frikimusic.org/privacidad.html</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://frikimusic.org/terminos.html</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

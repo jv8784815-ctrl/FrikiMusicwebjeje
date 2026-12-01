@@ -14,7 +14,7 @@ export const DEF = {
 
   miniDesign: "glass", miniSize: "medium", miniLyric: true, miniAuto: false,
 
-  autonext: true, stats: true, volume: .8,
+  autonext: true, infinite: true, shuffle: false, stats: true, volume: .8,
 };
 const loadCfg = () => { const c = load("cfg", {}); if (c && typeof c === "object" && !c.m3) { c.m3 = 1; c.playShape = "morph"; } return c; };
 export const mergeCfg = c => ({ ...DEF, ...(c && typeof c === "object" ? c : {}), home: { ...DEF.home, ...(c?.home || {}) } });

@@ -1,5 +1,7 @@
 const { findWindows } = require('./_windows');
 const REPO = 'jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134';
+const MAX_PAGES = 10;
+const TIMEOUT_MS = 8000;
 
 function isApk(asset) {
   return /\.apk$/i.test(asset.name || '');
@@ -13,10 +15,10 @@ async function fetchAllReleases(headers) {
   var releases = [];
   var page = 1;
 
-  while (true) {
+  while (page <= MAX_PAGES) {
     var response = await fetch(
       'https://api.github.com/repos/' + REPO + '/releases?per_page=100&page=' + page,
-      { headers: headers }
+      { headers: headers, signal: AbortSignal.timeout(TIMEOUT_MS) }
     );
 
     if (!response.ok) {

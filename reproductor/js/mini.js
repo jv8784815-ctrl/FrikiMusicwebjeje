@@ -3,7 +3,7 @@
 import { LANG, attach as attachI18n } from "./i18n.js";
 import { icon } from "./icons.js";
 import { hq } from "./img.js";
-import { P, au, toggle, next, prev } from "./player.js";
+import { P, au, toggle, next, prev, toggleShuffle } from "./player.js";
 import { S, isLiked, toggleLike } from "./store.js";
 import { wavy } from "./wavy.js";
 import { playShapes } from "./shapes.js";
@@ -28,6 +28,7 @@ const html = () => `<div class="mp"><div class="mbg"></div><div class="mc">
     <div class="mt"><div class="tt"><b data-ti></b><span class="muted" data-ar></span></div><button class="ibtn" data-like aria-label="Me gusta">${icon("heart")}</button></div>
     <div class="mly" data-ly></div>
     <div class="ctl"><div class="btns">
+      <button class="ibtn shuf" data-act="shuffle" aria-label="Aleatorio" title="Aleatorio" aria-pressed="false">${icon("shuffle", 20)}</button>
       <button class="ibtn" data-act="prev" aria-label="Anterior">${icon("prev")}</button>
       <button class="play" data-act="toggle" aria-label="Reproducir o pausar">${icon("play", 28)}</button>
       <button class="ibtn" data-act="next" aria-label="Siguiente">${icon("next")}</button></div>
@@ -74,6 +75,7 @@ function update() {
   $("[data-like]").classList.toggle("on", isLiked(s.id));
   $(".play").innerHTML = icon(au.paused ? "play" : "pause", 28);
   mp.classList.toggle("paused", au.paused);
+  const shb = $(".shuf"); shb.classList.toggle("on", !!S.cfg.shuffle); shb.setAttribute("aria-pressed", !!S.cfg.shuffle);
   $("[data-dur]").textContent = fmt(au.duration);
   const d = dims().join("x");
   if (mp.dataset.dims !== d) { if (mp.dataset.dims) try { pip.resizeTo(...dims()); } catch {} mp.dataset.dims = d; }
@@ -89,7 +91,7 @@ function cleanup() { stopWavy?.(); stopShapes?.(); stopLiquid?.(); mo?.disconnec
 const click = e => {
   const t = e.target.closest("[data-act],[data-like]"); if (!t) return;
   const a = t.dataset.act;
-  if (a === "toggle") toggle(); else if (a === "next") next(); else if (a === "prev") prev();
+  if (a === "toggle") toggle(); else if (a === "next") next(); else if (a === "prev") prev(); else if (a === "shuffle") { toggleShuffle(); note(S.cfg.shuffle ? "Aleatorio activado: no se repetirá ninguna canción" : "Aleatorio desactivado"); }
   else if (t.hasAttribute("data-like") && P.song) { toggleLike(P.song); onLike(); update(); }
 };
 

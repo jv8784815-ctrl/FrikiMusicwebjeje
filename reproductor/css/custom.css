@@ -62,3 +62,20 @@
 .btns .ibtn[data-act=next]{border-radius:10px 26px 26px 10px}
 .btns .ibtn[data-act=prev]:hover,.btns .ibtn[data-act=next]:hover{border-radius:16px;background:color-mix(in srgb,var(--p) 26%,var(--s3))}
 .btns .ibtn[data-act=prev]:active,.btns .ibtn[data-act=next]:active{border-radius:9px;scale:.92}
+
+.ibtn.shuf{position:relative;color:var(--tx2)}
+.ibtn.shuf.on{color:var(--p)}
+.ibtn.shuf.on::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.mp .ibtn.shuf{width:34px;height:34px}
+.mp[data-design=capsule] .ibtn.shuf{width:30px;height:30px}
+.shufpill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px 0 14px;border-radius:999px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx2);font-weight:600;font-size:.9rem;white-space:nowrap;transition:background .2s,color .2s,scale .2s}
+.shufpill svg{width:20px;height:20px}
+.shufpill:hover{background:color-mix(in srgb,var(--tx) 15%,transparent);color:var(--tx)}
+.shufpill:active{scale:.95}
+.shufpill.on,.shufpill.on:hover{background:var(--p);color:var(--on-p)}
+.shufrow{display:flex;justify-content:center;margin-top:10px}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.qhead h1{margin:0}
+.qcount{display:block;margin-top:4px}
+.qnote{margin:0 0 8px;font-size:.85rem}
+.qmore{display:flex;justify-content:center;padding:16px 0 28px}

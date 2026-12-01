@@ -41,7 +41,7 @@
 })();
 
 (function () {
-  var WEB3FORMS_ACCESS_KEY = 'PON_AQUI_TU_ACCESS_KEY';
+  var WEB3FORMS_ACCESS_KEY = 'a7ad6f6e-c0dd-43a2-bacb-db0e33f5aa04';
 
   var overlay = document.getElementById('supportOverlay');
   var openTriggers = document.querySelectorAll('.js-open-support');
@@ -56,13 +56,13 @@
   if (!overlay || !form) return;
 
   var KIND_TITLES = {
-    'Comentario': 'Enviar comentario',
-    'Solicitud de cambios o peticiones': 'Enviar petición',
-    'Reporte de errores': 'Enviar reporte'
+    'Comentario': FM.t('Enviar comentario'),
+    'Solicitud de cambios o peticiones': FM.t('Enviar petición'),
+    'Reporte de errores': FM.t('Enviar reporte')
   };
 
   function updateTitle(kind) {
-    if (titleEl) titleEl.textContent = KIND_TITLES[kind] || 'Enviar mensaje';
+    if (titleEl) titleEl.textContent = KIND_TITLES[kind] || FM.t('Enviar mensaje');
   }
 
   function openModal(event) {
@@ -106,8 +106,8 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
 
-    if (WEB3FORMS_ACCESS_KEY === 'a7ad6f6e-c0dd-43a2-bacb-db0e33f5aa04') {
-      statusEl.textContent = 'Falta configurar la clave de envío del formulario.';
+    if (WEB3FORMS_ACCESS_KEY === 'PON_AQUI_TU_ACCESS_KEY') {
+      statusEl.textContent = FM.t('Falta configurar la clave de envío del formulario.');
       statusEl.className = 'support-status is-error';
       return;
     }
@@ -118,7 +118,7 @@
     formData.append('from_name', 'FrikiMusic Web');
 
     submitBtn.disabled = true;
-    statusEl.textContent = 'Enviando…';
+    statusEl.textContent = FM.t('Enviando…');
     statusEl.className = 'support-status';
 
     fetch('https://api.web3forms.com/submit', {
@@ -129,7 +129,7 @@
       .then(function (data) {
         submitBtn.disabled = false;
         if (data.success) {
-          statusEl.textContent = '¡Enviado! Gracias por escribir.';
+          statusEl.textContent = FM.t('¡Enviado! Gracias por escribir.');
           statusEl.className = 'support-status is-success';
           form.reset();
           kindButtons.forEach(function (b, i) {
@@ -140,13 +140,13 @@
           updateTitle(kindInput.value);
           setTimeout(closeModal, 1600);
         } else {
-          statusEl.textContent = 'No se pudo enviar. Inténtalo de nuevo.';
+          statusEl.textContent = FM.t('No se pudo enviar. Inténtalo de nuevo.');
           statusEl.className = 'support-status is-error';
         }
       })
       .catch(function () {
         submitBtn.disabled = false;
-        statusEl.textContent = 'No se pudo enviar. Revisa tu conexión.';
+        statusEl.textContent = FM.t('No se pudo enviar. Revisa tu conexión.');
         statusEl.className = 'support-status is-error';
       });
   });
@@ -186,7 +186,7 @@
   function formatDate(iso) {
     if (!iso) return '—';
     try {
-      return new Date(iso).toLocaleDateString('es-ES', {
+      return new Date(iso).toLocaleDateString(FM.locale, {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -198,7 +198,7 @@
 
   function formatCount(n) {
     try {
-      return n.toLocaleString('es-ES');
+      return n.toLocaleString(FM.locale);
     } catch (e) {
       return String(n);
     }
@@ -224,7 +224,7 @@
   }
 
   function renderInfo(data) {
-    if (versionEl) versionEl.textContent = data.version || 'Sin versión publicada';
+    if (versionEl) versionEl.textContent = data.version || FM.t('Sin versión publicada');
     if (heroVersionEl) heroVersionEl.textContent = formatVersionTag(data.version) || 'v1.0.0';
     if (sizeEl) sizeEl.textContent = formatSize(data.size);
     if (dateEl) dateEl.textContent = formatDate(data.publishedAt);
@@ -234,7 +234,7 @@
   }
 
   function renderWindows(w) {
-    if (pcVersionEl) pcVersionEl.textContent = w.version || 'Ver en GitHub';
+    if (pcVersionEl) pcVersionEl.textContent = w.version || FM.t('Ver en GitHub');
     if (pcSizeEl) pcSizeEl.textContent = formatSize(w.size);
     if (pcDateEl) pcDateEl.textContent = formatDate(w.publishedAt);
     if (pcTotalEl) pcTotalEl.textContent = formatCount(w.totalDownloads || 0);
@@ -318,7 +318,7 @@
         });
       })
       .catch(function () {
-        if (versionEl) versionEl.textContent = 'No disponible';
+        if (versionEl) versionEl.textContent = FM.t('No disponible');
         if (heroVersionEl) heroVersionEl.textContent = 'v1.0.0';
         if (sizeEl) sizeEl.textContent = '—';
         if (dateEl) dateEl.textContent = '—';
@@ -335,7 +335,7 @@
     .then(function (data) {
       if (data && data.partial) {
 
-        if (versionEl) versionEl.textContent = 'Ver en GitHub';
+        if (versionEl) versionEl.textContent = FM.t('Ver en GitHub');
         renderWindows(data.windows || {});
         return;
       }
@@ -350,7 +350,7 @@
   var root = document.documentElement;
   var modes = ['auto', 'light', 'dark'];
   var icons = { auto: 'brightness_auto', light: 'light_mode', dark: 'dark_mode' };
-  var names = { auto: 'automático', light: 'claro', dark: 'oscuro' };
+  var names = { auto: FM.t('automático'), light: FM.t('claro'), dark: FM.t('oscuro') };
   var mode = root.getAttribute('data-theme') || 'auto';
   function apply() {
     if (mode === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
@@ -358,8 +358,8 @@
     var light = mode === 'light' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
     if (meta) meta.setAttribute('content', light ? '#f9f9ff' : '#111318');
     btn.querySelector('.material-symbols-rounded').textContent = icons[mode];
-    btn.setAttribute('aria-label', 'Tema: ' + names[mode]);
-    btn.title = 'Tema: ' + names[mode];
+    btn.setAttribute('aria-label', FM.t('Tema: ') + names[mode]);
+    btn.title = FM.t('Tema: ') + names[mode];
   }
   btn.addEventListener('click', function () {
     mode = modes[(modes.indexOf(mode) + 1) % modes.length];

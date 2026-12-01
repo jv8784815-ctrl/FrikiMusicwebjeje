@@ -2,7 +2,7 @@
 
 import { isNative, nfetch } from "./native.js";
 import { bridge } from "./bridge.js";
-import { Innertube, Platform, UniversalCache, Utils, YT } from "../vendor/youtubei.js";
+import { Innertube, Platform, UniversalCache, Utils, YT, YTNodes } from "../vendor/youtubei.js";
 
 const HOSTS = new Set(["music.youtube.com", "www.youtube.com", "youtube.com"]);
 const SAFE = new Set(["accept", "accept-language", "content-language"]);
@@ -338,30 +338,90 @@ export async function fetchAlbumPage(albumId) {
   const description = header.description?.description?.text || header.description?.text || "";
   return { id: albumId, title: albumName, artist, artistId, cover, kind, explicit: tracks.some(t => t.explicit), seconds: tracks.reduce((n, t) => n + t.secs, 0), year: header.year || "", trackCount: header.song_count || `${tracks.length} canciones`, description, tracks };
 }
-export async function fetchPlaylistPage(playlistId) {
-  const yt = await getInnertube();
-  const id = String(playlistId || "").replace(/^VL/, "");
-  let pl;
-  try { pl = await yt.music.getPlaylist(id); } catch { throw new Error("YouTube Music no pudo abrir esta lista."); }
-  const header = pl.header || {};
-  const pickImage = thumbs => [...(thumbs || [])].sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || "";
-  const title = header.title?.text || header.title?.toString?.() || "Lista";
-  const author = header.author?.name || header.strapline_text_one?.text || header.subtitle?.text || "";
-  const cover = pickImage(header.thumbnails || header.thumbnail?.contents || []);
-  let items = [...(pl.items || [])];
-  for (let n = 0; n < 6 && pl.has_continuation; n++) {
-    try { pl = await pl.getContinuation(); items.push(...(pl.items || [])); } catch { break; }
+const panelTrack = v => {
+  v = v?.primary || v;
+  if (!v?.video_id) return null;
+  const th = largest(Array.isArray(v.thumbnail) ? v.thumbnail : v.thumbnail?.contents);
+  const artist = (v.artists || []).map(a => a.name).filter(Boolean).join(", ") || String(v.author || "");
+  const title = v.title?.toString?.() || "";
+  if (!title) return null;
+  return {
+    id: v.video_id, title, artist, artistId: v.artists?.[0]?.channel_id || "", album: v.album?.name || "", meta: [v.album?.name, v.duration?.text].filter(Boolean).join(" · "),
+    cover: th || `https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/hqdefault.jpg`, video: false,
+    explicit: !!v.badges?.some(b => /explicit/i.test(b?.icon_type || b?.label || "")), dur: v.duration?.text || "", secs: v.duration?.seconds || 0
+  };
+};
+async function mixTracks(yt, id, pages = 4) {
+  const out = [], seen = new Set();
+  const add = items => { for (const it of items || []) { const t = panelTrack(it); if (t && !seen.has(t.id)) { seen.add(t.id); out.push(t); } } };
+  const res = await yt.actions.execute("/next", { playlistId: id, client: "YTMUSIC", parse: true });
+  const panel = res?.contents_memo?.getType(YTNodes.PlaylistPanel)?.[0];
+  if (!panel) return { tracks: out, title: "" };
+  add([...(panel.contents || [])]);
+  let token = panel.continuation;
+  for (let n = 1; n < pages && token; n++) {
+    try {
+      const more = await yt.actions.execute("/next", { playlistId: id, continuation: token, client: "YTMUSIC", parse: true });
+      const cont = more?.continuation_contents;
+      add([...(cont?.contents || [])]); token = cont?.continuation;
+    } catch { break; }
   }
-  const tracks = items.filter(item => item?.id && item?.title).map(item => ({
-    id: item.id, title: String(item.title || ""), artist: item.artists?.map(a => a.name).filter(Boolean).join(", ") || item.author?.name || author,
-    artistId: item.artists?.[0]?.channel_id || "", album: item.album?.name || "", meta: [item.album?.name, item.duration?.text].filter(Boolean).join(" · "),
-    cover: pickImage(item.thumbnails || item.thumbnail?.contents || []) || cover || `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/hqdefault.jpg`,
-    video: item.item_type === "video", explicit: !!(item.is_explicit || item.badges?.some(b => /explicit/i.test(b?.icon_type || b?.label || ""))),
-    dur: item.duration?.text || "", secs: item.duration?.seconds || 0
-  }));
-  if (!tracks.length) throw new Error("Esta lista no tiene canciones disponibles.");
-  const description = header.description?.description?.text || header.description?.text || "";
-  return { id, title, artist: author, artistId: "", cover: cover || tracks[0].cover, kind: "Lista", isPlaylist: true, explicit: false, seconds: tracks.reduce((n, t) => n + t.secs, 0), year: "", trackCount: `${tracks.length} canciones`, description, tracks };
+  return { tracks: out, title: panel.title_text?.toString?.() || "" };
+}
+export async function fetchRadio(videoId) {
+  const yt = await getInnertube();
+  try {
+    const panel = await yt.music.getUpNext(videoId);
+    const list = [...(panel?.contents || [])].map(panelTrack).filter(Boolean);
+    if (list.length) return list;
+  } catch {}
+  return (await mixTracks(yt, "RDAMVM" + videoId, 1)).tracks;
+}
+export async function fetchPlaylistPage(playlistId, hint) {
+  const id = String(playlistId || "").replace(/^VL/, "");
+  const isMix = /^RD/.test(id);
+  const getters = isMix ? [getSignedInnertube, getInnertube] : [getInnertube, getSignedInnertube];
+  const pickImage = thumbs => [...(thumbs || [])].sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url || "";
+  let pl = null, opened = false;
+  for (const get of getters) {
+    try { const yt = await get(); const p = await yt.music.getPlaylist(id); opened = true; if (p?.items?.length) { pl = p; break; } } catch {}
+  }
+  let tracks = [], title = "", author = "", cover = "", description = "", kind = "Lista";
+  if (pl) {
+    const header = pl.header || {};
+    title = header.title?.text || header.title?.toString?.() || "";
+    author = header.author?.name || header.strapline_text_one?.text || header.subtitle?.text || "";
+    cover = pickImage(header.thumbnails || header.thumbnail?.contents || []);
+    description = header.description?.description?.text || header.description?.text || "";
+    let items = [...(pl.items || [])];
+    for (let n = 0; n < 6 && pl.has_continuation; n++) {
+      try { pl = await pl.getContinuation(); items.push(...(pl.items || [])); } catch { break; }
+    }
+    tracks = items.filter(item => item?.id && item?.title).map(item => ({
+      id: item.id, title: String(item.title || ""), artist: item.artists?.map(a => a.name).filter(Boolean).join(", ") || item.author?.name || author,
+      artistId: item.artists?.[0]?.channel_id || "", album: item.album?.name || "", meta: [item.album?.name, item.duration?.text].filter(Boolean).join(" · "),
+      cover: pickImage(item.thumbnails || item.thumbnail?.contents || []) || cover || `https://i.ytimg.com/vi/${encodeURIComponent(item.id)}/hqdefault.jpg`,
+      video: item.item_type === "video", explicit: !!(item.is_explicit || item.badges?.some(b => /explicit/i.test(b?.icon_type || b?.label || ""))),
+      dur: item.duration?.text || "", secs: item.duration?.seconds || 0
+    }));
+  }
+  if (!tracks.length && isMix) {
+    for (const get of getters) {
+      try {
+        const yt = await get(), r = await mixTracks(yt, id);
+        if (r.tracks.length) { tracks = r.tracks; title = title || r.title; break; }
+      } catch (e) { console.warn("FrikiMusic: mix", e?.message || e); }
+    }
+    if (tracks.length) kind = "Mix";
+  }
+  if (!tracks.length) {
+    if (isMix) throw new Error("No se pudo abrir este mix. Es una lista personal: comprueba que la extensión FrikiMusic Bridge esté activa y que hayas iniciado sesión en YouTube Music.");
+    throw new Error(opened ? "Esta lista no tiene canciones disponibles." : "YouTube Music no pudo abrir esta lista.");
+  }
+  title = title || hint?.title || (isMix ? "Mix" : "Lista");
+  author = author || hint?.subtitle || (isMix ? "YouTube Music" : "");
+  cover = cover || hint?.cover || tracks[0].cover;
+  return { id, title, artist: author, artistId: "", cover, kind, isPlaylist: true, explicit: false, seconds: tracks.reduce((n, t) => n + t.secs, 0), year: "", trackCount: `${tracks.length} canciones`, description, tracks };
 }
 export async function fetchAlbumTracks(albumId) { return (await fetchAlbumPage(albumId)).tracks; }
 

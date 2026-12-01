@@ -15,10 +15,10 @@
   if (reduced) document.documentElement.classList.add('pcs-reduced');
 
   var TEXT = {
-    start: '¿Cuántas apps abres para escuchar música?',
-    draw: 'Cuatro caminos… y\u00a0una\u00a0buena\u00a0alternativa.',
-    merge: 'Todas tus fuentes, en\u00a0una\u00a0sola\u00a0aplicación.',
-    done: 'FrikiMusic llega a tu PC.'
+    start: FM.t('¿Cuántas apps abres para escuchar música?'),
+    draw: FM.t('Cuatro caminos… y\u00a0una\u00a0buena\u00a0alternativa.'),
+    merge: FM.t('Todas tus fuentes, en\u00a0una\u00a0sola\u00a0aplicación.'),
+    done: FM.t('FrikiMusic llega a tu PC.')
   };
 
   var OFF = [{ x: -34, y: -30 }, { x: 34, y: -30 }, { x: -34, y: 32 }, { x: 34, y: 32 }];

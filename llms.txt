@@ -40,6 +40,8 @@ En desarrollo activo. La versión de Android es la más completa (versión 3.1.x
 ## Enlaces
 
 - Sitio web y descargas (Android y Windows): https://frikimusic.org/#descargas
+- Sitio web en inglés (English version): https://frikimusic.org/en/
+- Reproductor web: https://frikimusic.org/reproductor/
 - Descargar el APK de Android (última versión): https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases/latest
 - Términos y Condiciones: https://frikimusic.org/terminos.html
 - Política de Privacidad: https://frikimusic.org/privacidad.html

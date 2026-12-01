@@ -5,9 +5,9 @@ import { X } from "./ext.js";
 import { parseHome, isNative } from "./native.js";
 import { fetchTop } from "./stats.js";
 import { S, save, applyTheme, toggleLike, isLiked, pushRecent, topArtist, artistNames } from "./store.js";
-import { P, au, playList, playAt, toggle, next, prev, updateSession } from "./player.js";
+import { P, au, playList, playAt, toggle, next, prev, toggleShuffle, shuffleLeft, updateSession } from "./player.js";
 import { searchArtistCard, fetchCountryChart, fetchHomeFeed, fetchArtistPage, fetchPlaylistPage, fetchAlbumPage, fetchAlbumTracks, fetchArtistAvatar } from "./yt.js";
-import { V, lists, home, search, artist, album, queue, likes, settings, topGlobal, topCountry, countryName } from "./views.js";
+import { V, shufPill, lists, home, search, artist, album, queue, likes, settings, topGlobal, topCountry, countryName } from "./views.js";
 import { wavy } from "./wavy.js";
 import { playShapes } from "./shapes.js";
 import { ambient, coverColor } from "./ambient.js";
@@ -95,7 +95,8 @@ async function openAlbum(id, type = "album") {
   drawView();
   const token = ++albumToken;
   try {
-    const page = await (type === "playlist" ? fetchPlaylistPage(id) : fetchAlbumPage(id));
+    const hint = type === "playlist" ? V.home.flatMap(h => h.items || []).find(x => x?.id === id) : null;
+    const page = await (type === "playlist" ? fetchPlaylistPage(id, hint) : fetchAlbumPage(id));
     if (token !== albumToken) return;
     V.albumPage = page; V.albumTracks = page.tracks || [];
   } catch (e) { if (token === albumToken) V.albumErr = e.message || "No se pudo cargar el álbum."; }
@@ -147,7 +148,7 @@ function drawBar() {
   const s = P.song; if (s) { ambient(s.cover); updateSession(); }
   $("#bar").innerHTML = `<div class="meta" data-act="full">${s ? pic(s.cover, 192) : `<div class="ph"></div>`}<div><b>${s ? esc(s.title) : "Nada sonando"}</b><span class="muted">${s ? (P.loading ? "Cargando…" : esc(s.artist)) : "Busca una canción para empezar"}</span></div>
     ${s ? `<button class="ibtn${isLiked(s.id) ? " on" : ""}" data-like="${s.id}" aria-label="Me gusta">${icon("heart")}</button>` : ""}</div>`
-    + transport() + `<div class="vol">${s ? `<button class="ibtn" data-dl="${s.id}" aria-label="Descargar" title="Descargar">${icon("download", 20)}</button>` : ""}${miniSupported() ? `<button class="ibtn" data-act="mini" aria-label="Mini reproductor" title="Mini reproductor (P)">${icon("pip", 20)}</button>` : ""}${icon("vol")}<input type="range" min="0" max="100" value="${au.volume * 100}" id="vol" aria-label="Volumen"></div>`;
+    + transport() + `<div class="vol">${shufPill()}${s ? `<button class="ibtn" data-dl="${s.id}" aria-label="Descargar" title="Descargar">${icon("download", 20)}</button>` : ""}${miniSupported() ? `<button class="ibtn" data-act="mini" aria-label="Mini reproductor" title="Mini reproductor (P)">${icon("pip", 20)}</button>` : ""}${icon("vol")}<input type="range" min="0" max="100" value="${au.volume * 100}" id="vol" aria-label="Volumen"></div>`;
   if (s) bindCoverFallback($("#bar .meta img"), s.id, s.cover);
   stopWavy.forEach(f => f()); stopWavy = [...document.querySelectorAll("#bar [data-wavy]")].map(wavy);
   updateFull();
@@ -192,12 +193,15 @@ document.addEventListener("click", e => {
       else toast("YouTube no ofrece un video reproducible para este resultado.");
     });
   }
-  else if (d.act === "toggle") toggle(); else if (d.act === "next") next(); else if (d.act === "prev") prev();
+  else if (d.act === "toggle") toggle(); else if (d.act === "next") { if (S.cfg.shuffle && S.cfg.infinite === false && P.queue.length && shuffleLeft() === 0) toast("Ya sonaron todas las canciones de la cola. Elige otra lista o desactiva el aleatorio."); next(); }
+  else if (d.act === "prev") prev();
+  else if (d.act === "shuffle") { toggleShuffle(); toast(S.cfg.shuffle ? "Aleatorio activado: no se repetirá ninguna canción" : "Aleatorio desactivado"); }
   else if (d.act === "full") { if (P.song) toggleFull(); }
   else if (d.act === "mini") { if (t.closest("#full")) closeFull(); toggleMini(); }
   else if (d.act === "back") { location.hash = artistFrom; }
   else if (d.act === "album-back") { location.hash = albumFrom; }
   else if (d.act === "album-shuffle") albumShuffle();
+  else if (d.act === "queue-more") { V.qMax = (V.qMax || 100) + 200; drawView(); updateFull(); }
   else if (d.act === "album-add") albumAdd();
   else if (d.accent) { S.accent = d.accent; save("accent"); applyTheme(); drawView(); }
   else if (d.rail !== undefined) { S.rail = !S.rail; save("rail"); drawRail(); }

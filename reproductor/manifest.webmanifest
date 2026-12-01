@@ -1,0 +1,16 @@
+{
+  "name": "FrikiMusic",
+  "short_name": "FrikiMusic",
+  "description": "Reproductor de música web con letras sincronizadas y traducidas.",
+  "lang": "es",
+  "start_url": "/reproductor/",
+  "scope": "/reproductor/",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/reproductor/icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

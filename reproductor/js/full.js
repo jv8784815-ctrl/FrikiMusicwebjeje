@@ -5,7 +5,7 @@ import { pic, hq, bindCoverFallback } from "./img.js";
 import { P, au, toggle, next, prev, AQ, audioLabel, setAudioQuality } from "./player.js";
 import { S, isLiked } from "./store.js";
 import { wavy } from "./wavy.js";
-import { queueRows } from "./views.js";
+import { queueRows, shufPill, V } from "./views.js";
 import { VS, vid, hasVideo, claim, onVideo, qualityLabel, setQuality } from "./video.js";
 import { lyricsView } from "./lyricview.js";
 import { lookupLyrics, trace } from "./lyrics.js";
@@ -14,12 +14,12 @@ const $ = (r, s) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 export const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00";
 
-export function transport() {
+export function transport(withShuffle) {
   const pl = !au.paused;
   return `<div class="ctl"><div class="btns"><button class="ibtn" data-act="prev" aria-label="Anterior">${icon("prev")}</button>
     <button class="play" data-act="toggle" aria-label="${pl ? "Pausar" : "Reproducir"}">${icon(pl ? "pause" : "play", 28)}</button>
     <button class="ibtn" data-act="next" aria-label="Siguiente">${icon("next")}</button></div>
-    <div class="wavy-wrap"><span class="t" data-cur>${fmt(au.currentTime)}</span><canvas data-wavy></canvas><span class="t" data-dur>${fmt(au.duration)}</span></div></div>`;
+    <div class="wavy-wrap"><span class="t" data-cur>${fmt(au.currentTime)}</span><canvas data-wavy></canvas><span class="t" data-dur>${fmt(au.duration)}</span></div>${withShuffle ? `<div class="shufrow">${shufPill()}</div>` : ""}</div>`;
 }
 
 const dpanel = () => S.cfg.fpanel === "none" ? null : S.cfg.fpanel;
@@ -55,7 +55,7 @@ function build() {
   <button class="ibtn fc lyb" data-panel="lyrics" aria-label="Letras" aria-pressed="false">${icon("lyrics", 20)}</button>
   <div class="fbr"><button class="ibtn fc" data-panel="queue" aria-label="Siguiente" aria-pressed="false">${icon("queue", 20)}</button></div>`;
   lv = lyricsView({ onSeek: t => { if (au.duration) au.currentTime = t; }, onPick: src => { lyricsOnly = src; lyricsFor = null; syncLyrics(); }, onRetry: () => { lyricsFor = null; syncLyrics(); } });
-  $(root, "[data-ctl]").innerHTML = transport();
+  $(root, "[data-ctl]").innerHTML = transport(true);
   stopWavy = wavy($(root, "[data-ctl] [data-wavy]"));
   root.addEventListener("pointermove", wake); root.addEventListener("pointerdown", wake); root.addEventListener("keydown", wake);
   root.addEventListener("click", e => {
@@ -139,6 +139,7 @@ function update() {
   $(f, "[data-ctl] .play").innerHTML = icon(au.paused ? "play" : "pause", 28);
   $(f, "[data-ctl] .play").setAttribute("aria-label", au.paused ? "Reproducir" : "Pausar");
   f.classList.toggle("paused", au.paused);
+  const shb = $(f, "[data-ctl] .shufpill"); if (shb) { shb.classList.toggle("on", !!S.cfg.shuffle); shb.setAttribute("aria-pressed", !!S.cfg.shuffle); }
 
   const vq = $(f, "[data-vq]");
   vq.hidden = false;
@@ -153,7 +154,7 @@ function update() {
   } else {
     lv.stop();
     if (panel === "queue") {
-      const key = P.queue.length + ":" + P.idx;
+      const key = P.queue.length + ":" + P.idx + ":" + (V.qMax || 0);
       if (lastQueueKey !== key || !colEl.classList.contains("q")) { colEl.className = "fcol q"; colEl.innerHTML = queueRows(); lastQueueKey = key; colEl.querySelector(".now")?.scrollIntoView({ block: "center" }); }
       else colEl.classList.add("q");
     } else { lastQueueKey = ""; }

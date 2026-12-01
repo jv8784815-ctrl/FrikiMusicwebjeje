@@ -10,6 +10,126 @@
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/en",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/en/",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/en/index.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/privacidad",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/privacidad.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/terminos",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/terminos.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/galeria.html",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/p/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-Fx7fZu+BdKsAd9LfsQOt8MQDATDKNBAU/P2E8wDnwBA=' 'sha256-A58gZ2t4964Rj5X53wU5/CT/o6KiN3TOi0Z5v3gxKvE=' 'sha256-C3oYyxZPTNMXduBMjG/5GES70MjrXN20MLbooCn+2ro='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; connect-src 'self' https://api.web3forms.com https://api.github.com https://*.supabase.co; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/reproductor",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
         }
       ]
     },
@@ -17,8 +137,21 @@
       "source": "/reproductor/(.*)",
       "headers": [
         {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+        },
+        {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
@@ -42,6 +175,11 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/prensa.html",
+      "destination": "/galeria.html",
+      "permanent": true
+    },
     {
       "source": "/reproductor",
       "destination": "/reproductor/",
