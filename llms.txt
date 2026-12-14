@@ -74,9 +74,10 @@ FrikiMusic no es una aplicación oficial de Spotify, YouTube, Google, Discord ni
 - [Sitio web en inglés (English version)](https://frikimusic.org/en/)
 - [Reproductor web](https://frikimusic.org/reproductor/)
 - [Galería de capturas](https://frikimusic.org/galeria.html)
-- [Descargar el APK de Android (última versión)](https://github.com/jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134/releases/latest)
+- [Descargar el APK de Android (última versión)](https://github.com/jv8784815-ctrl/FrikiMusic/releases/latest)
 - [Términos y Condiciones](https://frikimusic.org/terminos.html)
 - [Política de Privacidad](https://frikimusic.org/privacidad.html)
+- [Código fuente de la app de Android (código abierto, GPL-3.0)](https://github.com/jv8784815-ctrl/FrikiMusic)
 - [Perfil de GitHub del desarrollador](https://github.com/jv8784815-ctrl)
 
 ## English summary
