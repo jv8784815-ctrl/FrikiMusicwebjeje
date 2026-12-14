@@ -1,5 +1,8 @@
 const { findWindows } = require('./_windows');
+// Repo histórico: sigue siendo la fuente de Windows y aporta sus descargas de Android al total.
 const REPO = 'jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134';
+// Repo actual: desde la v4.7.8 las actualizaciones de Android se publican aquí.
+const REPO_ANDROID = 'jv8784815-ctrl/FrikiMusic';
 const MAX_PAGES = 10;
 const TIMEOUT_MS = 8000;
 
@@ -11,13 +14,13 @@ function isWindows(asset) {
   return /\.(exe|msi)$/i.test(asset.name || '');
 }
 
-async function fetchAllReleases(headers) {
+async function fetchAllReleases(repo, headers) {
   var releases = [];
   var page = 1;
 
   while (page <= MAX_PAGES) {
     var response = await fetch(
-      'https://api.github.com/repos/' + REPO + '/releases?per_page=100&page=' + page,
+      'https://api.github.com/repos/' + repo + '/releases?per_page=100&page=' + page,
       { headers: headers, signal: AbortSignal.timeout(TIMEOUT_MS) }
     );
 
@@ -42,13 +45,35 @@ module.exports = async function handler(req, res) {
       headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
     }
 
-    var releases = await fetchAllReleases(headers);
+    var releases = await fetchAllReleases(REPO, headers);
+
+    // Repo nuevo de Android: si falla, se sigue con el viejo y se cachea menos tiempo.
+    var androidReleases = [];
+    var androidFailed = false;
+    try {
+      androidReleases = (await fetchAllReleases(REPO_ANDROID, headers)).filter(function (r) { return !r.draft; });
+    } catch (e) {
+      androidFailed = true;
+    }
 
     var totalDownloads = 0;
     var latestRelease = null;
     var latestAsset = null;
     var win = { release: null, asset: null, total: 0 };
 
+    // Android: primero el repo nuevo, así la "última versión" sale de ahí.
+    androidReleases.forEach(function (release) {
+      (release.assets || []).forEach(function (asset) {
+        if (!isApk(asset)) return;
+        totalDownloads += asset.download_count || 0;
+        if (!latestRelease) {
+          latestRelease = release;
+          latestAsset = asset;
+        }
+      });
+    });
+
+    // Repo viejo: Windows como siempre, y sus descargas de APK se suman al total.
     releases.forEach(function (release) {
       (release.assets || []).forEach(function (asset) {
         if (isWindows(asset)) {
@@ -86,7 +111,7 @@ module.exports = async function handler(req, res) {
       }
     };
 
-    res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=3600');
+    res.setHeader('Cache-Control', androidFailed ? 's-maxage=60, stale-while-revalidate=600' : 's-maxage=600, stale-while-revalidate=3600');
     res.status(200).json(payload);
   } catch (err) {
 

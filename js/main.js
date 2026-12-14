@@ -155,6 +155,7 @@
 (function () {
   var API_URL = '/api/downloads';
   var REPO = 'jv8784815-ctrl/repositpory-for-apk-3wfqewfd32134';
+  var REPO_ANDROID = 'jv8784815-ctrl/FrikiMusic';
 
   var versionEl = document.getElementById('dlVersion');
   var heroVersionEl = document.getElementById('heroVersion');
@@ -252,13 +253,13 @@
     }
   }
 
-  function fetchAllReleasesFromGithub() {
+  function fetchAllReleasesFromGithub(repo) {
     var headers = { Accept: 'application/vnd.github+json' };
     var releases = [];
 
     function fetchPage(page) {
       return fetch(
-        'https://api.github.com/repos/' + REPO + '/releases?per_page=100&page=' + page,
+        'https://api.github.com/repos/' + repo + '/releases?per_page=100&page=' + page,
         { headers: headers }
       ).then(function (res) {
         if (!res.ok) throw new Error('GitHub API ' + res.status);
@@ -274,12 +275,29 @@
   }
 
   function fetchFallback() {
-    fetchAllReleasesFromGithub()
-      .then(function (releases) {
+    var androidPromise = fetchAllReleasesFromGithub(REPO_ANDROID)
+      .then(function (list) { return list.filter(function (r) { return !r.draft; }); })
+      .catch(function () { return []; });
+
+    Promise.all([fetchAllReleasesFromGithub(REPO), androidPromise])
+      .then(function (results) {
+        var releases = results[0];
+        var androidReleases = results[1];
         var totalDownloads = 0;
         var latestRelease = null;
         var latestAsset = null;
         var win = { release: null, asset: null, total: 0 };
+
+        androidReleases.forEach(function (release) {
+          (release.assets || []).forEach(function (asset) {
+            if (!isApk(asset)) return;
+            totalDownloads += asset.download_count || 0;
+            if (!latestRelease) {
+              latestRelease = release;
+              latestAsset = asset;
+            }
+          });
+        });
 
         releases.forEach(function (release) {
           (release.assets || []).forEach(function (asset) {
