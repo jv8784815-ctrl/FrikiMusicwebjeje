@@ -1,12 +1,13 @@
 
 import { isNative } from "./native.js";
-export const EXT_ZIP = "/FrikiMusic-Bridge.zip";
+export const firefox = /Firefox\//.test(navigator.userAgent);
+export const EXT_ZIP = firefox ? "/FrikiMusic-Bridge-Firefox.zip" : "/FrikiMusic-Bridge.zip";
 export const EXT_LATEST = "0.3.6";
 export const X = { ok: null, v: "", open: undefined };
 export const needsExt = !isNative;
 
 const edge = /Edg\//.test(navigator.userAgent);
-export const extWhere = edge ? "edge://extensions" : "chrome://extensions";
+export const extWhere = firefox ? "about:debugging#/runtime/this-firefox" : edge ? "edge://extensions" : "chrome://extensions";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -18,7 +19,7 @@ const IC = {
   retry: svg(`<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/>`),
 };
 
-const STEPS = [
+const CHROMIUM_STEPS = [
   `Descarga el zip con el botón de arriba.`,
   `Descomprime el zip: te quedará la carpeta <b>FrikiMusic Bridge</b>. Déjala en un sitio fijo y no la borres (el navegador la lee desde ahí cada vez que se abre).`,
   `Abre <code>${extWhere}</code> <button type="button" class="extcopy" data-do="extcopy" title="Copiar dirección" aria-label="Copiar dirección">${IC.copy}</button> en una pestaña nueva.`,
@@ -26,6 +27,14 @@ const STEPS = [
   `Pulsa <b>Cargar descomprimida</b> y elige la carpeta <b>FrikiMusic Bridge</b> (la que tiene dentro <code>manifest.json</code>).`,
   `Vuelve aquí y pulsa <b>Comprobar de nuevo</b> (o recarga la página).`,
 ];
+
+const FIREFOX_STEPS = [
+  ...CHROMIUM_STEPS.slice(0, 3),
+  `Pulsa <b>Cargar complemento temporal</b> y elige el archivo <code>manifest.json</code> de esa carpeta.`,
+  `Vuelve aquí y recarga la página.`,
+  `Firefox quita la extensión al cerrarse: repite los pasos 3 y 4 cada vez que lo abras.`,
+];
+const STEPS = firefox ? FIREFOX_STEPS : CHROMIUM_STEPS;
 
 export const zipButton = (cls = "fill", label = "Descargar extensión (.zip)") => `<a class="chip ${cls}" href="${EXT_ZIP}" download style="text-decoration:none">${IC.dl}${label}</a>`;
 
@@ -57,7 +66,7 @@ export function extSection() {
   let body;
   if (s === "no") {
     body = `<div class="extacts">${zipButton("fill")}<button type="button" class="chip" data-do="extcheck">${IC.retry}Comprobar de nuevo</button></div>
-      <h3 class="exthow">Cómo instalarla en ${edge ? "Edge" : "Chrome"}</h3>${extSteps()}`;
+      <h3 class="exthow">Cómo instalarla en ${firefox ? "Firefox" : edge ? "Edge" : "Chrome"}</h3>${extSteps()}`;
   } else {
     const kv = X.v ? `<dl class="extkv"><div><dt>Versión instalada</dt><dd translate="no">v${esc(X.v)}</dd></div><div><dt>Versión más reciente</dt><dd translate="no">v${EXT_LATEST}</dd></div></dl>` : "";
     const hint = s === "upd" ? `<p class="exthint">Descomprime el zip sobre la carpeta anterior, abre <code>${extWhere}</code> y pulsa el botón de recargar de FrikiMusic Bridge.</p>` : "";

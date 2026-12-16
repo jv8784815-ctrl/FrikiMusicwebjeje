@@ -1,5 +1,11 @@
 export default {
   exact: {
+ "Cargar complemento temporal": "Carregar extensão temporária",
+ "y elige el archivo": "e escolha o arquivo",
+ "de esa carpeta.": "dessa pasta.",
+ "Vuelve aquí y recarga la página.": "Volte aqui e recarregue a página.",
+ "Firefox quita la extensión al cerrarse: repite los pasos 3 y 4 cada vez que lo abras.": "O Firefox remove a extensão ao fechar: repita os passos 3 e 4 sempre que abri-lo.",
+ "Abre la web en Chrome, Edge o Firefox con la extensión instalada": "Abra o site no Chrome, Edge ou Firefox com a extensão instalada",
  "Descargar": "Baixar",
  "Cancelar": "Cancelar",
  "Calidad": "Qualidade",
@@ -393,7 +399,7 @@ export default {
   "Mais ouvidas segundo o YouTube Music em $1"
  ],
  [
-  "^Cómo instalarla en (Edge|Chrome)$",
+  "^Cómo instalarla en (Edge|Chrome|Firefox)$",
   "Como instalar no $1"
  ],
  [
